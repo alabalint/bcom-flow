@@ -176,6 +176,9 @@ svg#mapsvg.v { max-width: 460px; margin: 0 auto; }
 .wbar.cur { background: var(--orange); }
 .wval { margin-top: 4px; text-align: center; font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
 .wval small { display: block; color: var(--dim); font: 400 11px var(--mono); }
+.wui { margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--line); text-align: center; font: 600 11px/1.35 var(--mono); }
+.wui.ok { color: var(--green); }
+.wui.bad { color: var(--pink); }
 .wempty { width: 100%; height: 40px; border: 1px dashed var(--line); }
 .cap { margin-top: 10px; color: var(--dim); font-size: 13px; max-width: 80ch; }
 
@@ -328,7 +331,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-04 13:50", "commits": 156, "swiftLines": 39549, "prodLines": 21807, "testLines": 17742, "tests": 769, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4017, "Tesztek": 17742}};
+var METRICS = {"updated": "2026-12-04 13:57", "commits": 157, "swiftLines": 39567, "prodLines": 21807, "testLines": 17760, "tests": 769, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4017, "Tesztek": 17760}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -363,8 +366,8 @@ var UI = {
   'r-qa': { en: 'QA (Sonnet)', hu: 'QA (Sonnet)' },
   'r-fix': { en: 'fix between waves', hu: 'javítás a hullámok között' },
   'wscroll-aria': { en: 'Waves, scrolls horizontally', hu: 'Hullámok, vízszintesen görgethető' },
-  'waves-cap': { en: 'Column height is the test count of the full unit-test run at the end of the wave. The red strip is the number of failing tests: it was the same single test each time, and it was gone by QA.',
-                 hu: 'Az oszlop magassága a hullám végi teljes egységteszt-futás tesztszáma. A piros csík a bukott tesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt.' },
+  'waves-cap': { en: 'Column height and the number under it are unit tests only: the full unit-test run at the end of the wave. The red strip is the number of failing unit tests: it was the same single test each time, and it was gone by QA. UI tests run separately; where a column has a UI-test run, its result is on its own line at the bottom.',
+                 hu: 'Az oszlop magassága és az alatta álló szám csak az egységteszteké: a hullám végi teljes egységteszt-futás. A piros csík a bukott egységtesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt. A UI-tesztek külön futnak; ahol egy oszlopban volt UI-tesztfutás, annak eredménye külön sorban áll az oszlop alján.' },
   'h-inc': { en: 'What went wrong, and what we learned', hu: 'Mi ment félre, és mit tanultunk belőle' },
   'inc-lead': { en: 'The process is not flawless, and it does not pretend to be. The gates, the full test run after every wave and QA exist so that problems surface early, while they are still cheap.',
                 hu: 'A folyamat nem hibátlan, és nem is akar az lenni. Azért vannak a kapuk, a teljes tesztfutás minden hullám végén és a QA, hogy a hibák korán és olcsón előjöjjenek.' },
@@ -386,6 +389,10 @@ var UI = {
   'allgreen': { en: 'all green', hu: 'mind zöld' },
   'failed': { en: 'failed', hu: 'bukott' },
   'withqa': { en: 'with QA tests', hu: 'a QA tesztjeivel' },
+  'unit': { en: 'unit tests', hu: 'egységteszt' },
+  'uit': { en: 'UI tests', hu: 'UI-teszt' },
+  'passed': { en: 'passed', hu: 'sikeres' },
+  'skipped': { en: 'skipped', hu: 'kimaradt' },
   'what': { en: 'What happened', hu: 'Mi történt' },
   'fix': { en: 'Fix', hu: 'Megoldás' },
   'learn': { en: 'Lesson', hu: 'Tanulság' },
@@ -615,7 +622,7 @@ var WAVES = [
   { id: { en: 'Fixes', hu: 'Javítás' }, time: '12-04 10:25', state: 'done', tests: 751, fail: 0, tasks: [
     { id: 'Fix-A', n: { en: 'Cross-volume move, Trash error', hu: 'Kötetközi mozgatás, Kuka-hiba' }, r: 'senior', d: { en: 'QA-A-1 (data loss) and QA-A-2', hu: 'QA-A-1 (adatvesztés) és QA-A-2' } },
     { id: 'Fix-B', n: { en: 'Number pad, quit, F-bar, identifiers', hu: 'Num-billentyűk, kilépés, F-sáv, azonosítók' }, r: 'dev', d: { en: 'QA-B-1…QA-B-4', hu: 'QA-B-1…QA-B-4' } }] },
-  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-04 12:00', state: 'current', tests: 769, fail: 0, tasks: [
+  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-04 13:49', state: 'current', tests: 769, fail: 0, ui: { total: 49, passed: 32, failed: 17, skipped: 0 }, tasks: [
     { id: 'T2', n: { en: '49 UI tests: all skipped', hu: '49 UI-teszt: mind kimaradt' }, r: 'qa', d: { en: 'QA runner (Haiku); the sandboxed runner cannot set up the test root', hu: 'QA-futtató (Haiku); a homokozós futtató nem tudja létrehozni a tesztgyökeret' } },
     { id: 'Fix-C', n: { en: 'UI tests with a sandboxed runner', hu: 'UI-tesztek homokozós futtatóval' }, r: 'senior', d: { en: 'The test-mode app builds the fixtures; the runner only reads', hu: 'A teszt-módú app építi a fixture-t, a futtató csak olvas' } },
     { id: 'T2', n: { en: '49 UI tests: all failed at setup', hu: '49 UI-teszt: mind bukott a beállításnál' }, r: 'qa', d: { en: 'The panel containers are invisible to accessibility (QA-B-5)', hu: 'A panel-konténerek láthatatlanok az akadálymentesség számára (QA-B-5)' } },
@@ -962,9 +969,16 @@ function renderWaves() {
     if (w.tests) {
       var bar = h('div', { class: 'wbar' + (w.cur ? ' cur' : ''), style: 'height:' + Math.round(w.tests / MAX * CH) + 'px' });
       if (w.fail) { bar.append(h('div', { class: 'fail', style: 'height:' + Math.max(3, Math.round(w.fail / MAX * CH * 6)) + 'px' })); }
-      chart = h('div', {}, h('div', { class: 'wchart' }, bar), h('div', { class: 'wval' }, fmt(w.tests), h('small', {}, w.fail ? w.fail + ' ' + U('failed') : (w.cur ? U('withqa') : U('allgreen')))));
+      chart = h('div', {}, h('div', { class: 'wchart' }, bar), h('div', { class: 'wval' }, fmt(w.tests), h('small', {}, U('unit') + ': ' + (w.fail ? w.fail + ' ' + U('failed') : (w.cur ? U('withqa') : U('allgreen'))))));
     } else {
       chart = h('div', {}, h('div', { class: 'wchart' }, h('div', { class: 'wempty' })), h('div', { class: 'wval' }, '—', h('small', {}, U('notrun'))));
+    }
+    /* A UI-tesztek külön futnak (T2), ezért külön sorban: az oszlop száma csak az egységteszteké. */
+    if (w.ui) {
+      var u = w.ui, bad = (u.failed || 0) + (u.skipped || 0) > 0;
+      chart.append(h('div', { class: 'wui ' + (bad ? 'bad' : 'ok') },
+        U('uit') + ': ' + u.passed + ' / ' + u.total + ' ' + U('passed') +
+        (u.failed ? ', ' + u.failed + ' ' + U('failed') : '') + (u.skipped ? ', ' + u.skipped + ' ' + U('skipped') : '')));
     }
     grid.append(h('div', { class: 'wave ' + w.state }, head, tasks, fixes, h('div', { class: 'wspacer' }), chart));
   });
