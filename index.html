@@ -328,7 +328,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-04 12:01", "commits": 154, "swiftLines": 39549, "prodLines": 21807, "testLines": 17742, "tests": 769, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4017, "Tesztek": 17742}};
+var METRICS = {"updated": "2026-12-04 13:33", "commits": 155, "swiftLines": 39549, "prodLines": 21807, "testLines": 17742, "tests": 769, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4017, "Tesztek": 17742}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -396,9 +396,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'Third UI-test run: waiting for approval', hu: 'Harmadik UI-tesztfutás: jóváhagyásra vár' },
-  nowNote: { en: 'Fix-D is merged and 769 unit tests are green, including a new one that walks the window’s accessibility tree; the 49 UI tests run again once the user approves',
-             hu: 'a Fix-D beolvasztva, 769 egységteszt zöld, köztük egy új, amely bejárja az ablak akadálymentességi fáját; a 49 UI-teszt a user jóváhagyása után fut újra' },
+  now: { en: 'Third UI-test run in progress', hu: 'Fut a harmadik UI-tesztfutás' },
+  nowNote: { en: 'the user approved it; the 49 UI tests run against the build with Fix-D, which made the panels visible to accessibility (20–30 minutes)',
+             hu: 'a user jóváhagyta; a 49 UI-teszt a Fix-D-s buildre fut, amely láthatóvá tette a paneleket az akadálymentesség számára (20–30 perc)' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -575,7 +575,8 @@ var EVENTS = [
   { d: '12-04', t: '11:22', k: 'qa', n: 'qa1', x: { en: 'Second UI-test run (T2), approved by the user: 49 ran, 49 failed at setup with “the main window did not appear”. The result bundle shows the app running in its test root with the window open, but the panel container (panel.left / panel.right) is a plain view that accessibility skips; the F-key bar and path bar containers and the row identifiers are missing too. A real accessibility bug: QA-B-5.', hu: 'Második UI-tesztfutás (T2) a user jóváhagyásával: 49 futott, 49 bukott a beállításnál („a főablak nem jelent meg”). Az eredményfájl szerint az app a tesztgyökérben fut, az ablak nyitva, de a panel-konténer (panel.left / panel.right) sima nézet, amit az akadálymentesség kihagy; az F-sáv és az útvonalsor konténere és a sor-azonosítók is hiányoznak. Valódi akadálymentességi hiba: QA-B-5.' } },
   { d: '12-04', t: '11:23', k: 'wave', n: 'qa1', x: { en: 'Fix-D starts (developer): the identified containers become real accessibility elements, row identifiers move onto the row views, and a unit test walks the window so this cannot slip through again.', hu: 'Indul a Fix-D (fejlesztő): az azonosítóval ellátott konténerek valódi akadálymentességi elemek lesznek, a sor-azonosítók a sor-nézetekre kerülnek, és egy egységteszt bejárja az ablakot, hogy ez többé ne csússzon át.' } },
   { d: '12-04', t: '11:56', k: 'wave', n: 'qa1', x: { en: 'Fix-D merged: the identified containers are accessibility elements, each row has its own accessibility element with its identifier, and a new unit test checks every identified view in the main window.', hu: 'Fix-D beolvasztva: az azonosítós konténerek akadálymentességi elemek, minden sornak saját akadálymentességi eleme van az azonosítóval, és egy új egységteszt a főablak minden azonosítós nézetét ellenőrzi.' } },
-  { d: '12-04', t: '12:00', k: 'qa', n: 'qa1', x: { en: 'Integration after Fix-D: build OK, 769 of 769 unit tests green, no test folders left behind. The third UI-test run waits for the user’s approval.', hu: 'Integráció a Fix-D után: a build rendben, 769/769 egységteszt zöld, nem maradt tesztmappa. A harmadik UI-tesztfutás a user jóváhagyására vár.' } }
+  { d: '12-04', t: '12:00', k: 'qa', n: 'qa1', x: { en: 'Integration after Fix-D: build OK, 769 of 769 unit tests green, no test folders left behind. The third UI-test run waits for the user’s approval.', hu: 'Integráció a Fix-D után: a build rendben, 769/769 egységteszt zöld, nem maradt tesztmappa. A harmadik UI-tesztfutás a user jóváhagyására vár.' } },
+  { d: '12-04', t: '13:33', k: 'decision', n: 'qa1', x: { en: 'The user approves the third UI-test run; it starts in the background.', hu: 'A user jóváhagyja a harmadik UI-tesztfutást; a háttérben elindul.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -616,7 +617,8 @@ var WAVES = [
     { id: 'T2', n: { en: '49 UI tests: all skipped', hu: '49 UI-teszt: mind kimaradt' }, r: 'qa', d: { en: 'QA runner (Haiku); the sandboxed runner cannot set up the test root', hu: 'QA-futtató (Haiku); a homokozós futtató nem tudja létrehozni a tesztgyökeret' } },
     { id: 'Fix-C', n: { en: 'UI tests with a sandboxed runner', hu: 'UI-tesztek homokozós futtatóval' }, r: 'senior', d: { en: 'The test-mode app builds the fixtures; the runner only reads', hu: 'A teszt-módú app építi a fixture-t, a futtató csak olvas' } },
     { id: 'T2', n: { en: '49 UI tests: all failed at setup', hu: '49 UI-teszt: mind bukott a beállításnál' }, r: 'qa', d: { en: 'The panel containers are invisible to accessibility (QA-B-5)', hu: 'A panel-konténerek láthatatlanok az akadálymentesség számára (QA-B-5)' } },
-    { id: 'Fix-D', n: { en: 'Accessibility containers, row identifiers', hu: 'Akadálymentességi konténerek, sor-azonosítók' }, r: 'dev', d: { en: 'Merged: containers are accessibility elements; a unit test walks the window', hu: 'Beolvasztva: a konténerek akadálymentességi elemek; egységteszt járja be az ablakot' } }] },
+    { id: 'Fix-D', n: { en: 'Accessibility containers, row identifiers', hu: 'Akadálymentességi konténerek, sor-azonosítók' }, r: 'dev', d: { en: 'Merged: containers are accessibility elements; a unit test walks the window', hu: 'Beolvasztva: a konténerek akadálymentességi elemek; egységteszt járja be az ablakot' } },
+    { id: 'T2', n: { en: '49 UI tests: third run', hu: '49 UI-teszt: harmadik futás' }, r: 'qa', d: { en: 'Running, approved by the user', hu: 'Fut, a user jóváhagyásával' } }] },
   { id: 'H8', time: '', state: 'pending', ms: 'M2', tasks: [
     { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'NetFS, addresses, error mapping', hu: 'NetFS, címek, hibaleképezés' } },
     { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Keychain, versioned store', hu: 'Kulcskarika, verziózott tároló' } },
