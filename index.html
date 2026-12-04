@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B'Commander Folyamatábra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Elrendezés: fent a teljes folyamat térképe (14 állomás, négy kapu), alatta kétpaneles „Commander”-nézet: balra az állomás részletei, jobbra az időrendi napló. Egyetlen, sötét „parancsoló-kék” világ, szándékosan. Két nyelv (EN alapértelmezés, HU), a fejlécben kapcsolóval. */
+:root {
+  --bg: #060C24;
+  --panel: #0A1745;
+  --panel-hi: #10246E;
+  --frame: #6B86E8;
+  --line: #2A3E86;
+  --ink: #EAF0FF;
+  --soft: #B3C2F0;
+  --dim: #8195CE;
+  --cyan: #5FE3EA;
+  --gold: #FFD54A;
+  --green: #68E89B;
+  --pink: #FF8DA1;
+  --violet: #C2B0FF;
+  --orange: #FFB070;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { margin: 0; color: var(--ink); font: 400 16px/1.55 var(--sans); }
+.wrap { max-width: 1360px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, p { margin: 0; }
+code, .mono { font-family: var(--mono); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Fejléc */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.eyebrow { font: 500 13px var(--mono); letter-spacing: .16em; color: var(--cyan); text-transform: uppercase; }
+.lang { display: inline-flex; border: 1px solid var(--frame); }
+.lang button { min-width: 46px; padding: 5px 12px; border: 0; background: transparent; color: var(--soft); font: 600 12px var(--mono); letter-spacing: .12em; cursor: pointer; }
+.lang button + button { border-left: 1px solid var(--frame); }
+.lang button:hover { background: var(--panel-hi); color: var(--ink); }
+.lang button[aria-pressed="true"] { background: var(--cyan); color: #04122F; }
+h1 { margin-top: 10px; font: 600 clamp(30px, 5.2vw, 54px)/1.1 var(--mono); letter-spacing: -.01em; text-wrap: balance; }
+.lead { margin-top: 16px; max-width: 70ch; color: var(--soft); font-size: 18px; }
+.now { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 20px; padding: 8px 14px; border: 1px solid var(--gold); color: var(--gold); font: 500 14px var(--mono); }
+.now i { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); animation: blink 1.6s ease-in-out infinite; }
+.now span { color: var(--soft); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 22px 0 0; padding: 0; list-style: none; }
+.facts li { color: var(--soft); font-size: 14px; }
+.facts b { margin-right: 6px; color: var(--cyan); font: 600 20px var(--mono); font-variant-numeric: tabular-nums; }
+
+section { margin-top: 56px; }
+.sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 8px; }
+h2 { font: 600 26px/1.2 var(--mono); letter-spacing: -.01em; }
+.sh p { color: var(--soft); max-width: 72ch; }
+.sec-lead { color: var(--soft); max-width: 76ch; margin-bottom: 20px; }
+
+/* Commander-panel */
+.panel { position: relative; min-width: 0; border: 3px double var(--frame); background: var(--panel); padding: 28px 20px 20px; }
+.ptitle { position: absolute; top: -.85em; left: 16px; padding: 0 8px; background: var(--bg); color: var(--cyan); font: 600 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.panel.flush { padding: 0; }
+.panel.flush .ptitle { top: -.85em; }
+
+/* Térkép */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 14px; padding: 0; list-style: none; font: 400 13px var(--mono); color: var(--soft); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border: 2px solid var(--line); background: var(--panel); }
+.sw.done { border-color: var(--green); }
+.sw.current { border-color: var(--gold); background: var(--gold); }
+.sw.pending { border-style: dashed; }
+.sw.gate { transform: rotate(45deg) scale(.8); border-color: var(--gold); }
+.mapbox { background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 26px 26px; background-position: 13px 13px; padding: 10px 4px 0; }
+svg#mapsvg { display: block; width: 100%; height: auto; max-width: 100%; }
+svg#mapsvg.v { max-width: 460px; margin: 0 auto; }
+.node { cursor: pointer; }
+.node:focus { outline: none; }
+.node .shape { fill: var(--panel); stroke: var(--line); stroke-width: 2; transition: fill .15s, stroke-width .15s; }
+.node.done .shape { stroke: var(--green); }
+.node.current .shape { stroke: var(--gold); }
+.node.pending .shape { stroke-dasharray: 6 4; }
+.node.gate.done .shape { stroke: var(--gold); fill: #2A2308; }
+.node.gate.pending .shape { stroke: var(--gold); stroke-dasharray: 5 4; fill: var(--panel); opacity: .75; }
+.node:hover .shape { fill: var(--panel-hi); }
+.node.sel .shape { fill: var(--panel-hi); stroke-width: 4; }
+.node:focus-visible .shape { stroke: var(--ink); stroke-width: 4; }
+.t-num { font: 500 11px var(--mono); fill: var(--dim); }
+.t-label { font: 600 14px var(--mono); fill: var(--ink); }
+.t-sub { font: 400 12px var(--sans); fill: var(--soft); }
+.t-gate { font: 600 15px var(--mono); fill: var(--gold); }
+.t-date { font: 500 11px var(--mono); fill: var(--dim); }
+.node.pending .t-label { fill: var(--soft); }
+.t-loop { font: 500 11px var(--mono); fill: var(--soft); }
+.mk-g { fill: var(--green); }
+.mk-d { fill: var(--dim); }
+.mk-y { fill: var(--gold); }
+.conn { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.conn.done { stroke: var(--green); }
+.conn.todo { stroke: var(--dim); stroke-dasharray: 6 5; }
+.loop { fill: none; stroke-width: 2; stroke-dasharray: 5 4; }
+.loop.l-green { stroke: var(--green); }
+.loop.l-gold { stroke: var(--gold); }
+.loop.l-dim { stroke: var(--dim); }
+.pulse { fill: none; stroke: var(--gold); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-out infinite; pointer-events: none; }
+.dot { fill: var(--gold); opacity: 0; pointer-events: none; filter: drop-shadow(0 0 5px var(--gold)); }
+.mark-ok { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.mark-cur { fill: var(--gold); }
+.mark-pend { fill: none; stroke: var(--dim); stroke-width: 2; }
+@keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.22, 1.45); opacity: 0; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.say { display: flex; gap: 14px; align-items: baseline; padding: 14px 18px; border-top: 1px solid var(--line); background: rgba(6, 12, 36, .55); min-height: 4.6em; }
+.say .n { flex: none; color: var(--gold); font: 600 15px var(--mono); font-variant-numeric: tabular-nums; }
+.say p { font-size: 17px; line-height: 1.45; }
+.fkeys { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.fkeys button { flex: 1 1 130px; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 11px 10px; border: 0; border-right: 1px solid var(--line); background: var(--panel-hi); font: 500 13px var(--mono); cursor: pointer; }
+.fkeys button:last-child { border-right: 0; }
+.fkeys button:hover { background: #17318F; }
+.fkeys kbd { padding: 1px 6px; background: var(--cyan); color: #04122F; font: 600 11px var(--mono); }
+.fkeys button[aria-pressed="true"] { background: var(--gold); color: #1B1500; }
+.fkeys button[aria-pressed="true"] kbd { background: #1B1500; color: var(--gold); }
+
+/* Kétpaneles rész */
+.duo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; margin-top: 36px; }
+.dhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.dnum { color: var(--dim); font: 500 15px var(--mono); }
+.dhead h3 { font: 600 22px/1.25 var(--sans); text-wrap: balance; }
+.pill { padding: 2px 9px; border: 1px solid currentColor; font: 500 12px var(--mono); letter-spacing: .04em; }
+.pill.done { color: var(--green); }
+.pill.current { color: var(--gold); }
+.pill.pending { color: var(--dim); }
+.dmeta { margin-top: 8px; color: var(--dim); font: 400 13px var(--mono); }
+.who { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.who li { padding: 3px 10px; border: 1px solid var(--line); font: 500 13px var(--mono); color: var(--soft); }
+.dtext { margin-top: 14px; color: var(--ink); max-width: 66ch; }
+.dsub { margin: 18px 0 6px; color: var(--cyan); font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.dlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dlist li { position: relative; padding-left: 20px; color: var(--soft); }
+.dlist li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 7px; height: 7px; background: var(--cyan); }
+.files { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
+.files code { color: var(--soft); font-size: 13px; overflow-wrap: anywhere; }
+.log { position: relative; max-height: 600px; overflow-y: auto; margin: -8px -8px -8px 0; padding: 8px 10px 8px 0; scrollbar-color: var(--frame) var(--panel); }
+.logday { position: sticky; top: 0; z-index: 1; margin: 10px 0 6px; padding: 3px 0; background: var(--panel); color: var(--cyan); font: 600 12px var(--mono); letter-spacing: .12em; border-bottom: 1px solid var(--line); }
+.ev { display: grid; grid-template-columns: 46px 70px minmax(0, 1fr); gap: 4px 10px; padding: 8px 6px; border-bottom: 1px solid rgba(42, 62, 134, .55); color: var(--dim); }
+.ev .tm { font: 400 13px var(--mono); font-variant-numeric: tabular-nums; }
+.ev .tag { font: 500 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; padding-top: 2px; }
+.ev p { font-size: 14.5px; line-height: 1.45; }
+.ev.hl { color: var(--ink); background: rgba(16, 36, 110, .8); }
+.ev.hl .tm { color: var(--soft); }
+.k-gate .tag { color: var(--gold); } .k-decision .tag { color: var(--cyan); } .k-wave .tag { color: var(--green); } .k-incident .tag { color: var(--pink); } .k-qa .tag { color: var(--orange); } .k-step .tag { color: var(--soft); }
+
+/* Hullámok */
+.roles { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 14px; padding: 0; list-style: none; font: 400 13px var(--mono); color: var(--soft); }
+.gl { display: inline-block; width: 1.2em; text-align: center; }
+.r-dev .gl, .r-dev b { color: var(--cyan); } .r-senior .gl, .r-senior b { color: var(--violet); } .r-qa .gl, .r-qa b { color: var(--orange); }
+.wscroll { overflow-x: auto; padding-bottom: 6px; }
+.wgrid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(112px, 1fr); gap: 6px; min-width: 1230px; }
+.wave { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); background: var(--panel); }
+.wave.pending { border-style: dashed; background: transparent; }
+.wh b { display: block; font: 600 20px var(--mono); }
+.wh .wt { display: block; color: var(--dim); font: 400 11px var(--mono); }
+.wh .wms { display: inline-block; margin-top: 4px; padding: 0 6px; background: var(--gold); color: #1B1500; font: 600 11px var(--mono); }
+.task { padding: 6px 7px; border: 1px solid var(--line); background: var(--bg); font-size: 12px; line-height: 1.35; color: var(--soft); }
+.task b { font: 600 12px var(--mono); }
+.task span.n { display: block; margin-top: 2px; }
+.fix { padding: 5px 7px; border: 1px dashed var(--pink); color: var(--pink); font: 500 11px/1.35 var(--mono); }
+.wspacer { flex: 1; }
+.wchart { position: relative; height: 150px; display: flex; align-items: flex-end; border-bottom: 1px solid var(--frame); }
+.wbar { position: relative; width: 100%; background: var(--green); }
+.wbar .fail { position: absolute; top: 0; left: 0; right: 0; background: var(--pink); }
+.wbar.cur { background: var(--orange); }
+.wval { margin-top: 4px; text-align: center; font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+.wval small { display: block; color: var(--dim); font: 400 11px var(--mono); }
+.wempty { width: 100%; height: 40px; border: 1px dashed var(--line); }
+.cap { margin-top: 10px; color: var(--dim); font-size: 13px; max-width: 80ch; }
+
+/* Hibák és tanulságok */
+.inc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; }
+.card { min-width: 0; padding: 18px; border: 1px solid var(--line); background: var(--panel); }
+.card .tg { color: var(--pink); font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.card.open .tg { color: var(--gold); }
+.card h3 { margin-top: 6px; font: 600 18px/1.3 var(--sans); text-wrap: balance; }
+.card dl { margin: 12px 0 0; display: grid; gap: 10px; }
+.card dt { color: var(--cyan); font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.card dd { margin: 2px 0 0; color: var(--soft); font-size: 15px; line-height: 1.5; }
+
+/* Szerepek */
+.roleg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.rcard { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); }
+.rcard.later { border-style: dashed; background: transparent; }
+.rcard h3 { font: 600 16px var(--mono); }
+.rcard .md { margin-top: 2px; color: var(--cyan); font: 500 12px var(--mono); }
+.rcard p { margin-top: 8px; color: var(--soft); font-size: 14.5px; line-height: 1.45; }
+.rcard .lv { margin-top: 8px; color: var(--dim); font: 400 12px var(--mono); overflow-wrap: anywhere; }
+.rcard .st { float: right; font: 500 11px var(--mono); color: var(--green); }
+.rcard.later .st { color: var(--dim); }
+
+/* Termék-szerkezet */
+.mods { display: grid; gap: 8px; }
+.mrow { display: grid; grid-template-columns: 140px minmax(0, 1fr) 64px; gap: 4px 14px; align-items: center; }
+.mrow .nm { font: 600 14px var(--mono); }
+.mrow .tr { height: 14px; background: rgba(42, 62, 134, .45); }
+.mrow .fl { height: 100%; background: var(--cyan); }
+.mrow.test .fl { background: var(--violet); }
+.mrow .ct { text-align: right; font: 500 13px var(--mono); font-variant-numeric: tabular-nums; color: var(--soft); }
+.mrow .ds { grid-column: 2 / 4; color: var(--dim); font-size: 13px; margin-top: -2px; }
+
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; max-width: 90ch; }
+footer code { color: var(--soft); }
+
+@media (max-width: 900px) {
+  .duo { grid-template-columns: minmax(0, 1fr); }
+  .log { max-height: 460px; }
+}
+@media (max-width: 560px) {
+  .mrow { grid-template-columns: 104px minmax(0, 1fr) 52px; }
+  .ev { grid-template-columns: 42px minmax(0, 1fr); }
+  .ev .tag { grid-column: 2; padding-top: 0; }
+  .ev p { grid-column: 1 / 3; }
+  .panel { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse, .now i { animation: none; }
+  .node .shape { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="eyebrow" data-t="eyebrow">BC-001 · dual-pane file manager · macOS</div>
+    <div class="lang" role="group" aria-label="Language / Nyelv">
+      <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      <button type="button" data-lang="hu" aria-pressed="false" lang="hu">HU</button>
+    </div>
+  </div>
+  <h1 data-t="h1">How B'Commander was built</h1>
+  <p class="lead" data-t="lead"></p>
+  <div class="now" id="now"></div>
+  <ul class="facts" id="facts"></ul>
+</header>
+
+<section id="map" aria-labelledby="h-map">
+  <div class="sh"><h2 id="h-map" data-t="h-map">The whole process</h2><p data-t="map-lead"></p></div>
+  <ul class="legend" aria-hidden="true">
+    <li><span class="sw done"></span><span data-t="lg-done">done</span></li>
+    <li><span class="sw current"></span><span data-t="lg-cur">in progress</span></li>
+    <li><span class="sw pending"></span><span data-t="lg-pend">ahead</span></li>
+    <li><span class="sw gate"></span><span data-t="lg-gate">gate: the user decides</span></li>
+  </ul>
+  <div class="panel flush">
+    <div class="ptitle" data-t="pt-flow">Process</div>
+    <div class="mapbox"><svg id="mapsvg" role="group" data-ta="map-aria"></svg></div>
+    <div class="say" aria-live="polite"><span class="n" id="say-n">--/--</span><p id="say-t"></p></div>
+    <div class="fkeys" role="group" data-ta="fk-aria">
+      <button type="button" data-act="first"><kbd>Home</kbd><span data-t="b-first">Start</span></button>
+      <button type="button" data-act="prev"><kbd>←</kbd><span data-t="b-prev">Previous</span></button>
+      <button type="button" data-act="play" id="btn-play" aria-pressed="false"><kbd>Space</kbd><span>Walk through</span></button>
+      <button type="button" data-act="next"><kbd>→</kbd><span data-t="b-next">Next</span></button>
+      <button type="button" data-act="last"><kbd>End</kbd><span data-t="b-last">Now</span></button>
+    </div>
+  </div>
+
+  <div class="duo">
+    <div class="panel" id="detail-panel">
+      <div class="ptitle" data-t="pt-station">Station</div>
+      <div id="detail"></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle" data-t="pt-log">Log</div>
+      <div class="log" id="log" tabindex="0" role="region" data-ta="log-aria"></div>
+    </div>
+  </div>
+</section>
+
+<section id="waves" aria-labelledby="h-waves">
+  <div class="sh"><h2 id="h-waves" data-t="h-waves">Wave by wave</h2></div>
+  <p class="sec-lead" data-t="waves-lead"></p>
+  <ul class="roles" aria-hidden="true">
+    <li class="r-dev"><span class="gl">●</span><span data-t="r-dev"></span></li>
+    <li class="r-senior"><span class="gl">■</span><span data-t="r-senior"></span></li>
+    <li class="r-qa"><span class="gl">▲</span><span data-t="r-qa"></span></li>
+    <li><span class="gl" style="color:var(--pink)">↺</span><span data-t="r-fix"></span></li>
+  </ul>
+  <div class="wscroll" tabindex="0" role="region" data-ta="wscroll-aria"><div class="wgrid" id="wgrid"></div></div>
+  <p class="cap" data-t="waves-cap"></p>
+</section>
+
+<section id="incidents" aria-labelledby="h-inc">
+  <div class="sh"><h2 id="h-inc" data-t="h-inc">What went wrong, and what we learned</h2></div>
+  <p class="sec-lead" data-t="inc-lead"></p>
+  <div class="inc" id="inc"></div>
+</section>
+
+<section id="roles" aria-labelledby="h-roles">
+  <div class="sh"><h2 id="h-roles" data-t="h-roles">Who worked on it</h2></div>
+  <p class="sec-lead" data-t="roles-lead"></p>
+  <div class="roleg" id="roleg"></div>
+</section>
+
+<section id="product" aria-labelledby="h-prod">
+  <div class="sh"><h2 id="h-prod" data-t="h-prod">What got built</h2></div>
+  <p class="sec-lead" id="prod-lead"></p>
+  <div class="panel"><div class="ptitle" data-t="pt-mods">Swift lines per module</div><div class="mods" id="mods"></div></div>
+</section>
+
+<footer>
+  <span data-t="foot1"></span><code>specs/BC-001-mvp/STATUS.md</code><span data-t="foot2"></span> <span id="upd"></span>
+</footer>
+
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ======================================================================
+   ADATOK — a folyamat előrehaladtával ezt a blokkot kell frissíteni.
+   Minden szöveg kétnyelvű: { en: '…', hu: '…' } (alapértelmezés: en).
+   Listáknál: { en: [ … ], hu: [ … ] }; nyelvfüggetlen érték (útvonal, szám) maradhat sima.
+   (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
+   ====================================================================== */
+/* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
+var METRICS = {"updated": "2026-12-04 10:25", "commits": 141, "swiftLines": 38345, "prodLines": 21139, "testLines": 17206, "tests": 751, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3733, "BCSimulation": 2303, "BCTestSupport": 1500, "App": 3791, "Tesztek": 17206}};
+/* @metrics:end */
+
+/* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
+var UI = {
+  'eyebrow': { en: 'BC-001 · dual-pane file manager · macOS', hu: 'BC-001 · kétpaneles fájlkezelő · macOS' },
+  'h1': { en: 'How B\'Commander was built', hu: 'Így épült a B\'Commander' },
+  'lead': { en: 'From one sentence to a running app: an agent-based development process with four gates, where the decision always belongs to the user. The map follows the real story: who did what, what got done, what went wrong, and what comes next.',
+            hu: 'Egy mondatból futó alkalmazás: ügynök-alapú fejlesztési folyamat, négy kapuval, ahol a döntés a felhasználóé. Az ábra a valódi történetet követi: ki mit csinált, mi készült el, mi ment félre, és mi következik.' },
+  'h-map': { en: 'The whole process', hu: 'A teljes folyamat' },
+  'map-lead': { en: 'Click a station, or follow it step by step. Green is done, gold is happening now, dashed is still ahead.', hu: 'Kattints egy állomásra, vagy kövesd végig lépésenként. A zöld kész, az arany most zajlik, a szaggatott még hátravan.' },
+  'lg-done': { en: 'done', hu: 'kész' },
+  'lg-cur': { en: 'in progress', hu: 'folyamatban' },
+  'lg-pend': { en: 'ahead', hu: 'hátravan' },
+  'lg-gate': { en: 'gate: the user decides', hu: 'kapu: a user dönt' },
+  'pt-flow': { en: 'Process', hu: 'Folyamat' },
+  'map-aria': { en: 'Map of how B\'Commander was built', hu: 'A B\'Commander építési folyamatának térképe' },
+  'fk-aria': { en: 'Walk-through', hu: 'Végigkövetés' },
+  'b-first': { en: 'Start', hu: 'Elejére' },
+  'b-prev': { en: 'Previous', hu: 'Előző' },
+  'b-play': { en: 'Walk through', hu: 'Végigkövetés' },
+  'b-pause': { en: 'Pause', hu: 'Szünet' },
+  'b-next': { en: 'Next', hu: 'Következő' },
+  'b-last': { en: 'Now', hu: 'Ide: most' },
+  'pt-station': { en: 'Station', hu: 'Állomás' },
+  'pt-log': { en: 'Log', hu: 'Napló' },
+  'log-aria': { en: 'Chronological log, scrollable', hu: 'Időrendi napló, görgethető' },
+  'h-waves': { en: 'Wave by wave', hu: 'Hullámról hullámra' },
+  'waves-lead': { en: 'Development moves in waves: at most three developers per wave, each in their own git worktree and branch. At the end of a wave the Conductor merges the branches, folds in the new UI strings, and runs the build and every unit test. No green, no next wave.',
+                  hu: 'A fejlesztés hullámokban halad: egy hullámban legfeljebb három fejlesztő dolgozik, mindegyik saját git-worktree-ben és saját ágon. A hullám végén a Karmester beolvasztja az ágakat, befésüli az új felületi szövegeket, lefuttatja a buildet és az összes egységtesztet. Zöld nélkül nem indul a következő hullám.' },
+  'r-dev': { en: 'developer (Sonnet)', hu: 'fejlesztő (Sonnet)' },
+  'r-senior': { en: 'senior developer (Opus), risky task', hu: 'vezető fejlesztő (Opus), kockázatos feladat' },
+  'r-qa': { en: 'QA (Sonnet)', hu: 'QA (Sonnet)' },
+  'r-fix': { en: 'fix between waves', hu: 'javítás a hullámok között' },
+  'wscroll-aria': { en: 'Waves, scrolls horizontally', hu: 'Hullámok, vízszintesen görgethető' },
+  'waves-cap': { en: 'Column height is the test count of the full unit-test run at the end of the wave. The red strip is the number of failing tests: it was the same single test each time, and it was gone by QA.',
+                 hu: 'Az oszlop magassága a hullám végi teljes egységteszt-futás tesztszáma. A piros csík a bukott tesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt.' },
+  'h-inc': { en: 'What went wrong, and what we learned', hu: 'Mi ment félre, és mit tanultunk belőle' },
+  'inc-lead': { en: 'The process is not flawless, and it does not pretend to be. The gates, the full test run after every wave and QA exist so that problems surface early, while they are still cheap.',
+                hu: 'A folyamat nem hibátlan, és nem is akar az lenni. Azért vannak a kapuk, a teljes tesztfutás minden hullám végén és a QA, hogy a hibák korán és olcsón előjöjjenek.' },
+  'h-roles': { en: 'Who worked on it', hu: 'Kik dolgoztak rajta' },
+  'roles-lead': { en: 'Nine roles, each with its own file, model and limits. Every role leaves a tangible file behind, so the process can be traced afterwards.',
+                  hu: 'Kilenc szerep, mindegyiknek saját fájlja, modellje és határa. Minden szerep kézzelfogható fájlt hagy maga után, ezért a folyamat utólag is végigkövethető.' },
+  'h-prod': { en: 'What got built', hu: 'Mi készült el' },
+  'pt-mods': { en: 'Swift lines per module', hu: 'Swift-sorok modulonként' },
+  'foot1': { en: 'Built from the ', hu: 'Az ábra a ' },
+  'foot2': { en: ' log and the git history, and updated as the process moves on. Times are merge (integration) times, not start times, and include the pauses caused by usage limits.',
+             hu: ' naplója és a git-történet alapján készült, a folyamat előrehaladtával frissül. Az időpontok a beolvasztás (integráció) időpontjai, nem a munkakezdéseké. A használati korlát miatti szünetek benne vannak az időkben.' },
+  /* dinamikus szövegek */
+  'now': { en: 'Now: ', hu: 'Most: ' },
+  'upd': { en: 'Last updated: ', hu: 'Utolsó frissítés: ' },
+  'facts': { en: 'Facts', hu: 'Tények' },
+  'left': { en: 'Left behind', hu: 'Ezt hagyta maga után' },
+  'planned': { en: 'planned', hu: 'tervezett' },
+  'notrun': { en: 'not run yet', hu: 'még nem futott' },
+  'allgreen': { en: 'all green', hu: 'mind zöld' },
+  'failed': { en: 'failed', hu: 'bukott' },
+  'withqa': { en: 'with QA tests', hu: 'a QA tesztjeivel' },
+  'what': { en: 'What happened', hu: 'Mi történt' },
+  'fix': { en: 'Fix', hu: 'Megoldás' },
+  'learn': { en: 'Lesson', hu: 'Tanulság' },
+  'worked': { en: 'worked', hu: 'dolgozott' },
+  'later': { en: 'coming up', hu: 'sorra kerül' },
+  'file': { en: 'File: ', hu: 'Fájl: ' }
+};
+var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
+
+var META = {
+  now: { en: 'UI-test run waiting for approval', hu: 'UI-tesztek futtatása, jóváhagyásra vár' },
+  nowNote: { en: 'all six tickets fixed and merged, 751 unit tests green; the 49 UI tests (about 20–30 minutes) need the user’s go-ahead',
+             hu: 'mind a hat hibajegy javítva és beolvasztva, 751 egységteszt zöld; a 49 UI-teszt (kb. 20–30 perc) a user jóváhagyására vár' },
+  /* [érték (szám: a nyelv szerint formázva), címke] */
+  facts: [
+    [METRICS.commits, { en: 'commits', hu: 'commit' }],
+    [METRICS.swiftLines, { en: 'lines of Swift', hu: 'sor Swift' }],
+    [METRICS.tests, { en: 'unit tests green', hu: 'egységteszt zöld' }],
+    [110, { en: 'acceptance criteria', hu: 'elfogadási kritérium' }],
+    [22, { en: 'tasks, 10 waves', hu: 'feladat, 10 hullám' }],
+    [6, { en: 'ADRs', hu: 'ADR' }],
+    [214, { en: 'UI strings, in English and Hungarian', hu: 'felületi szöveg, magyarul és angolul' }],
+    [{ en: '21 h', hu: '21 óra' }, { en: 'between the first commit and the end of M1, including limit pauses', hu: 'az első commit és az M1 vége között, korlát-szünetekkel' }]
+  ]
+};
+
+var NODES = [
+  { id: 'backlog', kind: 'step', label: { en: 'Backlog', hu: 'Backlog' }, sub: { en: 'Conductor', hu: 'Karmester' }, state: 'done', when: '12-02 17:51',
+    who: { en: ['Conductor (the main session)'], hu: ['Karmester (a fő munkamenet)'] },
+    title: { en: 'The idea becomes a backlog item', hu: 'Az ötlet backlog-tétel lesz' },
+    text: { en: 'The request was a single sentence: build a Total Commander for macOS. The SDLC came over from PairLingo, and the request became BC-001. The Conductor keeps the state, starts the agents, and stops at the gates.',
+            hu: 'A kérés egy mondat volt: legyen egy macOS-es Total Commander. Az SDLC-t a PairLingóból vettük át, a kérésből BC-001 lett. A Karmester vezeti az állapotot, ügynököket indít, és a kapuknál megáll.' },
+    facts: { en: ['8 agent roles taken over from PairLingo', '4 gates: G1–G4', 'Commit messages in Hungarian: [BC-001] …'],
+             hu: ['8 ügynök-szerep átvéve a PairLingóból', '4 kapu: G1–G4', 'Commitok magyarul: [BC-001] …'] },
+    files: { en: ['CLAUDE.md', 'docs/sdlc/', '.claude/agents/ (8 roles)', 'specs/BACKLOG.md'], hu: ['CLAUDE.md', 'docs/sdlc/', '.claude/agents/ (8 szerep)', 'specs/BACKLOG.md'] },
+    say: { en: 'It started with one sentence: build a Total Commander for macOS. We took the SDLC over from PairLingo, and the request became backlog item BC-001.',
+           hu: 'Egy mondattal indult: legyen macOS-es Total Commander. Az SDLC-t a PairLingóból vettük át, a kérésből BC-001 backlog-tétel lett.' } },
+  { id: 'lane', kind: 'step', label: { en: 'Lane choice', hu: 'Sáv-döntés' }, sub: { en: 'Conductor', hu: 'Karmester' }, state: 'done', when: '12-02 17:51',
+    who: { en: ['Conductor'], hu: ['Karmester'] },
+    title: { en: 'Lane L: every role, all four gates', hu: 'L sáv: minden szerep, mind a négy kapu' },
+    text: { en: 'The lane (S, M or L) and the risk flags decide who works on an item and how many gates it needs. A new product with a file-operation engine: lane L. The network flag was added later, before G1, at the user’s request.',
+            hu: 'A sáv (S, M vagy L) és a kockázati jelzők döntik el, kik dolgoznak a tételen és hány kapu kell. Új termék fájlművelet-motorral: L sáv. A hálózat jelző később, a G1 előtt, a user kérésére került rá.' },
+    facts: { en: ['Flags: file operations · permissions · state · network'], hu: ['Jelzők: fájlművelet · jogosultság · állapot · hálózat'] },
+    files: ['specs/BC-001-mvp/STATUS.md'],
+    say: { en: 'The Conductor sorted it: a new product with file operations, so lane L, which means every role and all four gates.',
+           hu: 'A Karmester besorolta: új termék és fájlműveletek, ezért L sáv, vagyis minden szerep és mind a négy kapu kell.' } },
+  { id: 'spec', kind: 'step', label: { en: 'Spec', hu: 'Specifikáció' }, sub: 'BA · Sonnet', state: 'done', when: '12-02 18:08',
+    who: { en: ['BA (Sonnet, medium)'], hu: ['BA (Sonnet, közepes)'] },
+    title: { en: 'Testable requirements', hu: 'Tesztelhető követelmények' },
+    text: { en: 'The BA turned the request into acceptance criteria (ACs), with an environment matrix and the data and permission impact. For every open question it proposed a default answer, so the user could accept them all in one go. Two rounds in half an hour: 82 ACs, then 110.',
+            hu: 'A BA a kérésből elfogadási kritériumokat (AC) írt, környezet-mátrixszal, adat- és jogosultsági hatással. A nyitott kérdésekre alapértelmezett választ javasolt, hogy a user egy mozdulattal elfogadhassa. Fél óra alatt két kör lett: 82, majd 110 AC.' },
+    facts: { en: ['110 ACs, a 1,016-line spec', '31 open questions, each with a default', '16 follow-up slices on the backlog (BC-002…017)', 'New: local and online storage, mounting (chapter 3.L)'],
+             hu: ['110 AC, 1 016 soros spec', '31 nyitott kérdés, mind alapértelmezéssel', '16 következő szelet a backlogban (BC-002…017)', 'Új: helyi és online tárhelyek, mountolás (3.L fejezet)'] },
+    files: ['specs/BC-001-mvp/01-spec.md'],
+    say: { en: 'The BA wrote 110 acceptance criteria, with defaults for the open questions. Midway the user asked for online storage too, so the spec grew from 82 to 110.',
+           hu: 'A BA 110 elfogadási kritériumot írt, a nyitott kérdésekre alapértelmezéssel. Menet közben a user online tárhelyeket is kért, ezért a spec 82-ről 110-re nőtt.' } },
+  { id: 'g1', kind: 'gate', label: 'G1', sub: { en: 'Spec', hu: 'Specifikáció' }, date: '12-02', state: 'done', when: '12-02 18:28',
+    who: { en: ['The user'], hu: ['A user'] },
+    title: { en: 'G1: the user accepted the spec', hu: 'G1: a user elfogadta a specet' },
+    text: { en: 'At a gate the Conductor stops, and the decision is the user’s. The user accepted the default for all 31 open questions.',
+            hu: 'A kapunál a Karmester megáll, a döntés a useré. A user mind a 31 nyitott kérdésnél az alapértelmezést fogadta el.' },
+    facts: { en: ['Q21: SFTP/FTP stays out of 0.1', 'Q8: no permanent delete in 0.1, only the Trash', 'Q16: tests may attach a temporary disk image'],
+             hu: ['Q21: az SFTP/FTP nem kerül a 0.1-be', 'Q8: a 0.1-ben nincs végleges törlés, csak Kuka', 'Q16: a teszt ideiglenes lemezképet csatolhat'] }, files: [],
+    say: { en: 'G1: the user accepted the spec, taking the default on every open question.', hu: 'G1: a user elfogadta a specet, minden nyitott kérdésnél az alapértelmezéssel.' } },
+  { id: 'arch', kind: 'step', label: { en: 'Design', hu: 'Terv' }, sub: 'Architect · Opus', state: 'done', when: '12-02 19:02',
+    who: { en: ['Architect (Opus, high)'], hu: ['Architect (Opus, magas)'] },
+    title: { en: 'A plan broken into tasks', hu: 'Feladatokra bontott terv' },
+    text: { en: 'The Architect turned the spec into a design, six ADRs and a task breakdown that can run in parallel. Every task comes with a context pack (a developer reads only their own), every file has exactly one owner, and the risky tasks go to the senior developer.',
+            hu: 'Az Architect a specből tervet, hat ADR-t és párhuzamosítható feladatbontást készített. Minden feladathoz kontextus-csomag tartozik (a fejlesztő csak a sajátját olvassa), minden fájlnak egyetlen gazdája van, a kockázatos feladatok vezető fejlesztőhöz kerülnek.' },
+    facts: { en: ['22 tasks (T0–T21), 10 waves', '2 milestones: M1 local, M2 online', '6 ADRs, an 827-line design'],
+             hu: ['22 feladat (T0–T21), 10 hullám', '2 mérföldkő: M1 helyi, M2 online', '6 ADR, 827 soros terv'] },
+    files: ['specs/BC-001-mvp/02-design.md', 'docs/adr/ADR-0001…0006'],
+    say: { en: 'The Architect split the work into 22 tasks and 10 waves, and recorded six decisions as ADRs.', hu: 'Az Architect 22 feladatra és 10 hullámra bontotta a munkát, és hat döntést rögzített ADR-ben.' } },
+  { id: 'g2', kind: 'gate', label: 'G2', sub: { en: 'Design', hu: 'Terv' }, date: '12-02', state: 'done', when: '12-02 21:17',
+    who: { en: ['The user'], hu: ['A user'] },
+    title: { en: 'G2: the user accepted the design', hu: 'G2: a user elfogadta a tervet' },
+    text: { en: 'The user accepted every default in section 10 of the design.', hu: 'A user a terv 10. szakaszának minden alapértelmezését elfogadta.' },
+    facts: { en: ['A single G3/G4, at the end of M2', 'Interim QA after M1', 'At most 3 parallel developers, 2 parallel builds'],
+             hu: ['Egyetlen G3/G4, az M2 végén', 'Köztes QA az M1 után', 'Legfeljebb 3 párhuzamos fejlesztő, 2 párhuzamos build'] }, files: [],
+    say: { en: 'G2: the user accepted the design. There will be one acceptance at the end of M2, with an interim QA after M1.', hu: 'G2: a user elfogadta a tervet. Egyetlen átvétel lesz az M2 végén, köztes QA az M1 után.' } },
+  { id: 'devm1', kind: 'step', label: { en: 'Build M1', hu: 'Fejlesztés M1' }, sub: 'T0–T16 · H0–H7', state: 'done', when: '12-02 21:35 → 12-03 14:47',
+    who: { en: ['Developer (Sonnet)', 'Senior developer (Opus)'], hu: ['Fejlesztő (Sonnet)', 'Vezető fejlesztő (Opus)'] },
+    title: { en: 'A local file manager, in eight waves', hu: 'Helyi fájlkezelő, nyolc hullámban' },
+    text: { en: 'Tasks run in waves: at most three developers per wave, each in their own git worktree. At the end of a wave the Conductor integrates: merges the branches, folds in the strings, and runs the build (T0) and every unit test (T1). The risky tasks (file-operation engine, simulation, contracts) went to the senior developer.',
+            hu: 'A feladatok hullámokban futnak: egy hullámban legfeljebb három fejlesztő, mindegyik saját git-worktree-ben. A hullám végén a Karmester integrál: beolvasztja az ágakat, befésüli a szövegeket, lefuttatja a buildet (T0) és az összes egységtesztet (T1). A kockázatos feladatok (fájlművelet-motor, szimuláció, szerződések) a vezető fejlesztőhöz kerültek.' },
+    facts: { en: ['17 tasks + 3 fixes (T2, T6, T6b)', 'Local volumes, disk images, Trash, volume list, saved state', 'Protection against data loss: temporary name, then atomic rename'],
+             hu: ['17 feladat + 3 javítás (T2, T6, T6b)', 'Helyi kötetek, lemezképek, Kuka, kötetlista, állapot-mentés', 'Adatvesztés elleni védelem: ideiglenes név, majd atomi átnevezés'] },
+    files: { en: ['Packages/BCKit/ (7 modules)', 'Sources/BCommander/', 'Tests/', 'specs/BC-001-mvp/03-dev-notes-T*.md'], hu: ['Packages/BCKit/ (7 modul)', 'Sources/BCommander/', 'Tests/', 'specs/BC-001-mvp/03-dev-notes-T*.md'] },
+    say: { en: 'Eight waves, at most three parallel developers each. At the end of every wave the Conductor integrates: the build and the full unit-test run. No green, no next wave.',
+           hu: 'Nyolc hullám, hullámonként legfeljebb három párhuzamos fejlesztő. Minden hullám végén a Karmester integrál: build és teljes egységteszt, zöld nélkül nincs következő hullám.' } },
+  { id: 'qa1', kind: 'step', label: { en: 'Interim QA', hu: 'Köztes QA' }, sub: { en: 'after M1', hu: 'M1 után' }, state: 'current', when: '12-03 14:47 →',
+    who: ['QA-A (Sonnet)', 'QA-B (Sonnet)'],
+    title: { en: 'Interim quality check of M1', hu: 'Az M1 köztes minőségbiztosítása' },
+    text: { en: 'Two QA agents in parallel: A checks data safety and the file-operation engine, B the interface, navigation and volumes. Only the build and unit tests run. They wrote UI tests too, but running them needs the user’s approval. They don’t fix product code: they file tickets.',
+            hu: 'Két QA-ügynök párhuzamosan: az A az adatbiztonságot és a fájlművelet-motort, a B a felületet, a navigációt és a köteteket vizsgálja. Csak build és egységteszt fut. A UI-teszteket megírták, de futtatásuk a user jóváhagyását kéri. Termékkódot nem javítanak: hibajegyet írnak.' },
+    facts: { en: ['QA-A: 55 ACs, 49 met, 4 partial, 2 manual', 'QA-B: 67 ACs, 34 met, 21 partial (UI tests not run yet), 1 failing, 2 manual, 9 in M2', '6 tickets, including a narrow data-loss gap in cross-volume moves', '49 UI tests written, not run yet', 'Manual checklist for the user: 26 items', 'The user’s call: the tickets first, UI tests after. The fixes ran on two parallel branches.', 'All six tickets fixed: 751 unit tests green, the two disabled QA tests back on'],
+             hu: ['QA-A: 55 AC, 49 teljesül, 4 részleges, 2 kézi', 'QA-B: 67 AC, 34 teljesül, 21 részleges (a UI-teszt még nem futott), 1 hibás, 2 kézi, 9 az M2-ben', '6 hibajegy, köztük egy szűk adatvesztési rés a kötetközi mozgatásnál', '49 UI-teszt megírva, még nem futott', 'Kézi lista a usernek: 26 tétel', 'A user döntése: előbb a hibajegyek, utána a UI-tesztek. A javítás két párhuzamos ágon futott.', 'Mind a hat hibajegy javítva: 751 egységteszt zöld, a két letiltott QA-teszt visszakapcsolva'] },
+    files: ['specs/BC-001-mvp/04-qa-report-A.md', 'specs/BC-001-mvp/04-qa-report-B.md'],
+    say: { en: 'This is where we are: QA found six tickets, and all six are fixed, with 751 unit tests green. Next come the UI tests, once the user approves.',
+           hu: 'Most itt tartunk: a QA hat hibajegyet talált, mind a hat javítva, 751 egységteszt zöld. Következnek a UI-tesztek, a user jóváhagyásával.' } },
+  { id: 'devm2', kind: 'step', label: { en: 'Build M2', hu: 'Fejlesztés M2' }, sub: 'T17–T21 · H8–H9', state: 'pending', when: '',
+    who: { en: ['Developer (Sonnet)', 'Senior developer (Opus)'], hu: ['Fejlesztő (Sonnet)', 'Vezető fejlesztő (Opus)'] },
+    title: { en: 'Online storage', hu: 'Online tárhelyek' },
+    text: { en: 'The second milestone is network and cloud storage: Connect to Server (SMB, NFS, WebDAV), saved connections with the Keychain, cloud folders. Same wave rhythm, and the interim QA tickets are handled before it.',
+            hu: 'A második mérföldkő a hálózati és felhős tárhely: Kapcsolódás szerverhez (SMB, NFS, WebDAV), mentett kapcsolatok Kulcskarikával, felhős mappák. Ugyanaz a hullám-ritmus, és előtte a köztes QA hibajegyei is sorra kerülnek.' },
+    facts: { en: ['H8: network mounting (NetFS), saved connections and Keychain, cloud locations', 'H9: connect dialog and wiring, optional loopback WebDAV test'],
+             hu: ['H8: hálózati csatolás (NetFS), mentett kapcsolatok és Kulcskarika, felhő-helyek', 'H9: kapcsolódás-párbeszéd és bekötés, opcionális loopback WebDAV teszt'] },
+    files: ['specs/BC-001-mvp/02-design.md, 6.17–6.21'],
+    say: { en: 'Next comes M2: network and cloud storage, with the same wave rhythm.', hu: 'Következik az M2: hálózati és felhős tárhelyek, ugyanazzal a hullám-ritmussal.' } },
+  { id: 'qa2', kind: 'step', label: { en: 'Final QA', hu: 'Végső QA' }, sub: { en: 'after M2', hu: 'M2 után' }, state: 'pending', when: '',
+    who: { en: ['QA (Sonnet)', 'QA runner (Haiku)'], hu: ['QA (Sonnet)', 'QA-futtató (Haiku)'] },
+    title: { en: 'Full coverage and the manual checklist', hu: 'A teljes lefedettség és a kézi lista' },
+    text: { en: 'Checking full AC coverage, the UI tests with the user’s approval, and the manual checklist: signed build, permission prompts, external drive, network volume, large folder.',
+            hu: 'A teljes AC-lefedettség ellenőrzése, a UI-tesztek a user jóváhagyásával, és a kézi lista: aláírt build, jogosultsági ablakok, külső meghajtó, hálózati kötet, nagy mappa.' },
+    facts: { en: ['The manual checklist is for the user'], hu: ['A kézi lista a usernek szól'] }, files: ['specs/BC-001-mvp/04-qa-report.md'],
+    say: { en: 'Final QA: full coverage, UI tests with the user’s approval, and a manual checklist that only the user can walk through.',
+           hu: 'A végső QA: teljes lefedettség, UI-tesztek a user jóváhagyásával, és egy kézi lista, amit csak a user tud végigpróbálni.' } },
+  { id: 'g3', kind: 'gate', label: 'G3', sub: { en: 'Acceptance', hu: 'Átvétel' }, date: { en: 'waiting', hu: 'vár' }, state: 'pending', when: '',
+    who: { en: ['The user'], hu: ['A user'] }, title: { en: 'G3: acceptance', hu: 'G3: átvétel' },
+    text: { en: 'The user tries the app against the manual checklist, then accepts it or sends it back.', hu: 'A user a kézi lista szerint kipróbálja az appot, és elfogadja vagy visszaküldi.' }, facts: [], files: [],
+    say: { en: 'G3: the user tries the app, then accepts it or sends it back.', hu: 'G3: a user kipróbálja az appot, és elfogadja vagy visszaküldi.' } },
+  { id: 'docs', kind: 'step', label: { en: 'Docs', hu: 'Dokumentáció' }, sub: 'Docs · Sonnet', state: 'pending', when: '',
+    who: { en: ['Docs (Sonnet)', 'Docs mechanic (Haiku)'], hu: ['Docs (Sonnet)', 'Docs-gépész (Haiku)'] },
+    title: { en: 'Describing the finished feature', hu: 'A kész funkció leírása' },
+    text: { en: 'The Docs role describes the finished, tested feature: user guide, ARCHITECTURE, README, release notes.', hu: 'A kész, tesztelt funkciót a Docs szerep írja le: felhasználói útmutató, ARCHITECTURE, README, kiadási jegyzet.' },
+    facts: [], files: { en: ['README.md', 'docs/ARCHITECTURE.md', 'release notes'], hu: ['README.md', 'docs/ARCHITECTURE.md', 'kiadási jegyzet'] },
+    say: { en: 'The Docs role writes up the finished feature: guide, architecture, README, release notes.', hu: 'A Docs szerep leírja a kész funkciót: útmutató, architektúra, README, kiadási jegyzet.' } },
+  { id: 'g4', kind: 'gate', label: 'G4', sub: { en: 'Merge', hu: 'Beolvasztás' }, date: { en: 'waiting', hu: 'vár' }, state: 'pending', when: '',
+    who: { en: ['The user'], hu: ['A user'] }, title: { en: 'G4: merge', hu: 'G4: beolvasztás' },
+    text: { en: 'A local --no-ff merge of the feature branch into main, as long as there is no remote repo. Push only with the user’s approval.', hu: 'A feature-ág helyi, --no-ff beolvasztása a main-be, amíg nincs távoli repó. Push csak a user jóváhagyásával.' }, facts: [], files: [],
+    say: { en: 'G4: the feature branch goes into main. Push only with the user’s approval.', hu: 'G4: a feature-ág bekerül a main-be. Push csak a user jóváhagyásával.' } },
+  { id: 'done', kind: 'step', label: { en: 'Done', hu: 'Kész' }, sub: '0.1', state: 'pending', when: '',
+    who: [], title: { en: 'A shippable 0.1', hu: 'Kiadható 0.1' },
+    text: { en: 'A dual-pane file manager for local and online storage. The next slices (SFTP/FTP, S3, tabs, archives, sync…) wait on the backlog.',
+            hu: 'Kétpaneles, helyi és online tárhelyeket kezelő fájlkezelő. A további szeletek (SFTP/FTP, S3, fülek, tömörített fájlok, szinkronizálás…) a backlogban várnak.' },
+    facts: { en: ['16 follow-up slices: BC-002…017'], hu: ['16 következő szelet: BC-002…017'] }, files: ['specs/BACKLOG.md'],
+    say: { en: 'The end: a shippable 0.1. The next slices wait on the backlog.', hu: 'Vége: kiadható 0.1. A további szeletek a backlogban várnak.' } }
+];
+
+var KIND = {
+  step: { en: 'step', hu: 'lépés' }, gate: { en: 'gate', hu: 'kapu' }, decision: { en: 'decision', hu: 'döntés' },
+  wave: { en: 'wave', hu: 'hullám' }, incident: { en: 'issue', hu: 'hiba' }, qa: { en: 'QA', hu: 'QA' }
+};
+/* d = nap, t = idő, k = fajta, n = állomás-azonosító, x = szöveg { en, hu } */
+var EVENTS = [
+  { d: '12-02', t: '17:51', k: 'step', n: 'backlog', x: { en: 'SDLC taken over from PairLingo: 8 roles, rules, templates. BC-001 goes on the backlog.', hu: 'SDLC átvétele a PairLingóból: 8 szerep, szabályok, sablonok. A BC-001 felkerül a backlogba.' } },
+  { d: '12-02', t: '17:51', k: 'step', n: 'lane', x: { en: 'Lane: L (new product, file-operation engine). Flags: file operations, permissions, state.', hu: 'Sáv: L (új termék, fájlművelet-motor). Jelzők: fájlművelet, jogosultság, állapot.' } },
+  { d: '12-02', t: '18:08', k: 'step', n: 'spec', x: { en: 'BA: first spec, 82 ACs, 19 open questions with defaults.', hu: 'BA: első specifikáció, 82 AC, 19 nyitott kérdés alapértelmezéssel.' } },
+  { d: '12-02', t: '18:26', k: 'decision', n: 'spec', x: { en: 'The user asks for local and online storage to be usable and mountable. The spec grows to 110 ACs (chapter 3.L, two new principles, 12 new questions); new flag: network.', hu: 'A user kéri: helyi és online tárhelyeket is lehessen használni és mountolni. A spec 110 AC-re bővül (3.L fejezet, két új elv, 12 új kérdés), új jelző: hálózat.' } },
+  { d: '12-02', t: '18:28', k: 'gate', n: 'g1', x: { en: 'G1 accepted: Q1–Q31 all with the default. BC-002…017 go on the backlog.', hu: 'G1 elfogadva: Q1–Q31 mind az alapértelmezéssel. A backlogba kerül a BC-002…017.' } },
+  { d: '12-02', t: '19:02', k: 'step', n: 'arch', x: { en: 'Architect: design and ADR-0001…0006. 22 tasks, 10 waves, M1 (local) and M2 (online).', hu: 'Architect: terv és ADR-0001…0006. 22 feladat, 10 hullám, M1 (helyi) és M2 (online).' } },
+  { d: '12-02', t: '21:17', k: 'gate', n: 'g2', x: { en: 'G2 accepted, with every default in the design (one G3/G4 at the end of M2, interim QA after M1).', hu: 'G2 elfogadva: a terv minden alapértelmezésével (egy G3/G4 az M2 végén, köztes QA az M1 után).' } },
+  { d: '12-02', t: '21:35', k: 'wave', n: 'devm1', x: { en: 'H0: T0 project skeleton, scripts/, test guards. Build OK, 24 tests green.', hu: 'H0: T0 projektváz, scripts/, tesztőrszemek. Build OK, 24 teszt zöld.' } },
+  { d: '12-02', t: '21:56', k: 'wave', n: 'devm1', x: { en: 'H1: T1 contracts (storage, IOExecutor, platform protocols). 95 tests green.', hu: 'H1: T1 szerződések (tárhely, IOExecutor, platform-protokollok). 95 teszt zöld.' } },
+  { d: '12-02', t: '22:31', k: 'wave', n: 'devm1', x: { en: 'H2: T2 local provider, T3 fault-injecting simulation, T4 model and formatters. 300 tests green.', hu: 'H2: T2 helyi szolgáltató, T3 hibainjektáló szimuláció, T4 modell és formázók. 300 teszt zöld.' } },
+  { d: '12-03', t: '08:00', k: 'incident', n: 'devm1', x: { en: 'The usage limit interrupts H3 twice. The agent whose work was saved continues; the empty one restarts.', hu: 'A használati korlát kétszer megszakítja a H3-at. A megőrzött munkájú ügynök folytatódik, az üres újraindul.' } },
+  { d: '12-03', t: '08:00', k: 'decision', n: 'devm1', x: { en: 'Scope semantics: an operation’s result goes only to the panel where it started; the other panel just refreshes.', hu: 'Hatókör-szemantika: a művelet eredményét csak az a panel kapja, ahol a művelet indult, a másik csak frissül.' } },
+  { d: '12-03', t: '08:07', k: 'wave', n: 'devm1', x: { en: 'H3: T6 panel model, T7 engine I (copy), T9 operation queue. 485 tests ran, 1 flaky.', hu: 'H3: T6 panel-modell, T7 motor I (másolás), T9 művelet-sor. 485 teszt futott, 1 instabil.' } },
+  { d: '12-03', t: '08:07', k: 'incident', n: 'devm1', x: { en: 'Testing on a full volume, T7 finds an endless retry in the already finished T2. T2 fix; the tests are switched on.', hu: 'A T7 megtelt kötettel tesztelve végtelen újrapróbálást talál a már kész T2-ben. T2-javítás, a tesztek bekapcsolva.' } },
+  { d: '12-03', t: '08:07', k: 'incident', n: 'devm1', x: { en: 'Two test structs with the same name in T7 and T9: renamed.', hu: 'Két azonos nevű tesztstruktúra a T7-ben és a T9-ben: átnevezés.' } },
+  { d: '12-03', t: '13:23', k: 'wave', n: 'devm1', x: { en: 'H4: T8 engine II (move, Trash), T10 volume service, T5 saved state. 602 tests ran, 1 flaky. T8 was interrupted once by the usage limit.', hu: 'H4: T8 motor II (mozgatás, Kuka), T10 kötet-szolgáltatás, T5 állapot-mentés. 602 teszt futott, 1 instabil. A T8 egyszer megszakadt a használati korlát miatt.' } },
+  { d: '12-03', t: '13:23', k: 'decision', n: 'devm1', x: { en: 'The startup volume shows in the list as a system volume, not as ejectable, matching the Finder.', hu: 'Az indítókötet rendszerkötetként látszik a listán, nem kiadhatóként, a Finderhez igazítva.' } },
+  { d: '12-03', t: '13:30', k: 'incident', n: 'devm1', x: { en: 'The flaky panel test fails a second time in the full run. It looks like a timing issue; we fix the test.', hu: 'Az instabil panel-teszt másodszor bukik a teljes futásban. Időzítési hibának tűnik, a tesztet javítjuk.' } },
+  { d: '12-03', t: '13:46', k: 'wave', n: 'devm1', x: { en: 'H5: T12 panel UI, T13 command layer and menu, T14 dialogs. 637 tests green.', hu: 'H5: T12 panel-UI, T13 parancsréteg és menü, T14 párbeszédek. 637 teszt zöld.' } },
+  { d: '12-03', t: '14:00', k: 'wave', n: 'devm1', x: { en: 'H6: T15 volume list, T11 disk-image service. 672 tests ran, 2 failed: the same flaky test.', hu: 'H6: T15 kötetlista, T11 lemezkép-szolgáltatás. 672 teszt futott, 2 bukott: ugyanaz az instabil teszt.' } },
+  { d: '12-03', t: '14:21', k: 'wave', n: 'devm1', x: { en: 'H7: T16 assembly: AppEnvironment, AppDelegate, quit guard, Dock badge.', hu: 'H7: T16 összeszerelés: AppEnvironment, AppDelegate, kilépés-őr, Dock-jelzés.' } },
+  { d: '12-03', t: '14:43', k: 'incident', n: 'devm1', x: { en: 'T6b: the “flaky” test was hiding a real race in the panel model. Fixed, with a deterministic regression test.', hu: 'T6b: az „instabil” teszt valódi versenyhelyzetet takart a panel-modellben. Javítva, determinisztikus regressziós teszttel.' } },
+  { d: '12-03', t: '14:47', k: 'wave', n: 'devm1', x: { en: 'M1 development done: T0–T16, 688 tests green.', hu: 'M1 fejlesztés kész: T0–T16, 688 teszt zöld.' } },
+  { d: '12-03', t: '14:47', k: 'qa', n: 'qa1', x: { en: 'Interim QA starts: QA-A (data safety, engine) and QA-B (UI, volumes, lifecycle), build and unit tests only.', hu: 'Köztes QA indul: QA-A (adatbiztonság, motor) és QA-B (UI, kötetek, életciklus), csak build és egységteszt szinten.' } },
+  { d: '12-03', t: '15:09', k: 'qa', n: 'qa1', x: { en: 'QA-B done: 67 ACs, 4 tickets, 49 UI tests written (not run), a 15-item manual checklist.', hu: 'QA-B kész: 67 AC, 4 hibajegy, 49 UI-teszt megírva (nem futott), 15 tételes kézi lista.' } },
+  { d: '12-03', t: '15:13', k: 'qa', n: 'qa1', x: { en: 'QA-A done: 55 ACs, 2 tickets, 11 integration tests with the real engine, an 11-item manual checklist.', hu: 'QA-A kész: 55 AC, 2 hibajegy, 11 integrációs teszt valódi motorral, 11 tételes kézi lista.' } },
+  { d: '12-03', t: '15:13', k: 'incident', n: 'qa1', x: { en: 'QA-A-1: before deleting, a cross-volume move compares only the size. After a same-size edit the source is deleted and the destination holds the old content. A disabled test proves it; awaiting a fix.', hu: 'QA-A-1: a kötetközi mozgatás törlés előtt csak a méretet veti össze. Azonos méretű módosításnál a forrás törlődik, a cél a régi tartalmat hordozza. Letiltott teszt igazolja, javításra vár.' } },
+  { d: '12-03', t: '15:30', k: 'qa', n: 'qa1', x: { en: 'Both QA branches merged: build OK, the full unit-test run is 730, all green (757 Swift Testing tests, 100 suites).', hu: 'Mindkét QA-ág beolvasztva: build OK, a teljes egységteszt 730 futás, mind zöld (757 Swift Testing teszt, 100 suite).' } },
+  { d: '12-03', t: '18:15', k: 'step', n: 'qa1', x: { en: 'This flow map is created; at the user’s request it is updated at every step.', hu: 'Elkészül ez a folyamatábra; a user kérésére minden lépésnél frissül.' } },
+  { d: '12-04', t: '10:06', k: 'decision', n: 'qa1', x: { en: 'The user’s call: fix the tickets first, run the UI tests after.', hu: 'A user döntése: előbb a hibajegyek javítása, utána a UI-tesztek futtatása.' } },
+  { d: '12-04', t: '10:06', k: 'wave', n: 'qa1', x: { en: 'Fix round starts on two parallel branches. Fix-A (senior developer): cross-volume move and the Trash error message. Fix-B (developer): number-pad keys, quit question, keyboard access to the F-key bar, identifiers.', hu: 'Javítási kör indul két párhuzamos ágon: Fix-A (vezető fejlesztő): kötetközi mozgatás és Kuka-hibaüzenet; Fix-B (fejlesztő): Num-billentyűk, kilépés-kérdés, F-sáv billentyűzetes elérése, azonosítók.' } },
+  { d: '12-04', t: '10:11', k: 'decision', n: 'qa1', x: { en: 'At the user’s request the map gets a language switch (English by default, Hungarian on the toggle).', hu: 'A user kérésére az ábra nyelvkapcsolót kap (alapértelmezés: angol, a kapcsolóval magyar).' } },
+  { d: '12-04', t: '10:18', k: 'wave', n: 'qa1', x: { en: 'Fix-B merged: number-pad keys become commands before type-to-find, the quit question comes first even over a conflict sheet, the F-key bar is reachable with full keyboard access, stable identifiers; Window > Close (⌘W) and a Help menu.', hu: 'Fix-B beolvasztva: a Num-billentyűk a gépelés előtt parancsok, a kilépés-kérdés ütközés-lap mellett is elsőbbséget kap, az F-sáv teljes billentyűzetes eléréssel használható, stabil azonosítók; Ablak > Bezárás (⌘W) és Súgó menü.' } },
+  { d: '12-04', t: '10:20', k: 'wave', n: 'qa1', x: { en: 'Fix-A merged: a cross-volume move records the source’s size, modification time and file ID when the copy starts and compares them before deleting; on any change both copies stay. A locked item in the Trash now reports permission denied.', hu: 'Fix-A beolvasztva: a kötetközi mozgatás a másolás elején rögzíti a forrás méretét, módosítási idejét és fájl-azonosítóját, és törlés előtt összeveti; bármely változásnál mindkét példány marad. Zárolt elem Kukába tételénél most hozzáférés-megtagadás a hiba.' } },
+  { d: '12-04', t: '10:25', k: 'qa', n: 'qa1', x: { en: 'Fix round integrated: build OK, the full unit-test run is 751, all green (776 Swift Testing tests, 103 suites). The two disabled QA tests pass. The spec wording (AC-44, Q10) is to be tightened before final QA.', hu: 'A javítási kör integrálva: build OK, a teljes egységteszt 751 futás, mind zöld (776 Swift Testing teszt, 103 suite). A két letiltott QA-teszt zöld. A spec megfogalmazása (AC-44, Q10) a végső QA előtt pontosítandó.' } }
+];
+
+/* r: dev | senior | qa */
+var WAVES = [
+  { id: 'H0', time: '12-02 21:35', state: 'done', ms: 'M1', tests: 24, fail: 0, tasks: [{ id: 'T0', n: { en: 'Project skeleton, scripts/, test guards', hu: 'Projektváz, scripts/, tesztőrszemek' }, r: 'senior', d: { en: 'XcodeGen, local Swift package (BCKit), build and test scripts, the safety guards for testing', hu: 'XcodeGen, helyi Swift-csomag (BCKit), build- és tesztszkriptek, a tesztelés biztonsági őrszemei' } }] },
+  { id: 'H1', time: '12-02 21:56', state: 'done', tests: 95, fail: 0, tasks: [{ id: 'T1', n: { en: 'Contracts', hu: 'Szerződések' }, r: 'senior', d: { en: 'Storage contract, error taxonomy, IOExecutor, platform protocols', hu: 'Tárhely-szerződés, hibataxonómia, IOExecutor, platform-protokollok' } }] },
+  { id: 'H2', time: '12-02 22:31', state: 'done', tests: 300, fail: 0, tasks: [
+    { id: 'T2', n: { en: 'Local storage provider', hu: 'Helyi tárhely-szolgáltató' }, r: 'senior', d: { en: 'Listing, copying with copyfile, atomic commit', hu: 'Listázás, másolás copyfile-lal, atomi véglegesítés' } },
+    { id: 'T3', n: { en: 'Fault-injecting simulation', hu: 'Hibainjektáló szimuláció' }, r: 'senior', d: { en: 'Simulated errors, latency, stalls and a full disk; disk-image fixture', hu: 'Hibák, késleltetés, elakadás, teli lemez szimulálása; lemezkép-fixture' } },
+    { id: 'T4', n: { en: 'List and selection logic', hu: 'Lista- és kijelölés-logika' }, r: 'dev', d: { en: 'Cursor, marking, patterns, sorting, formatters, key map', hu: 'Kurzor, jelölés, minta, rendezés, formázók, billentyűtábla' } }] },
+  { id: 'H3', time: '12-03 08:07', state: 'done', tests: 485, fail: 1, tasks: [
+    { id: 'T6', n: { en: 'Panel model', hu: 'Panel-modell' }, r: 'dev', d: { en: 'Listing, navigation, live refresh, history', hu: 'Listázás, navigáció, élő frissítés, előzmény' } },
+    { id: 'T7', n: { en: 'Engine I: copy', hu: 'Motor I: másolás' }, r: 'senior', d: { en: 'Preflight, temporary name and commit, conflict handling', hu: 'Preflight, ideiglenes név és véglegesítés, ütközés-kezelés' } },
+    { id: 'T9', n: { en: 'Operation queue, coordinator', hu: 'Művelet-sor, koordinátor' }, r: 'senior', d: { en: 'Queue, progress, cancellation, summary', hu: 'Sor, haladás, megszakítás, összegzés' } }],
+    fixes: [{ en: 'T2 fix: endless retry', hu: 'T2-javítás: végtelen újrapróbálás' }] },
+  { id: 'H4', time: '12-03 13:30', state: 'done', tests: 602, fail: 1, tasks: [
+    { id: 'T8', n: { en: 'Engine II: move, Trash', hu: 'Motor II: mozgatás, Kuka' }, r: 'senior', d: { en: 'Same-volume and cross-volume move, rename, new folder, Trash', hu: 'Azonos és kötetközi mozgatás, átnevezés, új mappa, Kuka' } },
+    { id: 'T10', n: { en: 'Volume service', hu: 'Kötet-szolgáltatás' }, r: 'senior', d: { en: 'DiskArbitration: list, classification, mount, eject', hu: 'DiskArbitration: lista, osztályozás, csatolás, kiadás' } },
+    { id: 'T5', n: { en: 'Saved state', hu: 'Állapot-mentés' }, r: 'dev', d: { en: 'State store, launch options', hu: 'Állapot-tároló, indítási opciók' } }],
+    fixes: [{ en: 'T6 fix: flaky test', hu: 'T6-javítás: instabil teszt' }] },
+  { id: 'H5', time: '12-03 13:46', state: 'done', tests: 637, fail: 0, tasks: [
+    { id: 'T12', n: { en: 'Window and panel UI', hu: 'Ablak és panel-UI' }, r: 'dev', d: { en: 'AppKit dual-pane view, table, path bar', hu: 'AppKit kétpaneles nézet, táblázat, útvonalsor' } },
+    { id: 'T13', n: { en: 'Commands, menus, Quick Look', hu: 'Parancsok, menü, Gyorsnézet' }, r: 'dev', d: { en: 'Command router, menu bar, F-key bar, context menu', hu: 'Parancs-útválasztó, menüsor, F-sáv, helyi menü' } },
+    { id: 'T14', n: { en: 'Dialogs, progress', hu: 'Párbeszédek, folyamatjelző' }, r: 'dev', d: { en: 'SwiftUI sheets: confirm, conflict, error, progress', hu: 'SwiftUI-lapok: megerősítés, ütközés, hiba, haladás' } }] },
+  { id: 'H6', time: '12-03 14:00', state: 'done', tests: 672, fail: 2, tasks: [
+    { id: 'T15', n: { en: 'Volume list', hu: 'Kötetlista' }, r: 'dev', d: { en: 'Volumes in groups, eject coordinator', hu: 'Kötetek csoportokban, kiadás-koordinátor' } },
+    { id: 'T11', n: { en: 'Disk-image service', hu: 'Lemezkép-szolgáltatás' }, r: 'dev', d: { en: 'hdiutil: attach, encrypted and licensed images', hu: 'hdiutil: csatolás, titkosított és licences képek' } }] },
+  { id: 'H7', time: '12-03 14:47', state: 'done', ms: { en: 'M1 end', hu: 'M1 vége' }, tests: 688, fail: 0, tasks: [
+    { id: 'T16', n: { en: 'Assembly, lifecycle', hu: 'Összeszerelés, életciklus' }, r: 'dev', d: { en: 'AppEnvironment, AppDelegate, quit guard, Dock', hu: 'AppEnvironment, AppDelegate, kilépés-őr, Dock' } }],
+    fixes: [{ en: 'T6b: race in the panel', hu: 'T6b: versenyhelyzet a panelben' }] },
+  { id: 'QA', time: '12-03 15:30', state: 'done', tests: 730, fail: 0, cur: true, tasks: [
+    { id: 'QA-A', n: { en: 'Data safety, engine', hu: 'Adatbiztonság, motor' }, r: 'qa', d: { en: '55 ACs, 11 integration tests with the real engine', hu: '55 AC, 11 integrációs teszt valódi motorral' } },
+    { id: 'QA-B', n: { en: 'UI, volumes, lifecycle', hu: 'UI, kötetek, életciklus' }, r: 'qa', d: { en: '67 ACs, 49 UI tests written', hu: '67 AC, 49 UI-teszt megírva' } }] },
+  { id: { en: 'Fixes', hu: 'Javítás' }, time: '12-04 10:25', state: 'done', tests: 751, fail: 0, tasks: [
+    { id: 'Fix-A', n: { en: 'Cross-volume move, Trash error', hu: 'Kötetközi mozgatás, Kuka-hiba' }, r: 'senior', d: { en: 'QA-A-1 (data loss) and QA-A-2', hu: 'QA-A-1 (adatvesztés) és QA-A-2' } },
+    { id: 'Fix-B', n: { en: 'Number pad, quit, F-bar, identifiers', hu: 'Num-billentyűk, kilépés, F-sáv, azonosítók' }, r: 'dev', d: { en: 'QA-B-1…QA-B-4', hu: 'QA-B-1…QA-B-4' } }] },
+  { id: 'H8', time: '', state: 'pending', ms: 'M2', tasks: [
+    { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'NetFS, addresses, error mapping', hu: 'NetFS, címek, hibaleképezés' } },
+    { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Keychain, versioned store', hu: 'Kulcskarika, verziózott tároló' } },
+    { id: 'T19', n: { en: 'Cloud locations', hu: 'Felhő-helyek' }, r: 'dev', d: { en: 'Discovering iCloud Drive and cloud folders', hu: 'iCloud Drive és felhős mappák felderítése' } }] },
+  { id: 'H9', time: '', state: 'pending', ms: { en: 'M2 end', hu: 'M2 vége' }, tasks: [
+    { id: 'T20', n: { en: 'Connect dialog', hu: 'Kapcsolódás-párbeszéd' }, r: 'dev', d: { en: 'Connect to Server, wiring', hu: 'Kapcsolódás szerverhez, bekötés' } },
+    { id: 'T21', n: { en: 'Loopback WebDAV test', hu: 'Loopback WebDAV teszt' }, r: 'senior', d: { en: 'Optional, the real NetFS path', hu: 'Opcionális, valódi NetFS-út' } }] }
+];
+var GLYPH = { dev: '●', senior: '■', qa: '▲' };
+
+var INCIDENTS = [
+  { tag: { en: 'H3–H4 · usage limit', hu: 'H3–H4 · használati korlát' }, title: { en: 'Agents were interrupted three times', hu: 'Háromszor megszakadtak az ügynökök' },
+    what: { en: 'The five-hour usage window ran out, and the running agents stopped halfway (twice in H3, once in T8).', hu: 'Az öt órás használati ablak kimerült, és a futó ügynökök félúton leálltak (a H3-nál kétszer, a T8-nál egyszer).' },
+    fix: { en: 'Agents with saved work were resumed by message; the empty ones were restarted after their branches were deleted.', hu: 'A mentett munkájú ügynököket üzenettel folytattuk, az üreseket törölt ágakkal újraindítottuk.' },
+    learn: { en: 'Since then the prompts start like this: commit early, in small steps. That way interrupted work is not lost.', hu: 'A promptok azóta így kezdődnek: commitolj korán, kis lépésekben. A megszakadt munka így nem vész el.' } },
+  { tag: { en: 'H3 · T7 found a T2 bug', hu: 'H3 · T7 találta a T2 hibáját' }, title: { en: 'Endless retry on a full volume', hu: 'Végtelen újrapróbálás megtelt kötetnél' },
+    what: { en: 'While testing copy on a full disk image, the T7 developer saw that the already finished, merged T2 copier kept going after a write error, retrying forever.', hu: 'A másolás tesztelésekor a T7 fejlesztő egy megtelt lemezképen azt látta, hogy a már kész, beolvasztott T2 másolója írási hibánál is folytatta, vagyis a végtelenségig próbálkozott.' },
+    fix: { en: 'A one-line fix (exit on error), and the full-disk tests switched on.', hu: 'Egysoros javítás (hiba esetén kilépés), a megtelt lemezes tesztek bekapcsolva.' },
+    learn: { en: 'A later wave’s tests find an earlier wave’s bug. That is why the full test suite runs at the end of every wave.', hu: 'A későbbi hullám tesztje megtalálja a korábbi hullám hibáját. Ezért fut a teljes teszt minden hullám végén.' } },
+  { tag: { en: 'H3 · integration', hu: 'H3 · integráció' }, title: { en: 'Two test structs with the same name', hu: 'Két azonos nevű tesztstruktúra' },
+    what: { en: 'T7 and T9 worked in parallel, without seeing each other, and both wrote a test named CancellationTests. The test target did not compile.', hu: 'A T7 és a T9 párhuzamosan, egymás nélkül dolgozott, és mindkettő CancellationTests nevű tesztet írt. A teszt-target nem fordult.' },
+    fix: { en: 'We renamed one of them, and the developer notes followed.', hu: 'Az egyiket átneveztük, a fejlesztői jegyzet is követte.' },
+    learn: { en: 'In parallel work, collisions show up at integration. That is why the Conductor integrates at the end of every wave.', hu: 'Párhuzamos munkánál az ütközés az integrációnál derül ki. Ezért integrál minden hullám végén a Karmester.' } },
+  { tag: { en: 'H4–H7 · flaky test', hu: 'H4–H7 · instabil teszt' }, title: { en: 'The “flaky” test that hid a real bug', hu: 'Az „instabil” teszt, ami valódi hibát takart' },
+    what: { en: 'The panel test failed three times in the full parallel run. At first it looked like a timing issue; we fixed the test and called it “fixed”. The third time we went after the root cause.', hu: 'A panel-teszt a teljes, párhuzamos futásban háromszor bukott. Először időzítési hibának tűnt, a tesztet javítottuk, és „javítva” lett. Harmadszor a gyökérokot kerestük.' },
+    fix: { en: 'A late “folder vanished” notice started a recovery from a panel that had already navigated away, so the panel jumped to the home folder. The notice is now tied to the watched folder, with a deterministic test.', hu: 'A késve érkező „mappa eltűnt” jelzés a már visszalépett panelről indított helyreállítást, ezért a panel a Kezdőmappába ugrott. A jelzést most a figyelt mappához kötjük, determinisztikus teszttel.' },
+    learn: { en: 'The flake rule (two failures of the same test means a ticket) worked: we caught a real user-facing bug before it shipped.', hu: 'A flake-szabály (két bukás ugyanarra a tesztre hibajegy) működött: valódi felhasználói hibát fogtunk el, mielőtt kiadás lett volna.' } },
+  { tag: { en: 'G1 · midway', hu: 'G1 · menet közben' }, title: { en: 'A new request from the user before the spec was accepted', hu: 'A user új igénye a spec elfogadása előtt' },
+    what: { en: 'Before G1 the user asked for local and online storage to be usable and mountable.', hu: 'A G1 előtt a user azt kérte, hogy helyi és online tárhelyeket is lehessen használni és mountolni.' },
+    fix: { en: 'The spec grew from 82 to 110 ACs, with a new chapter and two new principles, and the design split into two milestones: M1 local, M2 online.', hu: 'A spec 82-ről 110 AC-re bővült, új fejezet és két új elv jött, a terv két mérföldkőre bomlott: M1 helyi, M2 online.' },
+    learn: { en: 'This is exactly what a gate is for: at the spec, before any code, a change is still cheap.', hu: 'A kapu pont erre való: a változtatás a specnél még olcsó, kód előtt.' } },
+  { tag: { en: 'Interim QA · fixed', hu: 'Köztes QA · javítva' }, title: { en: 'The first real data-loss gap', hu: 'Az első valódi adatvesztési rés' },
+    what: { en: 'QA-A showed that a move between volumes compares only the size before deleting. If the source is rewritten at the same size during the copy, the source is deleted and the destination holds the old content. QA-B flagged three more suspects (number-pad keys, the quit question next to a conflict sheet, keyboard access to the F-key bar).', hu: 'A QA-A kimutatta, hogy a kötetek közötti mozgatás törlés előtt csak a méretet veti össze. Ha a forrást másolás közben azonos méretben átírják, a forrás törlődik, a cél pedig a régi tartalmat hordozza. A QA-B három további gyanút jelzett (számbillentyűk, kilépés-kérdés ütközés mellett, F-sáv billentyűzetes elérése).' },
+    fix: { en: 'Fix-A (senior developer): at the start of the copy the engine records the source’s size, modification time (to the nanosecond) and file ID, and compares them before deleting; on any change both copies stay and the summary reports it. The disabled tests are back on and green. Fix-B handled QA-B’s three tickets plus the missing identifiers.', hu: 'Fix-A (vezető fejlesztő): a motor a másolás elején rögzíti a forrás méretét, nanoszekundumos módosítási idejét és fájl-azonosítóját, és törlés előtt összeveti; bármely változásnál mindkét példány marad, és az összegzés jelzi. A letiltott tesztek visszakapcsolva, zöldek. A QA-B három hibajegyét és a hiányzó azonosítókat a Fix-B javította.' },
+    learn: { en: 'QA is a separate role that looks with eyes independent of the developer. It doesn’t fix product code; it files tickets.', hu: 'A QA külön szerep, aki a fejlesztőtől független szemmel keres. Termékkódot nem javít, hibajegyet ír.' } }
+];
+
+var ROLES = [
+  { n: { en: 'Conductor', hu: 'Karmester' }, m: { en: 'main session · Sonnet', hu: 'fő munkamenet · Sonnet' }, j: { en: 'Keeps the state, starts agents, integrates each wave, stops at the gates and waits for the user. Does not implement.', hu: 'Állapotot vezet, ügynököket indít, hullámot integrál, a kapuknál megáll és a userre vár. Nem implementál.' }, l: { en: 'STATUS.md, integration commits', hu: 'STATUS.md, integrációs commitok' }, used: true },
+  { n: 'BA', m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Turns the request into a testable spec: acceptance criteria, open questions with defaults.', hu: 'A kérésből tesztelhető specifikációt ír: elfogadási kritériumok, nyitott kérdések alapértelmezéssel.' }, l: '01-spec.md', used: true },
+  { n: 'Architect', m: { en: 'Opus · high', hu: 'Opus · magas' }, j: { en: 'Writes the design, the ADRs and a task breakdown that can run in parallel. Does not implement.', hu: 'Tervet, ADR-eket és párhuzamosítható feladatbontást készít. Nem implementál.' }, l: { en: '02-design.md, ADRs', hu: '02-design.md, ADR-ek' }, used: true },
+  { n: { en: 'Developer', hu: 'Fejlesztő' }, m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Implements one planned task with unit tests, in its own worktree.', hu: 'Egy tervezett feladatot valósít meg unit tesztekkel, saját worktree-ben.' }, l: '03-dev-notes-Tn.md', used: true },
+  { n: { en: 'Senior developer', hu: 'Vezető fejlesztő' }, m: { en: 'Opus · high', hu: 'Opus · magas' }, j: { en: 'The risky tasks: file-operation engine, simulation, contracts, network, Keychain.', hu: 'A kockázatos feladatok: fájlművelet-motor, szimuláció, szerződések, hálózat, Kulcskarika.' }, l: '03-dev-notes-Tn.md', used: true },
+  { n: 'QA', m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Proves coverage, writes missing tests, files tickets and a manual checklist. Does not fix product code.', hu: 'Lefedettséget igazol, hiányzó teszteket ír, hibajegyet és kézi listát ad. Termékkódot nem javít.' }, l: '04-qa-report.md', used: true },
+  { n: { en: 'QA runner', hu: 'QA-futtató' }, m: { en: 'Haiku · low', hu: 'Haiku · alacsony' }, j: { en: 'Runs a given test level and returns a short summary of the log.', hu: 'Egy megadott tesztszintet futtat, és a log rövid összegzését adja vissza.' }, l: { en: 'run summary', hu: 'a futás összegzése' }, used: false },
+  { n: 'Docs', m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Describes the finished feature: guide, ARCHITECTURE, README, release notes.', hu: 'A kész funkciót írja le: útmutató, ARCHITECTURE, README, kiadási jegyzet.' }, l: { en: 'documentation', hu: 'dokumentáció' }, used: false },
+  { n: { en: 'Docs mechanic', hu: 'Docs-gépész' }, m: { en: 'Haiku · low', hu: 'Haiku · alacsony' }, j: { en: 'Mechanical docs work: inserting texts, formatting, link checks.', hu: 'Gépies dokumentációs feladatok: szövegek beillesztése, formátum, linkellenőrzés.' }, l: { en: 'formatted documents', hu: 'formázott dokumentumok' }, used: false }
+];
+
+var MM = METRICS.modules;
+var MODULES = [
+  { n: 'BCCore', c: MM.BCCore, d: { en: 'Core types, error taxonomy, formatters, selection and command logic', hu: 'Alaptípusok, hibataxonómia, formázók, kijelölés- és parancs-logika' } },
+  { n: 'BCStorage', c: MM.BCStorage, d: { en: 'Storage contract, local provider', hu: 'Tárhely-szerződés, helyi szolgáltató' } },
+  { n: 'BCEngine', c: MM.BCEngine, d: { en: 'File-operation engine and operation queue', hu: 'Fájlművelet-motor és művelet-sor' } },
+  { n: 'BCPlatform', c: MM.BCPlatform, d: { en: 'Volumes (DiskArbitration), disk images (hdiutil), platform contracts', hu: 'Kötetek (DiskArbitration), lemezképek (hdiutil), platform-szerződések' } },
+  { n: 'BCFeatures', c: MM.BCFeatures, d: { en: 'Panel, command, volume-list and state models, assembly logic', hu: 'Panel-, parancs-, kötetlista- és állapot-modellek, összeszerelési logika' } },
+  { n: 'BCSimulation', c: MM.BCSimulation, d: { en: 'Fault-injecting fakes, simulated volumes, test-mode services', hu: 'Hibainjektáló helyettesek, szimulált kötetek, teszt-módú szolgáltatások' } },
+  { n: 'BCTestSupport', c: MM.BCTestSupport, d: { en: 'Test guards, temporary root, disk-image fixture', hu: 'Tesztőrszemek, ideiglenes gyökér, lemezkép-fixture' } },
+  { n: 'App', c: MM.App, d: { en: 'AppKit and SwiftUI views, menu, dialogs, lifecycle', hu: 'AppKit és SwiftUI nézetek, menü, párbeszédek, életciklus' } },
+  { n: { en: 'Tests', hu: 'Tesztek' }, c: MM.Tesztek, d: { en: 'Unit tests and UI tests', hu: 'Egységtesztek és UI-tesztek' }, test: true }
+];
+
+/* ======================================================================
+   NYELV — alapértelmezés: angol; a választás a böngészőben megmarad
+   ====================================================================== */
+var LANG_KEY = 'bc-flow-lang';
+var LANG = 'en';
+try { var saved = window.localStorage.getItem(LANG_KEY); if (saved === 'en' || saved === 'hu') { LANG = saved; } } catch (e) { /* tárhely nélkül is működik */ }
+function T(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? (v[LANG] != null ? v[LANG] : v.en) : v; }
+function U(k) { return T(UI[k]); }
+
+/* ======================================================================
+   MEGJELENÍTÉS
+   ====================================================================== */
+var NS = 'http://www.w3.org/2000/svg';
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s) { return document.querySelector(s); }
+function sv(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) { e.setAttribute(k, attrs[k]); }
+  if (parent) { parent.appendChild(e); }
+  return e;
+}
+function h(tag, attrs) {
+  var e = document.createElement(tag);
+  attrs = attrs || {};
+  for (var k in attrs) { if (k === 'class') { e.className = attrs[k]; } else { e.setAttribute(k, attrs[k]); } }
+  for (var i = 2; i < arguments.length; i++) {
+    var c = arguments[i];
+    if (c == null) { continue; }
+    if (Array.isArray(c)) { c.forEach(function (x) { if (x != null) { e.append(x.nodeType ? x : document.createTextNode(x)); } }); }
+    else { e.append(c.nodeType ? c : document.createTextNode(c)); }
+  }
+  return e;
+}
+function fmt(n) { return typeof n === 'number' ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'hu' ? ' ' : ',') : T(n); }
+function pad(i) { return (i < 9 ? '0' : '') + (i + 1); }
+
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = U(el.getAttribute('data-t')); });
+  document.querySelectorAll('[data-ta]').forEach(function (el) { el.setAttribute('aria-label', U(el.getAttribute('data-ta'))); });
+  document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG ? 'true' : 'false'); });
+  $('#btn-play span').textContent = U(playing ? 'b-pause' : 'b-play');
+}
+
+/* --- fejléc --- */
+function renderHeader() {
+  $('#now').replaceChildren(h('i'), h('b', {}, U('now') + T(META.now)), h('span', {}, '— ' + T(META.nowNote)));
+  $('#facts').replaceChildren.apply($('#facts'), META.facts.map(function (x) { return h('li', {}, h('b', {}, fmt(x[0])), T(x[1])); }));
+  $('#upd').textContent = U('upd') + METRICS.updated + '.';
+  var tests = MODULES[MODULES.length - 1].c;
+  var prod = MODULES.reduce(function (a, m) { return a + m.c; }, 0) - tests;
+  $('#prod-lead').textContent = LANG === 'hu'
+    ? 'A termék ' + fmt(prod) + ' sor Swift, mellette ' + fmt(tests) + ' sor teszt, vagyis közel annyi tesztkód van, mint termékkód. A logika külön csomagban (BCKit) él, a nézetek vékonyak, így a lényeg az alkalmazás elindítása nélkül tesztelhető.'
+    : 'The product is ' + fmt(prod) + ' lines of Swift, with ' + fmt(tests) + ' lines of tests next to it: nearly as much test code as product code. The logic lives in a separate package (BCKit) and the views are thin, so the core can be tested without launching the app.';
+}
+
+/* --- napló --- */
+function renderLog() {
+  var box = $('#log');
+  box.replaceChildren();
+  var day = null;
+  EVENTS.forEach(function (e) {
+    if (e.d !== day) { day = e.d; box.append(h('div', { class: 'logday' }, '2026-' + e.d)); }
+    box.append(h('div', { class: 'ev k-' + e.k, 'data-node': e.n }, h('span', { class: 'tm' }, e.t), h('span', { class: 'tag' }, T(KIND[e.k])), h('p', {}, T(e.x))));
+  });
+}
+
+/* --- térkép --- */
+var svg = $('#mapsvg');
+var mode = null;
+var selected = 0;
+for (var q = 0; q < NODES.length; q++) { if (NODES[q].state === 'current') { selected = q; } }
+var pos = [];
+var travelToken = 0;
+var playing = false, timer = null;
+
+function dims(n, m) {
+  if (n.kind === 'gate') { return m === 'h' ? { hw: 34, hh: 34 } : { hw: 30, hh: 30 }; }
+  return m === 'h' ? { hw: 69, hh: 38 } : { hw: 150, hh: 32 };
+}
+function layout(m) {
+  pos = [];
+  if (m === 'h') {
+    var xs = [90, 260, 430, 600, 770, 940, 1110], ys = [150, 360];
+    NODES.forEach(function (n, i) { pos.push({ x: xs[i % 7], y: ys[i < 7 ? 0 : 1] }); });
+    return { w: 1200, h: 490 };
+  }
+  var y = 44;
+  NODES.forEach(function (n) {
+    var d = dims(n, 'v');
+    pos.push({ x: 200, y: y + d.hh });
+    y += d.hh * 2 + 30;
+  });
+  return { w: 400, h: y + 10 };
+}
+function connState(i) { return NODES[i].state === 'done' ? 'done' : 'todo'; }
+
+function buildMap(m) {
+  mode = m;
+  travelToken++;
+  svg.replaceChildren();
+  svg.setAttribute('class', m);
+  var L = layout(m);
+  svg.setAttribute('viewBox', '0 0 ' + L.w + ' ' + L.h);
+  var defs = sv('defs', {}, svg);
+  [['arrG', 'mk-g'], ['arrD', 'mk-d'], ['arrY', 'mk-y']].forEach(function (a) {
+    var mk = sv('marker', { id: a[0], viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' }, defs);
+    sv('path', { d: 'M0 1 L10 5 L0 9z', class: a[1] }, mk);
+  });
+  /* összekötők */
+  for (var i = 0; i < NODES.length - 1; i++) {
+    var a = pos[i], b = pos[i + 1], da = dims(NODES[i], m), db = dims(NODES[i + 1], m), d;
+    if (m === 'h') {
+      if (i === 6) { d = 'M' + a.x + ' ' + (a.y + da.hh) + ' V227 Q' + a.x + ' 245 ' + (a.x - 18) + ' 245 H108 Q90 245 90 263 V' + (b.y - db.hh - 4); }
+      else { d = 'M' + (a.x + da.hw) + ' ' + a.y + ' H' + (b.x - db.hw - 4); }
+    } else {
+      d = 'M' + a.x + ' ' + (a.y + da.hh) + ' V' + (b.y - db.hh - 4);
+    }
+    var cs = connState(i);
+    sv('path', { id: 'c' + i, d: d, class: 'conn ' + cs, 'marker-end': 'url(#' + (cs === 'done' ? 'arrG' : 'arrD') + ')' }, svg);
+  }
+  /* hurkok (csak a vízszintes nézetben) */
+  if (m === 'h') {
+    var lp = function (d, cls, lines, lx, ly, anchor) {
+      sv('path', { d: d, class: 'loop ' + cls, 'marker-end': 'url(#' + (cls === 'l-green' ? 'arrG' : cls === 'l-gold' ? 'arrY' : 'arrD') + ')' }, svg);
+      lines.forEach(function (ln, k) { var t = sv('text', { x: lx, y: ly + k * 14, class: 't-loop', 'text-anchor': anchor }, svg); t.textContent = T(ln); });
+    };
+    var fixLoop = { en: '↩ ticket → fix', hu: '↩ hibajegy → javítás' };
+    lp('M600 116 C600 50 470 50 470 112', 'l-gold', [{ en: '↩ change requested', hu: '↩ módosítás kérése' }, '12-02 18:26'], 535, 36, 'middle');
+    lp('M1160 112 C1190 44 1030 44 1060 112', 'l-green', [{ en: '↻ every wave: integration (T0 + T1)', hu: '↻ hullámonként: integráció (T0 + T1)' }], 1190, 22, 'end');
+    lp('M130 398 C150 452 30 452 50 398', 'l-gold', [fixLoop], 90, 474, 'middle');
+    lp('M470 398 C490 452 370 452 390 398', 'l-dim', [fixLoop], 430, 474, 'middle');
+  }
+  /* állomások */
+  NODES.forEach(function (n, i) {
+    var p = pos[i], d = dims(n, m), label = T(n.label), sub = T(n.sub);
+    var g = sv('g', { class: 'node ' + n.kind + ' ' + n.state + (i === selected ? ' sel' : ''), 'data-i': i, tabindex: 0, role: 'button', transform: 'translate(' + p.x + ' ' + p.y + ')',
+      'aria-label': (i + 1) + '. ' + label + ', ' + sub + ', ' + T(STATE[n.state]) }, svg);
+    if (n.kind === 'gate') {
+      sv('polygon', { class: 'shape', points: '0,' + (-d.hh) + ' ' + d.hw + ',0 0,' + d.hh + ' ' + (-d.hw) + ',0' }, g);
+      var tg = sv('text', { x: 0, y: 5, class: 't-gate', 'text-anchor': 'middle' }, g); tg.textContent = label;
+      if (m === 'h') {
+        var t1 = sv('text', { x: 0, y: 56, class: 't-sub', 'text-anchor': 'middle' }, g); t1.textContent = sub;
+        var t2 = sv('text', { x: 0, y: 71, class: 't-date', 'text-anchor': 'middle' }, g); t2.textContent = T(n.date);
+      } else {
+        var t3 = sv('text', { x: 46, y: -2, class: 't-label' }, g); t3.textContent = label + ' · ' + sub;
+        var t4 = sv('text', { x: 46, y: 15, class: 't-date' }, g); t4.textContent = T(n.date);
+      }
+    } else {
+      if (n.state === 'current') { sv('rect', { class: 'pulse', x: -d.hw, y: -d.hh, width: d.hw * 2, height: d.hh * 2, rx: 3 }, g); }
+      sv('rect', { class: 'shape', x: -d.hw, y: -d.hh, width: d.hw * 2, height: d.hh * 2, rx: 3 }, g);
+      var mx, my;
+      if (m === 'h') {
+        var a1 = sv('text', { x: -d.hw + 9, y: -d.hh + 15, class: 't-num' }, g); a1.textContent = pad(i);
+        var a2 = sv('text', { x: 0, y: -1, class: 't-label', 'text-anchor': 'middle' }, g); a2.textContent = label;
+        var a3 = sv('text', { x: 0, y: 19, class: 't-sub', 'text-anchor': 'middle' }, g); a3.textContent = sub;
+        mx = d.hw - 14; my = -d.hh + 14;
+      } else {
+        var b1 = sv('text', { x: -d.hw + 14, y: 4, class: 't-num' }, g); b1.textContent = pad(i);
+        var b2 = sv('text', { x: -d.hw + 44, y: -3, class: 't-label' }, g); b2.textContent = label;
+        var b3 = sv('text', { x: -d.hw + 44, y: 16, class: 't-sub' }, g); b3.textContent = sub;
+        mx = d.hw - 18; my = 0;
+      }
+      var mg = sv('g', { transform: 'translate(' + mx + ' ' + my + ')' }, g);
+      if (n.state === 'done') { sv('path', { d: 'M-5 0 L-1.5 4 L5.5 -4.5', class: 'mark-ok' }, mg); }
+      else if (n.state === 'current') { sv('circle', { r: 4.5, class: 'mark-cur' }, mg); }
+      else { sv('circle', { r: 4, class: 'mark-pend' }, mg); }
+    }
+    g.addEventListener('click', function () { userSelect(i); });
+    g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); userSelect(i); } });
+  });
+  sv('circle', { class: 'dot', r: 6, cx: -20, cy: -20 }, svg);
+}
+
+function travel(i) {
+  if (reduce) { return; }
+  var p = svg.querySelector('#c' + i), dot = svg.querySelector('.dot');
+  if (!p || !dot) { return; }
+  var token = ++travelToken, len = p.getTotalLength(), t0 = performance.now(), D = 650;
+  function f(t) {
+    if (token !== travelToken) { return; }
+    var k = Math.min(1, (t - t0) / D), pt = p.getPointAtLength(len * k);
+    dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+    dot.style.opacity = k < 1 ? 1 : 0;
+    if (k < 1) { requestAnimationFrame(f); }
+  }
+  requestAnimationFrame(f);
+}
+
+/* --- részletek --- */
+function renderDetail(i) {
+  var n = NODES[i], who = T(n.who), facts = T(n.facts), files = T(n.files);
+  $('#detail').replaceChildren(
+    h('div', { class: 'dhead' }, h('span', { class: 'dnum' }, pad(i) + '/' + NODES.length), h('h3', {}, T(n.title)), h('span', { class: 'pill ' + n.state }, T(STATE[n.state]))),
+    h('p', { class: 'dmeta' }, T(n.label) + (n.sub ? ' · ' + T(n.sub) : '') + (n.when ? ' · ' + n.when : '')),
+    who.length ? h('ul', { class: 'who' }, who.map(function (w) { return h('li', {}, w); })) : null,
+    h('p', { class: 'dtext' }, T(n.text)),
+    facts.length ? h('div', {}, h('div', { class: 'dsub' }, U('facts')), h('ul', { class: 'dlist' }, facts.map(function (f) { return h('li', {}, f); }))) : null,
+    files.length ? h('div', {}, h('div', { class: 'dsub' }, U('left')), h('ul', { class: 'files' }, files.map(function (f) { return h('li', {}, h('code', {}, f)); }))) : null
+  );
+}
+function highlightLog(i) {
+  var id = NODES[i].id, box = $('#log'), first = null;
+  box.querySelectorAll('.ev').forEach(function (r) {
+    var on = r.getAttribute('data-node') === id;
+    r.classList.toggle('hl', on);
+    if (on && !first) { first = r; }
+  });
+  if (first) {
+    var day = first.previousElementSibling;
+    while (day && !day.classList.contains('logday')) { day = day.previousElementSibling; }
+    box.scrollTop = Math.max(0, first.offsetTop - (day ? 34 : 0) - 8);
+  } else { box.scrollTop = 0; }
+}
+
+function select(i, opts) {
+  opts = opts || {};
+  var prev = selected;
+  selected = Math.max(0, Math.min(NODES.length - 1, i));
+  svg.querySelectorAll('.node').forEach(function (g) { g.classList.toggle('sel', +g.getAttribute('data-i') === selected); });
+  renderDetail(selected);
+  highlightLog(selected);
+  $('#say-n').textContent = pad(selected) + '/' + NODES.length;
+  $('#say-t').textContent = T(NODES[selected].say);
+  if (opts.travel && selected === prev + 1) { travel(prev); }
+}
+function stop() { playing = false; clearInterval(timer); timer = null; var b = $('#btn-play'); b.setAttribute('aria-pressed', 'false'); b.querySelector('span').textContent = U('b-play'); }
+function userSelect(i) { stop(); select(i); }
+function play() {
+  if (playing) { stop(); return; }
+  playing = true;
+  var b = $('#btn-play'); b.setAttribute('aria-pressed', 'true'); b.querySelector('span').textContent = U('b-pause');
+  select(0);
+  timer = setInterval(function () {
+    if (selected >= NODES.length - 1) { stop(); return; }
+    select(selected + 1, { travel: true });
+  }, 3800);
+}
+function currentIndex() { for (var k = 0; k < NODES.length; k++) { if (NODES[k].state === 'current') { return k; } } return NODES.length - 1; }
+
+document.querySelector('.fkeys').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) { return; }
+  var a = b.getAttribute('data-act');
+  if (a === 'play') { play(); return; }
+  stop();
+  if (a === 'first') { select(0); } else if (a === 'prev') { select(selected - 1); } else if (a === 'next') { select(selected + 1); } else if (a === 'last') { select(currentIndex()); }
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) { return; }
+  var t = ev.target;
+  var onControl = t && t.closest && t.closest('button, a, input, textarea, [role="button"]');
+  if (ev.key === 'ArrowRight') { if (t && t.closest && t.closest('.wscroll, .log')) { return; } ev.preventDefault(); userSelect(selected + 1); }
+  else if (ev.key === 'ArrowLeft') { if (t && t.closest && t.closest('.wscroll, .log')) { return; } ev.preventDefault(); userSelect(selected - 1); }
+  else if (ev.key === ' ' && !onControl) { ev.preventDefault(); play(); }
+});
+
+/* --- hullámok --- */
+function renderWaves() {
+  var grid = $('#wgrid'), CH = 150, MAX = Math.max.apply(null, WAVES.map(function (w) { return w.tests || 0; })) * 1.04;
+  grid.replaceChildren();
+  WAVES.forEach(function (w) {
+    var head = h('div', { class: 'wh' }, h('b', {}, T(w.id)), h('span', { class: 'wt' }, w.time ? T(w.time) : U('planned')), w.ms ? h('span', { class: 'wms' }, T(w.ms)) : null);
+    var tasks = w.tasks.map(function (t) {
+      return h('div', { class: 'task r-' + t.r, title: T(t.d) }, h('span', { class: 'gl' }, GLYPH[t.r]), h('b', {}, t.id), h('span', { class: 'n' }, T(t.n)));
+    });
+    var fixes = (w.fixes || []).map(function (f) { return h('div', { class: 'fix' }, '↺ ' + T(f)); });
+    var chart;
+    if (w.tests) {
+      var bar = h('div', { class: 'wbar' + (w.cur ? ' cur' : ''), style: 'height:' + Math.round(w.tests / MAX * CH) + 'px' });
+      if (w.fail) { bar.append(h('div', { class: 'fail', style: 'height:' + Math.max(3, Math.round(w.fail / MAX * CH * 6)) + 'px' })); }
+      chart = h('div', {}, h('div', { class: 'wchart' }, bar), h('div', { class: 'wval' }, fmt(w.tests), h('small', {}, w.fail ? w.fail + ' ' + U('failed') : (w.cur ? U('withqa') : U('allgreen')))));
+    } else {
+      chart = h('div', {}, h('div', { class: 'wchart' }, h('div', { class: 'wempty' })), h('div', { class: 'wval' }, '—', h('small', {}, U('notrun'))));
+    }
+    grid.append(h('div', { class: 'wave ' + w.state }, head, tasks, fixes, h('div', { class: 'wspacer' }), chart));
+  });
+}
+
+/* --- hibák, szerepek, modulok --- */
+function renderIncidents() {
+  var box = $('#inc');
+  box.replaceChildren();
+  INCIDENTS.forEach(function (c) {
+    box.append(h('article', { class: 'card' + (c.open ? ' open' : '') },
+      h('div', { class: 'tg' }, T(c.tag)), h('h3', {}, T(c.title)),
+      h('dl', {}, h('div', {}, h('dt', {}, U('what')), h('dd', {}, T(c.what))), h('div', {}, h('dt', {}, U('fix')), h('dd', {}, T(c.fix))), h('div', {}, h('dt', {}, U('learn')), h('dd', {}, T(c.learn))))));
+  });
+}
+function renderRoles() {
+  var box = $('#roleg');
+  box.replaceChildren();
+  ROLES.forEach(function (r) {
+    box.append(h('div', { class: 'rcard' + (r.used ? '' : ' later') }, h('span', { class: 'st' }, r.used ? U('worked') : U('later')), h('h3', {}, T(r.n)), h('div', { class: 'md' }, T(r.m)), h('p', {}, T(r.j)), h('div', { class: 'lv' }, U('file') + T(r.l))));
+  });
+}
+function renderModules() {
+  var box = $('#mods'), max = MODULES.reduce(function (a, m) { return Math.max(a, m.c); }, 0);
+  box.replaceChildren();
+  MODULES.forEach(function (m) {
+    box.append(h('div', { class: 'mrow' + (m.test ? ' test' : '') }, h('span', { class: 'nm' }, T(m.n)), h('div', { class: 'tr' }, h('div', { class: 'fl', style: 'width:' + (m.c / max * 100).toFixed(1) + '%' })), h('span', { class: 'ct' }, fmt(m.c)), h('span', { class: 'ds' }, T(m.d))));
+  });
+}
+
+/* --- indítás és nyelvváltás --- */
+function renderAll() {
+  applyStatic();
+  renderHeader(); renderLog(); renderWaves(); renderIncidents(); renderRoles(); renderModules();
+  if (mode) { buildMap(mode); select(selected); }
+}
+document.querySelector('.lang').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) { return; }
+  var l = b.getAttribute('data-lang');
+  if (l === LANG) { return; }
+  LANG = l;
+  try { window.localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* nem baj */ }
+  renderAll();
+});
+
+renderAll();
+var mq = window.matchMedia('(max-width: 820px)');
+function applyMode() { buildMap(mq.matches ? 'v' : 'h'); select(selected); }
+if (mq.addEventListener) { mq.addEventListener('change', applyMode); } else if (mq.addListener) { mq.addListener(applyMode); }
+applyMode();
+})();
+</script>
+</body>
+</html>
