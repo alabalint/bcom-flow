@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-04 23:21", "commits": 199, "swiftLines": 41082, "prodLines": 22381, "testLines": 18701, "tests": 792, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4591, "Tesztek": 18701}};
+var METRICS = {"updated": "2026-12-04 23:23", "commits": 209, "swiftLines": 44492, "prodLines": 23939, "testLines": 20553, "tests": 792, "modules": {"BCCore": 2758, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2703, "BCFeatures": 3988, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4591, "Tesztek": 20553}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -400,8 +400,8 @@ var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', h
 
 var META = {
   now: { en: 'Waiting for the user: an unanswered password prompt blocks every test run', hu: 'A userre vár: egy megválaszolatlan jelszókérés minden tesztfutást megakaszt' },
-  nowNote: { en: 'T17 and T19 are written and committed, but their full unit-test runs cannot start; T18 is wrapping up; nothing is merged until the tests run again',
-             hu: 'A T17 és a T19 megírva és commitolva, de a teljes egységteszt-futásuk nem tud elindulni; a T18 zárja a munkáját; amíg a tesztek újra nem futnak, semmi nem kerül beolvasztásra' },
+  nowNote: { en: 'All three H8 tasks are merged; the app and both test targets compile; the full unit-test run waits until the user closes the prompt, then H9 follows',
+             hu: 'A H8 mindhárom feladata beolvasztva; az app és mindkét tesztcél lefordul; a teljes egységteszt-futás arra vár, hogy a user lezárja a kérést, utána jön a H9' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -611,7 +611,9 @@ var EVENTS = [
   { d: '12-04', t: '21:56', k: 'qa', n: 'qa1', x: { en: 'The volume-list UI tests did not start: macOS asks for the user’s password or Touch ID to enable UI automation, and nobody was at the computer. The conductor does not touch security settings; the confirmation waits for the user.', hu: 'A kötetlista UI-tesztjei nem indultak el: a macOS a user jelszavát vagy Touch ID-ját kéri a UI-automatizálás bekapcsolásához, és senki nem volt a gépnél. A Karmester biztonsági beállításhoz nem nyúl; az igazolás a userre vár.' } },
   { d: '12-04', t: '21:57', k: 'step', n: 'devm2', x: { en: 'M2 starts: wave H8, three developers in parallel on separate files: network mounting (T17), saved connections and the Keychain (T18), cloud locations (T19). The unit tests make no real network call and do not touch the real Keychain or cloud folders.', hu: 'Indul az M2: H8-as hullám, három fejlesztő párhuzamosan, külön fájlokon: hálózati csatolás (T17), mentett kapcsolatok és Kulcskarika (T18), felhő-helyek (T19). Az egységtesztek nem hívnak valódi hálózatot, és nem nyúlnak a valódi Kulcskarikához és felhős mappákhoz.' } },
   { d: '12-04', t: '23:19', k: 'incident', n: 'devm2', x: { en: 'Since about 22:00 no test run starts, not even unit tests: the test daemon is still waiting for the password prompt of the 21:56 UI-test run. A normal restart of the daemon did not help, and the conductor was not allowed to force it, so it stops there: the user has to close the prompt.', hu: 'Nagyjából 22:00 óta egyetlen tesztfutás sem indul, egységteszt sem: a tesztdémon még mindig a 21:56-os UI-tesztfutás jelszókérésére vár. A démon szokásos újraindítása nem segített, az erőszakos leállításra a Karmester nem kapott engedélyt, ezért itt megáll: a usernek kell lezárnia a kérést.' } },
-  { d: '12-04', t: '23:20', k: 'wave', n: 'devm2', x: { en: 'T17 (network mounting) and T19 (cloud locations) are written and committed. T17’s 66 new tests pass in a temporary runner and fail when the code is broken on purpose; T19’s own suite passed once. Neither branch has a full unit-test run yet, so neither is merged.', hu: 'A T17 (hálózati csatolás) és a T19 (felhő-helyek) megírva és commitolva. A T17 66 új tesztje egy ideiglenes futtatóval zöld, és szándékos rontásra bukik; a T19 saját suite-ja egyszer zöld volt. Teljes egységteszt-futás egyik ágon sincs még, ezért egyik sincs beolvasztva.' } }
+  { d: '12-04', t: '23:20', k: 'wave', n: 'devm2', x: { en: 'T17 (network mounting) and T19 (cloud locations) are written and committed. T17’s 66 new tests pass in a temporary runner and fail when the code is broken on purpose; T19’s own suite passed once. Neither branch has a full unit-test run yet.', hu: 'A T17 (hálózati csatolás) és a T19 (felhő-helyek) megírva és commitolva. A T17 66 új tesztje egy ideiglenes futtatóval zöld, és szándékos rontásra bukik; a T19 saját suite-ja egyszer zöld volt. Teljes egységteszt-futás egyik ágon sincs még.' } },
+  { d: '12-04', t: '23:25', k: 'wave', n: 'devm2', x: { en: 'T18 (saved connections and the Keychain) is written and committed: 39 new tests pass in a separate package and fail when the code is broken on purpose. No test touches the real Keychain.', hu: 'A T18 (mentett kapcsolatok és Kulcskarika) megírva és commitolva: 39 új teszt egy külön csomagban zöld, és szándékos rontásra bukik. Egyik teszt sem nyúl a valódi Kulcskarikához.' } },
+  { d: '12-04', t: '23:30', k: 'wave', n: 'devm2', x: { en: 'H8 merged without conflicts, as before: merge first, then build, then the full unit-test run. The app and both test targets compile. The full run waits until the user closes the password prompt.', hu: 'A H8 ütközés nélkül beolvasztva, a korábbi rend szerint: előbb beolvasztás, utána build, aztán a teljes egységteszt-futás. Az app és mindkét tesztcél lefordul. A teljes futás arra vár, hogy a user lezárja a jelszókérést.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -669,9 +671,9 @@ var WAVES = [
     { id: 'Fix-E', n: { en: 'Esc in the volume list (6th round)', hu: 'Esc a kötetlistán (6. kör)' }, r: 'dev', d: { en: 'Merged: the list takes the focus back after the side switch', hu: 'Beolvasztva: a lista az oldalváltás után visszaveszi a fókuszt' } },
     { id: 'T2', n: { en: 'Volume list: did not start', hu: 'Kötetlista: nem indult el' }, r: 'qa', d: { en: 'UI automation needs the user’s password', hu: 'A UI-automatizálás a user jelszavát kéri' } }] },
   { id: 'H8', time: '12-04 21:57', state: 'current', ms: 'M2', tasks: [
-    { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'Written; full unit-test run blocked', hu: 'Megírva; a teljes egységteszt-futás blokkolva' } },
-    { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Keychain, versioned store', hu: 'Kulcskarika, verziózott tároló' } },
-    { id: 'T19', n: { en: 'Cloud locations', hu: 'Felhő-helyek' }, r: 'dev', d: { en: 'Written; full unit-test run blocked', hu: 'Megírva; a teljes egységteszt-futás blokkolva' } }] },
+    { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'Merged; full unit-test run pending', hu: 'Beolvasztva; a teljes egységteszt-futás hátra' } },
+    { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Merged; full unit-test run pending', hu: 'Beolvasztva; a teljes egységteszt-futás hátra' } },
+    { id: 'T19', n: { en: 'Cloud locations', hu: 'Felhő-helyek' }, r: 'dev', d: { en: 'Merged; full unit-test run pending', hu: 'Beolvasztva; a teljes egységteszt-futás hátra' } }] },
   { id: 'H9', time: '', state: 'pending', ms: { en: 'M2 end', hu: 'M2 vége' }, tasks: [
     { id: 'T20', n: { en: 'Connect dialog', hu: 'Kapcsolódás-párbeszéd' }, r: 'dev', d: { en: 'Connect to Server, wiring', hu: 'Kapcsolódás szerverhez, bekötés' } },
     { id: 'T21', n: { en: 'Loopback WebDAV test', hu: 'Loopback WebDAV teszt' }, r: 'senior', d: { en: 'Optional, the real NetFS path', hu: 'Opcionális, valódi NetFS-út' } }] }
