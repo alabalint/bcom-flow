@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-04 18:37", "commits": 188, "swiftLines": 40968, "prodLines": 22361, "testLines": 18607, "tests": 790, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4571, "Tesztek": 18607}};
+var METRICS = {"updated": "2026-12-04 20:43", "commits": 189, "swiftLines": 40968, "prodLines": 22361, "testLines": 18607, "tests": 790, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4571, "Tesztek": 18607}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -362,8 +362,8 @@ var UI = {
   'r-qa': { en: 'QA (Sonnet)', hu: 'QA (Sonnet)' },
   'r-fix': { en: 'fix between waves', hu: 'javítás a hullámok között' },
   'wscroll-aria': { en: 'Waves, scrolls horizontally', hu: 'Hullámok, vízszintesen görgethető' },
-  'waves-cap': { en: 'Column height and the number under it are unit tests only: the full unit-test run at the end of the wave. The red strip is the number of failing unit tests: it was the same single test each time, and it was gone by QA. The UI-test column shows only the latest UI-test run: the full height is every UI test, the red part is the failed ones.',
-                 hu: 'Az oszlop magassága és az alatta álló szám csak az egységteszteké: a hullám végi teljes egységteszt-futás. A piros csík a bukott egységtesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt. A UI-tesztek oszlopa csak a legutóbbi UI-tesztfutást mutatja: a teljes magasság az összes UI-teszt, a piros rész a bukottak.' },
+  'waves-cap': { en: 'Column height and the number under it are unit tests only: the full unit-test run at the end of the wave. The red strip is the number of failing unit tests: it was the same single test each time, and it was gone by QA. The UI-test column shows UI tests only, each with its latest result (a targeted rerun updates only the tests it ran): the full height is every UI test, the red part is the failing ones.',
+                 hu: 'Az oszlop magassága és az alatta álló szám csak az egységteszteké: a hullám végi teljes egységteszt-futás. A piros csík a bukott egységtesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt. A UI-tesztek oszlopa csak UI-tesztet mutat, mindegyiket a legutóbbi eredményével (a célzott újrafutás csak az általa futtatott teszteket frissíti): a teljes magasság az összes UI-teszt, a piros rész a bukók.' },
   'h-inc': { en: 'What went wrong, and what we learned', hu: 'Mi ment félre, és mit tanultunk belőle' },
   'inc-lead': { en: 'The process is not flawless, and it does not pretend to be. The gates, the full test run after every wave and QA exist so that problems surface early, while they are still cheap.',
                 hu: 'A folyamat nem hibátlan, és nem is akar az lenni. Azért vannak a kapuk, a teljes tesztfutás minden hullám végén és a QA, hogy a hibák korán és olcsón előjöjjenek.' },
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'Volume-list UI tests: waiting for approval', hu: 'Kötetlista UI-tesztjei: jóváhagyásra vár' },
-  nowNote: { en: 'Fix-E round 4 is merged (row heights were estimated after every reload, so clicks landed four rows lower); 790 of 790 unit tests green; the 7 volume-list UI tests run once the user approves',
-             hu: 'a Fix-E 4. köre bent (minden újratöltés után becsült sormagassággal számolt, így a kattintás négy sorral lejjebb esett); 790/790 egységteszt zöld; a kötetlista 7 UI-tesztje a user jóváhagyása után fut' },
+  now: { en: 'The last UI test: Esc in the volume list', hu: 'Az utolsó UI-teszt: Esc a kötetlistán' },
+  nowNote: { en: '48 of 49 UI tests green (latest result per test); mouse clicks in the volume list now work; Esc does not close the right panel’s list after a mouse selection; Fix-E (5th round) is on it',
+             hu: '49-ből 48 UI-teszt zöld (tesztenként a legutóbbi eredmény); az egérkattintás a kötetlistán már működik; egeres választás után az Esc nem zárja be a jobb panel listáját; a Fix-E (5. kör) javítja' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -599,7 +599,8 @@ var EVENTS = [
   { d: '12-04', t: '18:04', k: 'decision', n: 'qa1', x: { en: 'The user picks the full UI-test run (all 49) over the short volume-list run; it starts in the background.', hu: 'A user a teljes UI-tesztfutást választja (mind a 49) a rövid kötetlista-futás helyett; a háttérben elindul.' } },
   { d: '12-04', t: '18:19', k: 'qa', n: 'qa1', x: { en: 'Full UI-test run: 45 of 49 passed. Panels, selection, commands, menus, dialogs, quit and progress all green; the volume list opens and its keyboard path works. The 4 failures all click a volume row or ⏏ with the mouse: the click is sent but has no effect. Fix-E goes back for a 4th round.', hu: 'Teljes UI-tesztfutás: 49-ből 45 sikeres. A panelek, a kijelölés, a parancsok, a menük, a lapok, a kilépés és a folyamatjelző mind zöld; a kötetlista megnyílik, a billentyűs útja működik. A 4 bukás mind egérrel kattint kötetsorra vagy ⏏-re: a kattintás elmegy, de nincs hatása. A Fix-E 4. körre megy vissza.' } },
   { d: '12-04', t: '18:33', k: 'wave', n: 'qa1', x: { en: 'Fix-E round 4 merged. The test’s screen recording showed it: the click hit the right spot, but after every reload the list used an estimated 17 pt row height instead of 39 until the next layout, so the click selected Locked Disk, four rows lower. Now row heights are fixed and the list is laid out right after a reload.', hu: 'A Fix-E 4. köre beolvasztva. A teszt képernyőfelvétele mutatta meg: a kattintás jó helyre ment, de a lista minden újratöltés után a következő elrendezésig 17 pontos becsült sormagassággal számolt a valódi 39 helyett, így a kattintás a négy sorral lejjebbi Locked Disket jelölte ki. Most a sormagasság rögzített, és újratöltés után a lista azonnal elrendeződik.' } },
-  { d: '12-04', t: '18:37', k: 'qa', n: 'qa1', x: { en: 'Integration: build OK, 790 of 790 unit tests green, no test folders left behind. The 7 volume-list UI tests wait for the user’s approval.', hu: 'Integráció: a build rendben, 790/790 egységteszt zöld, nem maradt tesztmappa. A kötetlista 7 UI-tesztje a user jóváhagyására vár.' } }
+  { d: '12-04', t: '18:37', k: 'qa', n: 'qa1', x: { en: 'Integration: build OK, 790 of 790 unit tests green, no test folders left behind. The 7 volume-list UI tests wait for the user’s approval.', hu: 'Integráció: a build rendben, 790/790 egységteszt zöld, nem maradt tesztmappa. A kötetlista 7 UI-tesztje a user jóváhagyására vár.' } },
+  { d: '12-04', t: '20:41', k: 'qa', n: 'qa1', x: { en: 'The user approved the volume-list UI tests (the class has 9, not 7). 8 of 9 green: mouse clicks on rows and ⏏, eject, the busy-volume error and ⌘E all work. Together with the full run, 48 of 49 UI tests are green. One left: after a mouse selection, Esc does not close the right panel’s list; the keyboard-only test closes it fine. Fix-E goes back for a 5th round.', hu: 'A user jóváhagyta a kötetlista UI-tesztjeit (az osztályban 9 van, nem 7). 9-ből 8 zöld: a sor- és ⏏-kattintás, a kiadás, a foglalt kötet hibája és a ⌘E mind működik. A teljes futással együtt 49-ből 48 UI-teszt zöld. Egy maradt: egeres választás után az Esc nem zárja be a jobb panel listáját; a csak billentyűs teszt rendben bezárja. A Fix-E 5. körre megy vissza.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -636,7 +637,7 @@ var WAVES = [
   { id: { en: 'Fixes', hu: 'Javítás' }, time: '12-04 10:25', state: 'done', tests: 751, fail: 0, tasks: [
     { id: 'Fix-A', n: { en: 'Cross-volume move, Trash error', hu: 'Kötetközi mozgatás, Kuka-hiba' }, r: 'senior', d: { en: 'QA-A-1 (data loss) and QA-A-2', hu: 'QA-A-1 (adatvesztés) és QA-A-2' } },
     { id: 'Fix-B', n: { en: 'Number pad, quit, F-bar, identifiers', hu: 'Num-billentyűk, kilépés, F-sáv, azonosítók' }, r: 'dev', d: { en: 'QA-B-1…QA-B-4', hu: 'QA-B-1…QA-B-4' } }] },
-  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-04 18:19', state: 'current', ui: { total: 49, passed: 45, failed: 4, skipped: 0 }, tasks: [
+  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-04 20:41', state: 'current', ui: { total: 49, passed: 48, failed: 1, skipped: 0 }, tasks: [
     { id: 'T2', n: { en: '49 UI tests: all skipped', hu: '49 UI-teszt: mind kimaradt' }, r: 'qa', d: { en: 'QA runner (Haiku); the sandboxed runner cannot set up the test root', hu: 'QA-futtató (Haiku); a homokozós futtató nem tudja létrehozni a tesztgyökeret' } },
     { id: 'Fix-C', n: { en: 'UI tests with a sandboxed runner', hu: 'UI-tesztek homokozós futtatóval' }, r: 'senior', d: { en: 'The test-mode app builds the fixtures; the runner only reads', hu: 'A teszt-módú app építi a fixture-t, a futtató csak olvas' } },
     { id: 'T2', n: { en: '49 UI tests: all failed at setup', hu: '49 UI-teszt: mind bukott a beállításnál' }, r: 'qa', d: { en: 'The panel containers are invisible to accessibility (QA-B-5)', hu: 'A panel-konténerek láthatatlanok az akadálymentesség számára (QA-B-5)' } },
@@ -650,7 +651,9 @@ var WAVES = [
     { id: 'Fix-E', n: { en: 'Volume table back in the tree (3rd round)', hu: 'Kötettábla vissza a fába (3. kör)' }, r: 'dev', d: { en: 'Merged: floating group headers broke the tree from outside', hu: 'Beolvasztva: a lebegő csoport-fejlécek kívülről elrontották a fát' } },
     { id: 'Fix-F', n: { en: 'Window width after showing (2nd round)', hu: 'Ablakszélesség megjelenés után (2. kör)' }, r: 'dev', d: { en: 'Merged: the empty progress strip squeezed the window; tested on a shown window', hu: 'Beolvasztva: az üres folyamatjelző szűkítette az ablakot; megjelenített ablakon tesztelve' } },
     { id: 'T2', n: { en: 'Full run: 45 of 49 passed', hu: 'Teljes futás: 49-ből 45 sikeres' }, r: 'qa', d: { en: '4 volume-list mouse clicks have no effect', hu: '4 kötetlista-egérkattintásnak nincs hatása' } },
-    { id: 'Fix-E', n: { en: 'Volume-list mouse clicks (4th round)', hu: 'Kötetlista-egérkattintás (4. kör)' }, r: 'dev', d: { en: 'Merged: estimated row heights after reload sent clicks four rows lower', hu: 'Beolvasztva: újratöltés után a becsült sormagasság négy sorral lejjebb vitte a kattintást' } }] },
+    { id: 'Fix-E', n: { en: 'Volume-list mouse clicks (4th round)', hu: 'Kötetlista-egérkattintás (4. kör)' }, r: 'dev', d: { en: 'Merged: estimated row heights after reload sent clicks four rows lower', hu: 'Beolvasztva: újratöltés után a becsült sormagasság négy sorral lejjebb vitte a kattintást' } },
+    { id: 'T2', n: { en: 'Volume list: 8 of 9 passed', hu: 'Kötetlista: 9-ből 8 sikeres' }, r: 'qa', d: { en: 'Clicks work; Esc after a mouse selection does not close the list', hu: 'A kattintás működik; egeres választás után az Esc nem zárja be a listát' } },
+    { id: 'Fix-E', n: { en: 'Esc in the volume list (5th round)', hu: 'Esc a kötetlistán (5. kör)' }, r: 'dev', d: { en: 'Keyboard focus for the list on either side', hu: 'Billentyű-fókusz a listának bármelyik oldalon' } }] },
   { id: 'H8', time: '', state: 'pending', ms: 'M2', tasks: [
     { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'NetFS, addresses, error mapping', hu: 'NetFS, címek, hibaleképezés' } },
     { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Keychain, versioned store', hu: 'Kulcskarika, verziózott tároló' } },
