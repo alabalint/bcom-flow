@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-04 17:14", "commits": 182, "swiftLines": 40877, "prodLines": 22332, "testLines": 18545, "tests": 789, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4542, "Tesztek": 18545}};
+var METRICS = {"updated": "2026-12-04 18:04", "commits": 183, "swiftLines": 40877, "prodLines": 22332, "testLines": 18545, "tests": 789, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4542, "Tesztek": 18545}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'Full UI-test run: waiting for approval', hu: 'Teljes UI-tesztfutás: jóváhagyásra vár' },
-  nowNote: { en: 'the second fix round is merged (volume table back in the tree, window stays 1000×640 after showing); 789 of 789 unit tests green; all 49 UI tests can run once the user approves',
-             hu: 'a második javítási kör bent (a kötettábla vissza a fában, az ablak megjelenés után is 1000×640); 789/789 egységteszt zöld; mind a 49 UI-teszt futhat a user jóváhagyása után' },
+  now: { en: 'Full UI-test run in progress', hu: 'Fut a teljes UI-tesztfutás' },
+  nowNote: { en: 'the user approved it; all 49 UI tests run against the build with both fix rounds (20–30 minutes)',
+             hu: 'a user jóváhagyta; mind a 49 UI-teszt fut a két javítási kört tartalmazó buildre (20–30 perc)' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -595,7 +595,8 @@ var EVENTS = [
   { d: '12-04', t: '17:00', k: 'qa', n: 'qa1', x: { en: 'Targeted UI-test rerun: 26 of 33 passed. Confirmed: clickable file rows, path bar, panel activation, new-folder focus, quit question over a dialog, active panel after restart. All 7 volume-list tests fail: the list opens, but its table is missing from the accessibility tree (2 of them were green before, so this is a regression from the volume-list part of Fix-E). The accessibility tree also shows the window at 561×640 instead of 1000×640.', hu: 'Célzott UI-tesztfutás: 33-ból 26 sikeres. Igazolva: kattintható fájlsorok, útvonalsor, panel-aktiválás, új mappa fókusz, kilépés-kérdés lap mellett, aktív panel újraindítás után. A kötetlista mind a 7 tesztje bukik: a lista megnyílik, de a táblája hiányzik az akadálymentességi fából (kettő korábban zöld volt, tehát ez a Fix-E kötetlista-részéből jövő visszaesés). Az akadálymentességi fa szerint az ablak is 1000×640 helyett 561×640.' } },
   { d: '12-04', t: '17:02', k: 'wave', n: 'qa1', x: { en: 'Second fix round, in parallel: Fix-E (3rd round) brings the volume table back into the tree; Fix-F (2nd round) keeps the window at 1000×640 after it is shown. Both unit tests had passed because they never displayed a real window.', hu: 'Második javítási kör, párhuzamosan: a Fix-E (3. kör) visszahozza a kötettáblát a fába, a Fix-F (2. kör) megjelenés után is 1000×640-en tartja az ablakot. Mindkét egységteszt azért volt zöld, mert valódi ablakot sosem jelenített meg.' } },
   { d: '12-04', t: '17:10', k: 'wave', n: 'qa1', x: { en: 'Both merged. Fix-F: the empty progress strip asked to be “at most 0 wide”, and the required width constraints pulled the whole window down to the panels’ minimum; now the content no longer squeezes the window, tested on a really shown window. Fix-E: the volume list’s floating group headers sent a private message to our row elements, the exception emptied the whole list from outside; headers no longer float.', hu: 'Mindkettő beolvasztva. Fix-F: az üres folyamatjelző sáv „legfeljebb 0 széles” akart lenni, és a kötelező szélesség-kényszerek az egész ablakot a panelek minimumáig húzták; most a tartalom nem szűkíti az ablakot, valódi megjelenítéssel tesztelve. Fix-E: a kötetlista lebegő csoport-fejlécei privát üzenetet küldtek a sor-elemeinknek, a kivétel kívülről kiürítette az egész listát; a fejlécek már nem lebegnek.' } },
-  { d: '12-04', t: '17:14', k: 'qa', n: 'qa1', x: { en: 'Integration: build OK, 789 of 789 unit tests green, no test folders left behind. A full UI-test run (all 49) waits for the user’s approval.', hu: 'Integráció: a build rendben, 789/789 egységteszt zöld, nem maradt tesztmappa. A teljes UI-tesztfutás (mind a 49) a user jóváhagyására vár.' } }
+  { d: '12-04', t: '17:14', k: 'qa', n: 'qa1', x: { en: 'Integration: build OK, 789 of 789 unit tests green, no test folders left behind. A full UI-test run (all 49) waits for the user’s approval.', hu: 'Integráció: a build rendben, 789/789 egységteszt zöld, nem maradt tesztmappa. A teljes UI-tesztfutás (mind a 49) a user jóváhagyására vár.' } },
+  { d: '12-04', t: '18:04', k: 'decision', n: 'qa1', x: { en: 'The user picks the full UI-test run (all 49) over the short volume-list run; it starts in the background.', hu: 'A user a teljes UI-tesztfutást választja (mind a 49) a rövid kötetlista-futás helyett; a háttérben elindul.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -644,7 +645,8 @@ var WAVES = [
     { id: 'Fix-G', n: { en: 'New-folder focus, quit question over a dialog', hu: 'Új mappa fókusz, kilépés-kérdés lap mellett' }, r: 'dev', d: { en: 'Merged: QA-B-9, QA-B-2', hu: 'Beolvasztva: QA-B-9, QA-B-2' } },
     { id: 'T2', n: { en: 'Targeted rerun: 26 of 33 passed', hu: 'Célzott újrafutás: 33-ból 26 sikeres' }, r: 'qa', d: { en: 'All 7 volume-list tests fail: the table is missing from accessibility', hu: 'A kötetlista mind a 7 tesztje bukik: a tábla hiányzik az akadálymentességi fából' } },
     { id: 'Fix-E', n: { en: 'Volume table back in the tree (3rd round)', hu: 'Kötettábla vissza a fába (3. kör)' }, r: 'dev', d: { en: 'Merged: floating group headers broke the tree from outside', hu: 'Beolvasztva: a lebegő csoport-fejlécek kívülről elrontották a fát' } },
-    { id: 'Fix-F', n: { en: 'Window width after showing (2nd round)', hu: 'Ablakszélesség megjelenés után (2. kör)' }, r: 'dev', d: { en: 'Merged: the empty progress strip squeezed the window; tested on a shown window', hu: 'Beolvasztva: az üres folyamatjelző szűkítette az ablakot; megjelenített ablakon tesztelve' } }] },
+    { id: 'Fix-F', n: { en: 'Window width after showing (2nd round)', hu: 'Ablakszélesség megjelenés után (2. kör)' }, r: 'dev', d: { en: 'Merged: the empty progress strip squeezed the window; tested on a shown window', hu: 'Beolvasztva: az üres folyamatjelző szűkítette az ablakot; megjelenített ablakon tesztelve' } },
+    { id: 'T2', n: { en: 'Full run: all 49 UI tests', hu: 'Teljes futás: mind a 49 UI-teszt' }, r: 'qa', d: { en: 'Running, approved by the user', hu: 'Fut, a user jóváhagyásával' } }] },
   { id: 'H8', time: '', state: 'pending', ms: 'M2', tasks: [
     { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'NetFS, addresses, error mapping', hu: 'NetFS, címek, hibaleképezés' } },
     { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Keychain, versioned store', hu: 'Kulcskarika, verziózott tároló' } },
