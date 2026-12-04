@@ -175,11 +175,7 @@ svg#mapsvg.v { max-width: 460px; margin: 0 auto; }
 .wbar .fail { position: absolute; top: 0; left: 0; right: 0; background: var(--pink); }
 .wbar.cur { background: var(--orange); }
 .wval { margin-top: 4px; text-align: center; font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
-.wval small { display: block; color: var(--dim); font: 400 11px var(--mono); }
-.wui { margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--line); text-align: center; font: 600 11px/1.35 var(--mono); }
-.wui.ok { color: var(--green); }
-.wui.bad { color: var(--pink); }
-.wempty { width: 100%; height: 40px; border: 1px dashed var(--line); }
+.wval small { display: block; color: var(--dim); font: 400 11px var(--mono); }.wempty { width: 100%; height: 40px; border: 1px dashed var(--line); }
 .cap { margin-top: 10px; color: var(--dim); font-size: 13px; max-width: 80ch; }
 
 /* Hibák és tanulságok */
@@ -331,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-04 13:57", "commits": 157, "swiftLines": 39567, "prodLines": 21807, "testLines": 17760, "tests": 769, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4017, "Tesztek": 17760}};
+var METRICS = {"updated": "2026-12-04 14:01", "commits": 159, "swiftLines": 39567, "prodLines": 21807, "testLines": 17760, "tests": 769, "modules": {"BCCore": 2437, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 1700, "BCFeatures": 3754, "BCSimulation": 2798, "BCTestSupport": 1426, "App": 4017, "Tesztek": 17760}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -366,8 +362,8 @@ var UI = {
   'r-qa': { en: 'QA (Sonnet)', hu: 'QA (Sonnet)' },
   'r-fix': { en: 'fix between waves', hu: 'javítás a hullámok között' },
   'wscroll-aria': { en: 'Waves, scrolls horizontally', hu: 'Hullámok, vízszintesen görgethető' },
-  'waves-cap': { en: 'Column height and the number under it are unit tests only: the full unit-test run at the end of the wave. The red strip is the number of failing unit tests: it was the same single test each time, and it was gone by QA. UI tests run separately; where a column has a UI-test run, its result is on its own line at the bottom.',
-                 hu: 'Az oszlop magassága és az alatta álló szám csak az egységteszteké: a hullám végi teljes egységteszt-futás. A piros csík a bukott egységtesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt. A UI-tesztek külön futnak; ahol egy oszlopban volt UI-tesztfutás, annak eredménye külön sorban áll az oszlop alján.' },
+  'waves-cap': { en: 'Column height and the number under it are unit tests only: the full unit-test run at the end of the wave. The red strip is the number of failing unit tests: it was the same single test each time, and it was gone by QA. The UI-test column shows only the latest UI-test run: the full height is every UI test, the red part is the failed ones.',
+                 hu: 'Az oszlop magassága és az alatta álló szám csak az egységteszteké: a hullám végi teljes egységteszt-futás. A piros csík a bukott egységtesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt. A UI-tesztek oszlopa csak a legutóbbi UI-tesztfutást mutatja: a teljes magasság az összes UI-teszt, a piros rész a bukottak.' },
   'h-inc': { en: 'What went wrong, and what we learned', hu: 'Mi ment félre, és mit tanultunk belőle' },
   'inc-lead': { en: 'The process is not flawless, and it does not pretend to be. The gates, the full test run after every wave and QA exist so that problems surface early, while they are still cheap.',
                 hu: 'A folyamat nem hibátlan, és nem is akar az lenni. Azért vannak a kapuk, a teljes tesztfutás minden hullám végén és a QA, hogy a hibák korán és olcsón előjöjjenek.' },
@@ -403,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'Sorting the UI-test failures', hu: 'A UI-teszt-bukások szétválogatása' },
-  nowNote: { en: 'third UI-test run: 32 of 49 passed; most of the 17 failures cannot click file rows or volume-list rows; QA is sorting them into product bugs and test bugs',
-             hu: 'harmadik UI-tesztfutás: 49-ből 32 sikeres; a 17 bukás többsége nem tud a fájl- vagy a kötetlista soraira kattintani; a QA szétválogatja őket termék- és teszthibákra' },
+  now: { en: 'Fix round: three developers in parallel', hu: 'Javítási kör: három párhuzamos fejlesztő' },
+  nowNote: { en: 'QA sorted the 17 UI-test failures: 15 product bugs in 6 tickets, 2 test bugs (already fixed); Fix-E, Fix-F and Fix-G work on separate files',
+             hu: 'a QA szétválogatta a 17 UI-teszt-bukást: 15 termékhiba 6 jegyben, 2 teszthiba (már javítva); a Fix-E, a Fix-F és a Fix-G külön fájlokon dolgozik' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -488,11 +484,11 @@ var NODES = [
     title: { en: 'Interim quality check of M1', hu: 'Az M1 köztes minőségbiztosítása' },
     text: { en: 'Two QA agents in parallel: A checks data safety and the file-operation engine, B the interface, navigation and volumes. Only the build and unit tests run. They wrote UI tests too, but running them needs the user’s approval. They don’t fix product code: they file tickets.',
             hu: 'Két QA-ügynök párhuzamosan: az A az adatbiztonságot és a fájlművelet-motort, a B a felületet, a navigációt és a köteteket vizsgálja. Csak build és egységteszt fut. A UI-teszteket megírták, de futtatásuk a user jóváhagyását kéri. Termékkódot nem javítanak: hibajegyet írnak.' },
-    facts: { en: ['QA-A: 55 ACs, 49 met, 4 partial, 2 manual', 'QA-B: 67 ACs, 34 met, 21 partial (UI tests not run yet), 1 failing, 2 manual, 9 in M2', '6 tickets, including a narrow data-loss gap in cross-volume moves', '49 UI tests written, not run yet', 'Manual checklist for the user: 26 items', 'The user’s call: the tickets first, UI tests after. The fixes ran on two parallel branches.', 'All six tickets fixed: 751 unit tests green, the two disabled QA tests back on', 'First UI-test run: all 49 skipped (sandboxed test runner); Fix-C makes them runnable', 'Fix-C merged: 766 unit tests green; the UI tests wait for a second approval', 'Second UI-test run: the app starts and the test root works, but all 49 fail at setup because the panel containers are not accessibility elements (QA-B-5); Fix-D fixes it', 'Fix-D merged: 769 unit tests green; the third UI-test run waits for approval', 'Third UI-test run: 32 of 49 passed, 17 failed; most failures cannot click file or volume-list rows; QA is sorting them'],
-             hu: ['QA-A: 55 AC, 49 teljesül, 4 részleges, 2 kézi', 'QA-B: 67 AC, 34 teljesül, 21 részleges (a UI-teszt még nem futott), 1 hibás, 2 kézi, 9 az M2-ben', '6 hibajegy, köztük egy szűk adatvesztési rés a kötetközi mozgatásnál', '49 UI-teszt megírva, még nem futott', 'Kézi lista a usernek: 26 tétel', 'A user döntése: előbb a hibajegyek, utána a UI-tesztek. A javítás két párhuzamos ágon futott.', 'Mind a hat hibajegy javítva: 751 egységteszt zöld, a két letiltott QA-teszt visszakapcsolva', 'Első UI-tesztfutás: mind a 49 kimaradt (homokozós tesztfuttató); a Fix-C futtathatóvá teszi őket', 'Fix-C beolvasztva: 766 egységteszt zöld; a UI-tesztek a második jóváhagyásra várnak', 'Második UI-tesztfutás: az app elindul, a tesztgyökér működik, de mind a 49 a beállításnál bukik, mert a panel-konténerek nem akadálymentességi elemek (QA-B-5); a Fix-D javítja', 'Fix-D beolvasztva: 769 egységteszt zöld; a harmadik UI-tesztfutás jóváhagyásra vár', 'Harmadik UI-tesztfutás: 49-ből 32 sikeres, 17 bukott; a bukások többsége nem tud a fájl- vagy a kötetlista soraira kattintani; a QA szétválogatja'] },
+    facts: { en: ['QA-A: 55 ACs, 49 met, 4 partial, 2 manual', 'QA-B: 67 ACs, 34 met, 21 partial (UI tests not run yet), 1 failing, 2 manual, 9 in M2', '6 tickets, including a narrow data-loss gap in cross-volume moves', '49 UI tests written, not run yet', 'Manual checklist for the user: 26 items', 'The user’s call: the tickets first, UI tests after. The fixes ran on two parallel branches.', 'All six tickets fixed: 751 unit tests green, the two disabled QA tests back on', 'First UI-test run: all 49 skipped (sandboxed test runner); Fix-C makes them runnable', 'Fix-C merged: 766 unit tests green; the UI tests wait for a second approval', 'Second UI-test run: the app starts and the test root works, but all 49 fail at setup because the panel containers are not accessibility elements (QA-B-5); Fix-D fixes it', 'Fix-D merged: 769 unit tests green; the third UI-test run waits for approval', 'Third UI-test run: 32 of 49 passed, 17 failed; most failures cannot click file or volume-list rows', 'QA sorted them: 15 product bugs (QA-B-6…10, QA-B-2 reopened, including a window that opens too small), 2 test bugs fixed; three fixes run in parallel'],
+             hu: ['QA-A: 55 AC, 49 teljesül, 4 részleges, 2 kézi', 'QA-B: 67 AC, 34 teljesül, 21 részleges (a UI-teszt még nem futott), 1 hibás, 2 kézi, 9 az M2-ben', '6 hibajegy, köztük egy szűk adatvesztési rés a kötetközi mozgatásnál', '49 UI-teszt megírva, még nem futott', 'Kézi lista a usernek: 26 tétel', 'A user döntése: előbb a hibajegyek, utána a UI-tesztek. A javítás két párhuzamos ágon futott.', 'Mind a hat hibajegy javítva: 751 egységteszt zöld, a két letiltott QA-teszt visszakapcsolva', 'Első UI-tesztfutás: mind a 49 kimaradt (homokozós tesztfuttató); a Fix-C futtathatóvá teszi őket', 'Fix-C beolvasztva: 766 egységteszt zöld; a UI-tesztek a második jóváhagyásra várnak', 'Második UI-tesztfutás: az app elindul, a tesztgyökér működik, de mind a 49 a beállításnál bukik, mert a panel-konténerek nem akadálymentességi elemek (QA-B-5); a Fix-D javítja', 'Fix-D beolvasztva: 769 egységteszt zöld; a harmadik UI-tesztfutás jóváhagyásra vár', 'Harmadik UI-tesztfutás: 49-ből 32 sikeres, 17 bukott; a bukások többsége nem tud a fájl- vagy a kötetlista soraira kattintani', 'A QA szétválogatta: 15 termékhiba (QA-B-6…10, a QA-B-2 újranyitva, köztük a túl kicsin nyíló ablak), 2 teszthiba javítva; három javítás fut párhuzamosan'] },
     files: ['specs/BC-001-mvp/04-qa-report-A.md', 'specs/BC-001-mvp/04-qa-report-B.md'],
-    say: { en: 'This is where we are: on their first real run the UI tests found a real bug. The panel containers were invisible to accessibility, to VoiceOver as much as to the tests. Fix-D fixed it, and the third run confirmed it: 32 of 49 UI tests pass. Most of the remaining 17 cannot click a row; QA is sorting them into product bugs and test bugs.',
-           hu: 'Most itt tartunk: a UI-tesztek az első valódi futásukon valódi hibát találtak. A panel-konténerek láthatatlanok voltak az akadálymentesség számára, a VoiceOvernek ugyanúgy, mint a teszteknek. A Fix-D kijavította, és a harmadik futás igazolta: 49-ből 32 UI-teszt sikeres. A maradék 17 többsége nem tud egy sorra kattintani; a QA szétválogatja őket termék- és teszthibákra.' } },
+    say: { en: 'This is where we are: on their first real run the UI tests found a real bug. The panel containers were invisible to accessibility, to VoiceOver as much as to the tests. Fix-D fixed it, and the third run confirmed it: 32 of 49 UI tests pass. QA sorted the remaining 17: 15 are real product bugs, among them rows you can see but cannot click and a window that opens too small. Three developers fix them in parallel.',
+           hu: 'Most itt tartunk: a UI-tesztek az első valódi futásukon valódi hibát találtak. A panel-konténerek láthatatlanok voltak az akadálymentesség számára, a VoiceOvernek ugyanúgy, mint a teszteknek. A Fix-D kijavította, és a harmadik futás igazolta: 49-ből 32 UI-teszt sikeres. A QA szétválogatta a maradék 17-et: 15 valódi termékhiba, köztük látható, de nem kattintható sorok és egy túl kicsin nyíló ablak. Három fejlesztő párhuzamosan javítja őket.' } },
   { id: 'devm2', kind: 'step', label: { en: 'Build M2', hu: 'Fejlesztés M2' }, sub: 'T17–T21 · H8–H9', state: 'pending', when: '',
     who: { en: ['Developer (Sonnet)', 'Senior developer (Opus)'], hu: ['Fejlesztő (Sonnet)', 'Vezető fejlesztő (Opus)'] },
     title: { en: 'Online storage', hu: 'Online tárhelyek' },
@@ -585,7 +581,10 @@ var EVENTS = [
   { d: '12-04', t: '12:00', k: 'qa', n: 'qa1', x: { en: 'Integration after Fix-D: build OK, 769 of 769 unit tests green, no test folders left behind. The third UI-test run waits for the user’s approval.', hu: 'Integráció a Fix-D után: a build rendben, 769/769 egységteszt zöld, nem maradt tesztmappa. A harmadik UI-tesztfutás a user jóváhagyására vár.' } },
   { d: '12-04', t: '13:33', k: 'decision', n: 'qa1', x: { en: 'The user approves the third UI-test run; it starts in the background.', hu: 'A user jóváhagyja a harmadik UI-tesztfutást; a háttérben elindul.' } },
   { d: '12-04', t: '13:49', k: 'qa', n: 'qa1', x: { en: 'Third UI-test run: 32 of 49 passed, 17 failed. The panels are found now (Fix-D confirmed), but file rows and volume-list rows cannot be clicked, plus a few single failures. No test folders left behind.', hu: 'Harmadik UI-tesztfutás: 49-ből 32 sikeres, 17 bukott. A panelek már megvannak (a Fix-D igazolva), de a fájlsorokra és a kötetlista soraira nem lehet kattintani, és van néhány egyedi bukás. Nem maradt tesztmappa.' } },
-  { d: '12-04', t: '13:52', k: 'step', n: 'qa1', x: { en: 'QA sorts the 17 failures into product bugs and test bugs from the test results and files tickets; it may fix test bugs but does not run UI tests.', hu: 'A QA a teszteredményekből szétválogatja a 17 bukást termék- és teszthibákra, és hibajegyeket ír; a teszthibákat javíthatja, de UI-tesztet nem futtat.' } }
+  { d: '12-04', t: '13:52', k: 'step', n: 'qa1', x: { en: 'QA sorts the 17 failures into product bugs and test bugs from the test results and files tickets; it may fix test bugs but does not run UI tests.', hu: 'A QA a teszteredményekből szétválogatja a 17 bukást termék- és teszthibákra, és hibajegyeket ír; a teszthibákat javíthatja, de UI-tesztet nem futtat.' } },
+  { d: '12-04', t: '13:55', k: 'incident', n: 'qa1', x: { en: 'The user spots it: the UI-test column on this page said “all green” while 17 UI tests had failed. The number was the unit-test count. Fixed: the UI-test column now shows only the UI-test run.', hu: 'A user észreveszi: ezen az oldalon a UI-tesztek oszlopa „mind zöld”-et írt, miközben 17 UI-teszt bukott. A szám az egységteszteké volt. Javítva: a UI-tesztek oszlopa már csak a UI-tesztfutást mutatja.' } },
+  { d: '12-04', t: '13:58', k: 'qa', n: 'qa1', x: { en: 'QA done: 15 product bugs (QA-B-6 rows not hittable, QA-B-7 volume rows, QA-B-8 window opens at 772×392 instead of 1000×640, QA-B-9 new-folder focus, QA-B-10 active panel after restart, QA-B-2 reopened) and 2 test bugs, fixed in the tests.', hu: 'A QA kész: 15 termékhiba (QA-B-6 nem kattintható sorok, QA-B-7 kötetsorok, QA-B-8 az ablak 1000×640 helyett 772×392, QA-B-9 új mappa fókusz, QA-B-10 aktív panel újraindítás után, QA-B-2 újranyitva) és 2 teszthiba, a tesztekben javítva.' } },
+  { d: '12-04', t: '14:00', k: 'wave', n: 'qa1', x: { en: 'Fix round starts with three developers, the most a wave allows: Fix-E (clickable rows), Fix-F (window and active panel), Fix-G (dialogs). QA proposed four; the Conductor merged the two hit-testing tickets.', hu: 'Indul a javítási kör három fejlesztővel, ennyit enged egy hullám: Fix-E (kattintható sorok), Fix-F (ablak és aktív panel), Fix-G (lapok). A QA négyet javasolt; a Karmester a két találatteszt-jegyet összevonta.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -622,13 +621,16 @@ var WAVES = [
   { id: { en: 'Fixes', hu: 'Javítás' }, time: '12-04 10:25', state: 'done', tests: 751, fail: 0, tasks: [
     { id: 'Fix-A', n: { en: 'Cross-volume move, Trash error', hu: 'Kötetközi mozgatás, Kuka-hiba' }, r: 'senior', d: { en: 'QA-A-1 (data loss) and QA-A-2', hu: 'QA-A-1 (adatvesztés) és QA-A-2' } },
     { id: 'Fix-B', n: { en: 'Number pad, quit, F-bar, identifiers', hu: 'Num-billentyűk, kilépés, F-sáv, azonosítók' }, r: 'dev', d: { en: 'QA-B-1…QA-B-4', hu: 'QA-B-1…QA-B-4' } }] },
-  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-04 13:49', state: 'current', tests: 769, fail: 0, ui: { total: 49, passed: 32, failed: 17, skipped: 0 }, tasks: [
+  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-04 13:49', state: 'current', ui: { total: 49, passed: 32, failed: 17, skipped: 0 }, tasks: [
     { id: 'T2', n: { en: '49 UI tests: all skipped', hu: '49 UI-teszt: mind kimaradt' }, r: 'qa', d: { en: 'QA runner (Haiku); the sandboxed runner cannot set up the test root', hu: 'QA-futtató (Haiku); a homokozós futtató nem tudja létrehozni a tesztgyökeret' } },
     { id: 'Fix-C', n: { en: 'UI tests with a sandboxed runner', hu: 'UI-tesztek homokozós futtatóval' }, r: 'senior', d: { en: 'The test-mode app builds the fixtures; the runner only reads', hu: 'A teszt-módú app építi a fixture-t, a futtató csak olvas' } },
     { id: 'T2', n: { en: '49 UI tests: all failed at setup', hu: '49 UI-teszt: mind bukott a beállításnál' }, r: 'qa', d: { en: 'The panel containers are invisible to accessibility (QA-B-5)', hu: 'A panel-konténerek láthatatlanok az akadálymentesség számára (QA-B-5)' } },
     { id: 'Fix-D', n: { en: 'Accessibility containers, row identifiers', hu: 'Akadálymentességi konténerek, sor-azonosítók' }, r: 'dev', d: { en: 'Merged: containers are accessibility elements; a unit test walks the window', hu: 'Beolvasztva: a konténerek akadálymentességi elemek; egységteszt járja be az ablakot' } },
     { id: 'T2', n: { en: '49 UI tests: 32 passed, 17 failed', hu: '49 UI-teszt: 32 sikeres, 17 bukott' }, r: 'qa', d: { en: 'Panels found; file and volume-list rows cannot be clicked', hu: 'A panelek megvannak; a fájl- és kötetlista-sorokra nem lehet kattintani' } },
-    { id: 'QA', n: { en: 'Sorting the 17 failures', hu: 'A 17 bukás szétválogatása' }, r: 'qa', d: { en: 'Product bug or test bug, with tickets', hu: 'Termék- vagy teszthiba, hibajegyekkel' } }] },
+    { id: 'QA', n: { en: '17 failures: 15 product bugs, 2 test bugs', hu: '17 bukás: 15 termékhiba, 2 teszthiba' }, r: 'qa', d: { en: 'Tickets QA-B-6…10, QA-B-2 reopened; two tests fixed', hu: 'QA-B-6…10 jegyek, a QA-B-2 újranyitva; két teszt javítva' } },
+    { id: 'Fix-E', n: { en: 'Clickable file and volume rows', hu: 'Kattintható fájl- és kötetsorok' }, r: 'dev', d: { en: 'QA-B-6, QA-B-7: accessibility hit testing and frames', hu: 'QA-B-6, QA-B-7: akadálymentességi találatteszt és keretek' } },
+    { id: 'Fix-F', n: { en: 'Window size, active panel after restart', hu: 'Ablakméret, aktív panel újraindítás után' }, r: 'dev', d: { en: 'QA-B-8, QA-B-10', hu: 'QA-B-8, QA-B-10' } },
+    { id: 'Fix-G', n: { en: 'New-folder focus, quit question over a dialog', hu: 'Új mappa fókusz, kilépés-kérdés lap mellett' }, r: 'dev', d: { en: 'QA-B-9, QA-B-2', hu: 'QA-B-9, QA-B-2' } }] },
   { id: 'H8', time: '', state: 'pending', ms: 'M2', tasks: [
     { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'NetFS, addresses, error mapping', hu: 'NetFS, címek, hibaleképezés' } },
     { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Keychain, versioned store', hu: 'Kulcskarika, verziózott tároló' } },
@@ -671,7 +673,11 @@ var INCIDENTS = [
   { tag: { en: 'T2 · fixed', hu: 'T2 · javítva' }, title: { en: 'Identifiers that existed only in the source', hu: 'Azonosítók, amelyek csak a forráskódban léteztek' },
     what: { en: 'The second UI-test run really ran, and every test stopped at the same spot: the panel container was not found. The identifier was in the code and code review had accepted it, but it sat on a plain view that accessibility skips, so neither the tests nor VoiceOver could see it.', hu: 'A második UI-tesztfutás tényleg lefutott, és minden teszt ugyanott állt meg: a panel-konténer nem található. Az azonosító ott volt a kódban, és kódolvasással el is fogadtuk, de egy sima nézeten ült, amit az akadálymentesség kihagy, így se a teszt, se a VoiceOver nem látta.' },
     fix: { en: 'Fix-D (developer), merged: the identified containers became real accessibility elements, each row got its own accessibility element with its identifier, and a unit test checks every identified view, so the next regression shows up in the unit tests, without a UI run. The third UI-test run confirmed it: the main window and the panels are found, and 32 of 49 UI tests pass.', hu: 'A Fix-D (fejlesztő) beolvasztva: az azonosítós konténerek valódi akadálymentességi elemek lettek, minden sor saját akadálymentességi elemet kapott az azonosítóval, és egy egységteszt minden azonosítós nézetet ellenőriz, így a következő visszaesés UI-futás nélkül, az egységteszteken kiderül. A harmadik UI-tesztfutás igazolta: a főablak és a panelek megvannak, 49-ből 32 UI-teszt sikeres.' },
-    learn: { en: '“It is in the source” is not the same as “it works”. The UI tests earned their cost on their first real run: they caught an accessibility bug that code review had passed.', hu: 'A „benne van a forrásban” nem ugyanaz, mint a „működik”. A UI-tesztek az első valódi futásukon megérték az árukat: olyan akadálymentességi hibát fogtak, amin a kódolvasás átsiklott.' } }
+    learn: { en: '“It is in the source” is not the same as “it works”. The UI tests earned their cost on their first real run: they caught an accessibility bug that code review had passed.', hu: 'A „benne van a forrásban” nem ugyanaz, mint a „működik”. A UI-tesztek az első valódi futásukon megérték az árukat: olyan akadálymentességi hibát fogtak, amin a kódolvasás átsiklott.' } },
+  { tag: { en: 'Flow map · fixed', hu: 'Folyamatábra · javítva' }, title: { en: 'A chart that said “all green” during 17 failures', hu: 'Egy ábra, amely 17 bukás mellett „mind zöld”-et írt' },
+    what: { en: 'The wave chart had room for one test count per column, the unit tests. When the UI-test column was added, it inherited the 769 green unit tests and the “all green” label, while the UI-test run under it had 17 failures. The user noticed it on this page.', hu: 'A hullám-ábrán oszloponként egy tesztszám fért el, az egységteszteké. Amikor a UI-tesztek oszlopa bekerült, örökölte a 769 zöld egységtesztet és a „mind zöld” címkét, miközben az alatta álló UI-tesztfutásban 17 bukás volt. A user vette észre ezen az oldalon.' },
+    fix: { en: 'The UI-test column now shows only the UI-test run (passed out of all, the failed part in red), and the unit-test columns say “unit tests” explicitly. The rule went into CLAUDE.md.', hu: 'A UI-tesztek oszlopa már csak a UI-tesztfutást mutatja (sikeres az összesből, a bukott rész pirosan), az egységteszt-oszlopok pedig kiírják, hogy „egységteszt”. A szabály bekerült a CLAUDE.md-be.' },
+    learn: { en: 'A status page is a claim too. Every number needs a label that says what was measured, or it reports success that did not happen.', hu: 'A státuszoldal is állítás. Minden számhoz kell a felirat, hogy mit mértünk, különben olyan sikert jelent, ami nem történt meg.' } }
 ];
 
 var ROLES = [
@@ -966,19 +972,20 @@ function renderWaves() {
     });
     var fixes = (w.fixes || []).map(function (f) { return h('div', { class: 'fix' }, '↺ ' + T(f)); });
     var chart;
-    if (w.tests) {
+    if (w.ui) {
+      /* UI-teszt-oszlop: csak a UI-tesztfutás (T2) eredménye, egységteszt nélkül (a user kérése, 2026-12-04).
+         A teljes magasság a UI-tesztek száma; a piros rész a bukott és a kimaradt tesztek aránya. */
+      var u = w.ui, bad = (u.failed || 0) + (u.skipped || 0), UH = Math.round(CH * 0.96);
+      var ubar = h('div', { class: 'wbar', style: 'height:' + UH + 'px' });
+      if (bad) { ubar.append(h('div', { class: 'fail', style: 'height:' + Math.max(3, Math.round(bad / u.total * UH)) + 'px' })); }
+      chart = h('div', {}, h('div', { class: 'wchart' }, ubar), h('div', { class: 'wval' }, u.passed + ' / ' + u.total,
+        h('small', {}, U('uit') + ': ' + (bad ? [u.failed ? u.failed + ' ' + U('failed') : '', u.skipped ? u.skipped + ' ' + U('skipped') : ''].filter(Boolean).join(', ') : U('allgreen')))));
+    } else if (w.tests) {
       var bar = h('div', { class: 'wbar' + (w.cur ? ' cur' : ''), style: 'height:' + Math.round(w.tests / MAX * CH) + 'px' });
       if (w.fail) { bar.append(h('div', { class: 'fail', style: 'height:' + Math.max(3, Math.round(w.fail / MAX * CH * 6)) + 'px' })); }
       chart = h('div', {}, h('div', { class: 'wchart' }, bar), h('div', { class: 'wval' }, fmt(w.tests), h('small', {}, U('unit') + ': ' + (w.fail ? w.fail + ' ' + U('failed') : (w.cur ? U('withqa') : U('allgreen'))))));
     } else {
       chart = h('div', {}, h('div', { class: 'wchart' }, h('div', { class: 'wempty' })), h('div', { class: 'wval' }, '—', h('small', {}, U('notrun'))));
-    }
-    /* A UI-tesztek külön futnak (T2), ezért külön sorban: az oszlop száma csak az egységteszteké. */
-    if (w.ui) {
-      var u = w.ui, bad = (u.failed || 0) + (u.skipped || 0) > 0;
-      chart.append(h('div', { class: 'wui ' + (bad ? 'bad' : 'ok') },
-        U('uit') + ': ' + u.passed + ' / ' + u.total + ' ' + U('passed') +
-        (u.failed ? ', ' + u.failed + ' ' + U('failed') : '') + (u.skipped ? ', ' + u.skipped + ' ' + U('skipped') : '')));
     }
     grid.append(h('div', { class: 'wave ' + w.state }, head, tasks, fixes, h('div', { class: 'wspacer' }), chart));
   });
