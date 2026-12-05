@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 13:56", "commits": 269, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
+var METRICS = {"updated": "2026-12-05 14:20", "commits": 271, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'G4: merge', hu: 'G4: beolvasztás' },
-  nowNote: { en: 'Docs done: user guide, architecture, README and 0.1 release notes; 967 of 967 unit tests green on the final state; the merge into main waits for the user',
-             hu: 'A dokumentáció kész: felhasználói útmutató, architektúra, README és a 0.1 kiadási jegyzete; 967/967 egységteszt zöld a végső állapoton; a main-be olvasztás a userre vár' },
+  now: { en: 'Done: 0.1', hu: 'Kész: 0.1' },
+  nowNote: { en: 'BC-001 is done: the 0.1 is merged into main with the user’s approval; 967 unit tests and 69 UI tests green; the next item waits on the backlog',
+             hu: 'A BC-001 kész: a 0.1 a user jóváhagyásával bekerült a main-be; 967 egységteszt és 69 UI-teszt zöld; a következő tétel a backlogban vár' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -518,16 +518,16 @@ var NODES = [
     facts: { en: ['Four new documents: user guide (472 lines, full shortcut table), architecture, README, 0.1 release notes', 'All links checked; no personal data', 'Every mismatch between spec and code was written up; the documents describe the code'], hu: ['Négy új dokumentum: felhasználói útmutató (472 sor, teljes billentyűtábla), architektúra, README, a 0.1 kiadási jegyzete', 'Minden link ellenőrizve; személyes adat nincs', 'A spec és a kód minden eltérése feljegyezve; a dokumentumok a kódot írják le'] },
     files: ['docs/USER_GUIDE.md', 'docs/ARCHITECTURE.md', 'README.md', 'docs/RELEASE_NOTES.md', 'specs/BC-001-mvp/05-docs.md'],
     say: { en: 'Three Docs agents wrote up the finished app: the user guide, the architecture and README, and the 0.1 release notes.', hu: 'Három Docs-ügynök leírta a kész appot: felhasználói útmutató, architektúra és README, valamint a 0.1 kiadási jegyzete.' } },
-  { id: 'g4', kind: 'gate', label: 'G4', sub: { en: 'Merge', hu: 'Beolvasztás' }, date: { en: 'waiting', hu: 'vár' }, state: 'current', when: '12-05 13:55 →',
+  { id: 'g4', kind: 'gate', label: 'G4', sub: { en: 'Merge', hu: 'Beolvasztás' }, date: '12-05', state: 'done', when: '12-05 14:20',
     who: { en: ['The user'], hu: ['A user'] }, title: { en: 'G4: merge', hu: 'G4: beolvasztás' },
     text: { en: 'A local --no-ff merge of the feature branch into main, as long as there is no remote repo. Push only with the user’s approval.', hu: 'A feature-ág helyi, --no-ff beolvasztása a main-be, amíg nincs távoli repó. Push csak a user jóváhagyásával.' }, facts: [], files: [],
     say: { en: 'G4: the feature branch goes into main. Push only with the user’s approval.', hu: 'G4: a feature-ág bekerül a main-be. Push csak a user jóváhagyásával.' } },
-  { id: 'done', kind: 'step', label: { en: 'Done', hu: 'Kész' }, sub: '0.1', state: 'pending', when: '',
+  { id: 'done', kind: 'step', label: { en: 'Done', hu: 'Kész' }, sub: '0.1', state: 'current', when: '12-05 14:20',
     who: [], title: { en: 'A shippable 0.1', hu: 'Kiadható 0.1' },
     text: { en: 'A dual-pane file manager for local and online storage. The next slices (SFTP/FTP, S3, tabs, archives, sync…) wait on the backlog.',
             hu: 'Kétpaneles, helyi és online tárhelyeket kezelő fájlkezelő. A további szeletek (SFTP/FTP, S3, fülek, tömörített fájlok, szinkronizálás…) a backlogban várnak.' },
-    facts: { en: ['16 follow-up slices: BC-002…017'], hu: ['16 következő szelet: BC-002…017'] }, files: ['specs/BACKLOG.md'],
-    say: { en: 'The end: a shippable 0.1. The next slices wait on the backlog.', hu: 'Vége: kiadható 0.1. A további szeletek a backlogban várnak.' } }
+    facts: { en: ['Merged into main on 12-05 (268 commits)', '16 follow-up slices: BC-002…017', 'Also on the backlog: eval-driven development (BC-018) and the user’s wishes from trying the app (BC-019, BC-020, BC-008, BC-010)', 'Not released yet: signing and notarization are BC-013'], hu: ['Beolvasztva a main-be 12-05-én (268 commit)', '16 következő szelet: BC-002…017', 'A backlogban még: eval-alapú fejlesztés (BC-018) és a user kérései a kipróbálásból (BC-019, BC-020, BC-008, BC-010)', 'Még nincs kiadva: az aláírás és a notarizálás a BC-013'] }, files: ['specs/BACKLOG.md', 'docs/RELEASE_NOTES.md'],
+    say: { en: 'This is where we are: BC-001 is done, the 0.1 is in main. The next slices wait on the backlog.', hu: 'Most itt tartunk: a BC-001 kész, a 0.1 a main-ben van. A további szeletek a backlogban várnak.' } }
 ];
 
 var KIND = {
@@ -647,7 +647,8 @@ var EVENTS = [
   { d: '12-05', t: '13:47', k: 'gate', n: 'g3', x: { en: 'G3 accepted: the user approves what has been built. The manual checklist stays as the user’s recommended check.', hu: 'G3 elfogadva: a user jóváhagyja, ami elkészült. A kézi lista a user ajánlott ellenőrzése marad.' } },
   { d: '12-05', t: '13:47', k: 'step', n: 'docs', x: { en: 'Docs starts with three agents in parallel: the user guide; the architecture and README; the 0.1 release notes. None of these documents existed before.', hu: 'Indul a dokumentáció, három ügynökkel párhuzamosan: felhasználói útmutató; architektúra és README; a 0.1 kiadási jegyzete. Egyik dokumentum sem létezett korábban.' } },
   { d: '12-05', t: '13:55', k: 'step', n: 'docs', x: { en: 'Docs done: the user guide, the architecture, the README and the 0.1 release notes are merged, links checked. The agents also found an outdated test rule in two files, which the conductor fixed. 967 of 967 unit tests green on the final state.', hu: 'A dokumentáció kész: a felhasználói útmutató, az architektúra, a README és a 0.1 kiadási jegyzete beolvasztva, a linkek ellenőrizve. Az ügynökök két fájlban elavult tesztszabályt is találtak, ezt a Karmester javította. 967/967 egységteszt zöld a végső állapoton.' } },
-  { d: '12-05', t: '13:55', k: 'gate', n: 'g4', x: { en: 'G4 is waiting for the user: merge the feature branch (268 commits) into main.', hu: 'A G4 a userre vár: a feature-ág (268 commit) beolvasztása a main-be.' } }
+  { d: '12-05', t: '13:55', k: 'gate', n: 'g4', x: { en: 'G4 is waiting for the user: merge the feature branch (268 commits) into main.', hu: 'A G4 a userre vár: a feature-ág (268 commit) beolvasztása a main-be.' } },
+  { d: '12-05', t: '14:20', k: 'gate', n: 'g4', x: { en: 'G4 approved: the feature branch is merged into main (no fast-forward, 268 commits). The build on main is OK; no push, because there is no remote repository yet. BC-001 is done.', hu: 'G4 jóváhagyva: a feature-ág bekerült a main-be (fast-forward nélkül, 268 commit). A build a main-en rendben; push nincs, mert még nincs távoli repó. A BC-001 kész.' } }
 ];
 
 /* r: dev | senior | qa */
