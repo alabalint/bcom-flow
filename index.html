@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 14:20", "commits": 271, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
+var METRICS = {"updated": "2026-12-05 14:42", "commits": 273, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'Done: 0.1', hu: 'Kész: 0.1' },
-  nowNote: { en: 'BC-001 is done: the 0.1 is merged into main with the user’s approval; 967 unit tests and 69 UI tests green; the next item waits on the backlog',
-             hu: 'A BC-001 kész: a 0.1 a user jóváhagyásával bekerült a main-be; 967 egységteszt és 69 UI-teszt zöld; a következő tétel a backlogban vár' },
+  now: { en: 'BC-019 and BC-018: spec', hu: 'BC-019 és BC-018: specifikáció' },
+  nowNote: { en: 'BC-001 (0.1) is done and in main. Two new items run in parallel: BC-019 (a “..” row in the panels) and BC-018 (measuring the SDLC and the app with evals); two BA agents write the specs',
+             hu: 'A BC-001 (0.1) kész, a main-ben van. Két új tétel fut párhuzamosan: BC-019 (a „..” sor a paneleken) és BC-018 (az SDLC és az app mérése evalokkal); két BA-ügynök írja a specifikációt' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -648,7 +648,9 @@ var EVENTS = [
   { d: '12-05', t: '13:47', k: 'step', n: 'docs', x: { en: 'Docs starts with three agents in parallel: the user guide; the architecture and README; the 0.1 release notes. None of these documents existed before.', hu: 'Indul a dokumentáció, három ügynökkel párhuzamosan: felhasználói útmutató; architektúra és README; a 0.1 kiadási jegyzete. Egyik dokumentum sem létezett korábban.' } },
   { d: '12-05', t: '13:55', k: 'step', n: 'docs', x: { en: 'Docs done: the user guide, the architecture, the README and the 0.1 release notes are merged, links checked. The agents also found an outdated test rule in two files, which the conductor fixed. 967 of 967 unit tests green on the final state.', hu: 'A dokumentáció kész: a felhasználói útmutató, az architektúra, a README és a 0.1 kiadási jegyzete beolvasztva, a linkek ellenőrizve. Az ügynökök két fájlban elavult tesztszabályt is találtak, ezt a Karmester javította. 967/967 egységteszt zöld a végső állapoton.' } },
   { d: '12-05', t: '13:55', k: 'gate', n: 'g4', x: { en: 'G4 is waiting for the user: merge the feature branch (268 commits) into main.', hu: 'A G4 a userre vár: a feature-ág (268 commit) beolvasztása a main-be.' } },
-  { d: '12-05', t: '14:20', k: 'gate', n: 'g4', x: { en: 'G4 approved: the feature branch is merged into main (no fast-forward, 268 commits). The build on main is OK; no push, because there is no remote repository yet. BC-001 is done.', hu: 'G4 jóváhagyva: a feature-ág bekerült a main-be (fast-forward nélkül, 268 commit). A build a main-en rendben; push nincs, mert még nincs távoli repó. A BC-001 kész.' } }
+  { d: '12-05', t: '14:20', k: 'gate', n: 'g4', x: { en: 'G4 approved: the feature branch is merged into main (no fast-forward, 268 commits). The build on main is OK; no push, because there is no remote repository yet. BC-001 is done.', hu: 'G4 jóváhagyva: a feature-ág bekerült a main-be (fast-forward nélkül, 268 commit). A build a main-en rendben; push nincs, mert még nincs távoli repó. A BC-001 kész.' } },
+  { d: '12-05', t: '14:41', k: 'step', n: 'backlog', x: { en: 'The user picks the next items: BC-019 first, then BC-018. BC-019 (a “..” row at the top of both panels, lane M) starts on its own branch; a BA writes the spec.', hu: 'A user kiválasztja a következő tételeket: előbb a BC-019, aztán a BC-018. A BC-019 (a „..” sor mindkét panel tetején, M sáv) saját ágon indul; egy BA írja a specifikációt.' } },
+  { d: '12-05', t: '14:42', k: 'decision', n: 'backlog', x: { en: 'The user asks for the items to run in parallel. BC-018 (eval-driven development, lane L) starts at once in its own working copy; a second BA writes its spec alongside BC-019’s.', hu: 'A user kéri, hogy a tételek párhuzamosan fussanak. A BC-018 (eval-alapú fejlesztés, L sáv) azonnal indul a saját munkapéldányában; egy második BA a BC-019-é mellett írja a specifikációját.' } }
 ];
 
 /* r: dev | senior | qa */
