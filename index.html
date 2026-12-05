@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 11:05", "commits": 221, "swiftLines": 46928, "prodLines": 25452, "testLines": 21476, "tests": 918, "modules": {"BCCore": 2758, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2703, "BCFeatures": 4465, "BCSimulation": 2798, "BCTestSupport": 2167, "App": 4886, "Tesztek": 21476}};
+var METRICS = {"updated": "2026-12-05 11:12", "commits": 227, "swiftLines": 47291, "prodLines": 25548, "testLines": 21743, "tests": 926, "modules": {"BCCore": 2758, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4465, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 4967, "Tesztek": 21743}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'M2 wave H9: connect dialog and loopback WebDAV', hu: 'M2, H9-es hullám: kapcsolódás-párbeszéd és loopback WebDAV' },
-  nowNote: { en: 'T20 and T21 merged, 918 of 918 unit tests green; the real network mount path is proven on loopback; Fix-H (deleting a saved connection) is the last piece before the full UI-test run and the final QA',
-             hu: 'A T20 és a T21 beolvasztva, 918/918 egységteszt zöld; a valódi hálózati csatolási út loopbacken igazolva; a Fix-H (mentett kapcsolat törlése) az utolsó darab a teljes UI-tesztfutás és a záró QA előtt' },
+  now: { en: 'M2 built: the full UI-test run', hu: 'Az M2 kész: teljes UI-tesztfutás' },
+  nowNote: { en: 'All M2 tasks merged, 926 of 926 unit tests green; all 49 UI tests are running; then the final QA',
+             hu: 'Az M2 minden feladata beolvasztva, 926/926 egységteszt zöld; fut mind a 49 UI-teszt; utána a záró QA' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -623,7 +623,9 @@ var EVENTS = [
   { d: '12-05', t: '10:35', k: 'qa', n: 'devm2', x: { en: 'Integration: build OK, 904 of 904 unit tests green, no test folders left behind.', hu: 'Integráció: a build rendben, 904/904 egységteszt zöld, nem maradt tesztmappa.' } },
   { d: '12-05', t: '10:54', k: 'incident', n: 'devm2', x: { en: 'T21 and the first Fix-H agent stopped at a weekly usage limit. T21 continues from its saved work; Fix-H had nothing saved yet and started again, told to commit early.', hu: 'A T21 és az első Fix-H ügynök egy heti használati korlátnál megállt. A T21 a mentett munkájától folytatja; a Fix-H-nak még nem volt mentett munkája, ezért újraindult, azzal, hogy korán commitoljon.' } },
   { d: '12-05', t: '10:59', k: 'wave', n: 'devm2', x: { en: 'T21 merged: a WebDAV server on loopback only, started from the test folder, and a test that really mounts it, copies a 3 MiB file there and back, and unmounts. Opt-in; ten runs in a row green, nothing left mounted. The first run after boot hung once in the system’s WebDAV agent; cleanup still worked. The QA tries it after a restart.', hu: 'A T21 beolvasztva: egy csak loopbacken figyelő WebDAV-szerver a tesztmappából indítva, és egy teszt, amely valóban csatolja, egy 3 MiB-os fájlt oda- és visszamásol, majd leválaszt. Külön kapcsolóval fut; tíz futás egymás után zöld, nem maradt csatolás. A gépindítás utáni első futás egyszer elakadt a rendszer WebDAV-ügynökében; a takarítás akkor is működött. A QA újraindítás után is kipróbálja.' } },
-  { d: '12-05', t: '11:04', k: 'qa', n: 'devm2', x: { en: 'Integration: build OK, 918 of 918 unit tests green, no test folders left behind.', hu: 'Integráció: a build rendben, 918/918 egységteszt zöld, nem maradt tesztmappa.' } }
+  { d: '12-05', t: '11:04', k: 'qa', n: 'devm2', x: { en: 'Integration: build OK, 918 of 918 unit tests green, no test folders left behind.', hu: 'Integráció: a build rendben, 918/918 egységteszt zöld, nem maradt tesztmappa.' } },
+  { d: '12-05', t: '11:08', k: 'wave', n: 'devm2', x: { en: 'Fix-H merged: a saved connection can now be deleted from the volume list, from a context menu that only saved rows have, or with ⌫. Test mode gets its simulated network and Keychain services the regular way. The conductor also removed 15 old test folders left behind by interrupted runs.', hu: 'A Fix-H beolvasztva: a mentett kapcsolat most már törölhető a kötetlistán, egy csak a mentett sorokon megjelenő helyi menüből vagy ⌫-vel. A teszt-mód a szokásos úton kapja a szimulált hálózati és Kulcskarika-szolgáltatásokat. A Karmester 15 régi, megszakított futásokból maradt tesztmappát is eltávolított.' } },
+  { d: '12-05', t: '11:12', k: 'step', n: 'devm2', x: { en: 'M2 is built: 926 of 926 unit tests green, no test folders left behind. The full UI-test run (all 49) starts.', hu: 'Az M2 elkészült: 926/926 egységteszt zöld, nem maradt tesztmappa. Indul a teljes UI-tesztfutás (mind a 49).' } }
 ];
 
 /* r: dev | senior | qa */
@@ -685,9 +687,9 @@ var WAVES = [
     { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'Merged; unit tests green', hu: 'Beolvasztva; az egységtesztek zöldek' } },
     { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Merged; unit tests green', hu: 'Beolvasztva; az egységtesztek zöldek' } },
     { id: 'T19', n: { en: 'Cloud locations', hu: 'Felhő-helyek' }, r: 'dev', d: { en: 'Merged; unit tests green', hu: 'Beolvasztva; az egységtesztek zöldek' } }] },
-  { id: 'H9', time: '12-05 10:16', state: 'current', ms: { en: 'M2 end', hu: 'M2 vége' }, tasks: [
+  { id: 'H9', time: '12-05 11:12', state: 'done', tests: 926, fail: 0, ms: { en: 'M2 end', hu: 'M2 vége' }, tasks: [
     { id: 'T20', n: { en: 'Connect dialog', hu: 'Kapcsolódás-párbeszéd' }, r: 'dev', d: { en: 'Merged; 904 unit tests green', hu: 'Beolvasztva; 904 egységteszt zöld' } },
-    { id: 'Fix-H', n: { en: 'Deleting a saved connection', hu: 'Mentett kapcsolat törlése' }, r: 'dev', d: { en: 'Context menu and key in the volume list; test-mode services', hu: 'Helyi menü és billentyű a kötetlistán; teszt-mód szolgáltatásai' } },
+    { id: 'Fix-H', n: { en: 'Deleting a saved connection', hu: 'Mentett kapcsolat törlése' }, r: 'dev', d: { en: 'Merged: context menu and ⌫ in the volume list', hu: 'Beolvasztva: helyi menü és ⌫ a kötetlistán' } },
     { id: 'T21', n: { en: 'Loopback WebDAV test', hu: 'Loopback WebDAV teszt' }, r: 'senior', d: { en: 'Merged; the real mount path proven on loopback', hu: 'Beolvasztva; a valódi csatolási út loopbacken igazolva' } }] }
 ];
 var GLYPH = { dev: '●', senior: '■', qa: '▲' };
