@@ -209,6 +209,20 @@ svg#mapsvg.v { max-width: 460px; margin: 0 auto; }
 .mrow .ct { text-align: right; font: 500 13px var(--mono); font-variant-numeric: tabular-nums; color: var(--soft); }
 .mrow .ds { grid-column: 2 / 4; color: var(--dim); font-size: 13px; margin-top: -2px; }
 
+/* Backlog */
+.blsum { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -8px 0 14px; color: var(--soft); font: 400 13px var(--mono); }
+.blsum b { color: var(--ink); font-weight: 600; }
+.bl { display: grid; gap: 6px; }
+.bi { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); background: var(--panel); }
+.bi.pending { border-style: dashed; background: transparent; }
+.bi.current { border-color: var(--gold); }
+.bi .id { font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+.bi .tt { font: 600 15px/1.35 var(--sans); }
+.bi .nt { display: block; margin-top: 3px; color: var(--dim); font: 400 13.5px/1.45 var(--sans); }
+.bi .mt { display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; white-space: nowrap; }
+.bi .ln { color: var(--soft); font: 500 12px var(--mono); }
+.bi .vr { min-width: 3ch; color: var(--dim); font: 400 12px var(--mono); text-align: right; }
+
 footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; max-width: 90ch; }
 footer code { color: var(--soft); }
 
@@ -217,6 +231,8 @@ footer code { color: var(--soft); }
   .log { max-height: 460px; }
 }
 @media (max-width: 560px) {
+  .bi { grid-template-columns: 58px minmax(0, 1fr); }
+  .bi .mt { grid-column: 2; justify-content: flex-start; }
   .mrow { grid-template-columns: 104px minmax(0, 1fr) 52px; }
   .ev { grid-template-columns: 42px minmax(0, 1fr); }
   .ev .tag { grid-column: 2; padding-top: 0; }
@@ -310,6 +326,13 @@ footer code { color: var(--soft); }
   <div class="panel"><div class="ptitle" data-t="pt-mods">Swift lines per module</div><div class="mods" id="mods"></div></div>
 </section>
 
+<section id="backlog" aria-labelledby="h-backlog">
+  <div class="sh"><h2 id="h-backlog" data-t="h-backlog">Backlog</h2></div>
+  <p class="sec-lead" data-t="backlog-lead"></p>
+  <div class="blsum" id="blsum"></div>
+  <div class="bl" id="bl"></div>
+</section>
+
 <footer>
   <span data-t="foot1"></span><code>specs/BC-001-mvp/STATUS.md</code><span data-t="foot2"></span> <span id="upd"></span>
 </footer>
@@ -327,7 +350,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 16:16", "commits": 280, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
+var METRICS = {"updated": "2026-12-05 16:20", "commits": 281, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -394,7 +417,13 @@ var UI = {
   'learn': { en: 'Lesson', hu: 'Tanulság' },
   'worked': { en: 'worked', hu: 'dolgozott' },
   'later': { en: 'coming up', hu: 'sorra kerül' },
-  'file': { en: 'File: ', hu: 'Fájl: ' }
+  'file': { en: 'File: ', hu: 'Fájl: ' },
+  'h-backlog': { en: 'Backlog', hu: 'Backlog' },
+  'backlog-lead': { en: 'Every item on the backlog and where it stands. The lane (S, M, L) sets how many steps and gates an item goes through: L adds an Architect and a design gate. Several items run at the same time, each on its own branch.', hu: 'A backlog minden tétele, és hogy hol tart. A sáv (S, M, L) dönti el, hány lépésen és kapun megy át egy tétel: az L-ben Architect és tervkapu is van. Több tétel fut egyszerre, mindegyik a saját ágán.' },
+  'bl-active': { en: 'in progress', hu: 'folyamatban' },
+  'bl-ideas': { en: 'waiting', hu: 'várakozik' },
+  'bl-done': { en: 'done', hu: 'kész' },
+  'bl-lane': { en: ' lane', hu: ' sáv' }
 };
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
@@ -786,6 +815,31 @@ var INCIDENTS = [
     learn: { en: 'An approval for unattended tests does not make the machine unattended-ready. Now the conductor checks the automation setting before every UI run; if it asks for a password again, UI tests start only while the user is at the computer.', hu: 'A felügyelet nélküli tesztre adott engedélytől a gép még nem lesz felügyelet nélkül futtatható. Most a Karmester minden UI-futás előtt ellenőrzi az automatizálási beállítást; ha újra jelszót kér, UI-teszt csak akkor indul, ha a user a gépnél van.' } }
 ];
 
+/* Backlog: specs/BACKLOG.md + a tételek STATUS.md-je. st: idea | spec | design | dev | qa | docs | done; v: cél-verzió */
+var BSTATE = { idea: { en: 'idea', hu: 'ötlet' }, spec: { en: 'spec', hu: 'spec' }, design: { en: 'design', hu: 'terv' }, dev: { en: 'development', hu: 'fejlesztés' }, qa: { en: 'QA', hu: 'QA' }, docs: { en: 'docs', hu: 'dokumentáció' }, done: { en: 'done', hu: 'kész' } };
+var BACKLOG = [
+  { id: 'BC-019', lane: 'M', st: 'dev', v: '0.2', t: { en: 'A “..” row at the top of the panels (step up to the parent folder)', hu: '„..” sor a panelek tetején (szülőmappára lépés)' }, n: { en: 'The user’s request from trying the app (12-05). G1 on 12-05; a developer and a QA work on it in parallel.', hu: 'A user kérése a kipróbálásból (12-05). G1 12-05-én; egy fejlesztő és egy QA párhuzamosan dolgozik rajta.' } },
+  { id: 'BC-018', lane: 'L', st: 'design', v: '', t: { en: 'Eval-driven development: measuring the SDLC and B’Commander', hu: 'Eval-driven development: az SDLC és a B’Commander mérése' }, n: { en: 'The user’s decision (12-04). G1 on 12-05; the Architect writes the design. BC-001’s real history is the first eval dataset.', hu: 'A user döntése (12-04). G1 12-05-én; az Architect írja a tervet. Az első eval-adatkészlet a BC-001 valódi története.' } },
+  { id: 'BC-002', lane: 'L', st: 'idea', v: '', t: { en: 'SFTP/FTP(S) virtual panel', hu: 'SFTP/FTP(S) virtuális panel' }, n: { en: 'Protocol-native, without FUSE; a third-party SSH client (ADR), host key checks.', hu: 'Protokoll-natív, FUSE nélkül; harmadik féltől származó SSH-kliens (ADR), hostkulcs-ellenőrzés.' } },
+  { id: 'BC-003', lane: 'L', st: 'idea', v: '', t: { en: 'S3-compatible and cloud-API storage', hu: 'S3-kompatibilis és felhő-API tárhelyek' }, n: { en: 'Google Drive, Dropbox and OneDrive APIs (OAuth, token in the Keychain), S3.', hu: 'Google Drive, Dropbox és OneDrive API (OAuth, token a Kulcskarikán), S3.' } },
+  { id: 'BC-004', lane: 'L', st: 'idea', v: '', t: { en: 'Settings and permanent delete', hu: 'Beállítások és végleges törlés' }, n: { en: 'Guarded permanent delete, also on volumes without a Trash (0.1 cannot delete there).', hu: 'Védett végleges törlés Kuka nélküli köteteken is (a 0.1-ben ott nem lehet törölni).' } },
+  { id: 'BC-005', lane: 'L', st: 'idea', v: '', t: { en: 'Tabs, bookmarks and history', hu: 'Fülek, könyvjelzők és előzmény-lista' }, n: { en: 'A new persistent state format.', hu: 'Új tartós állapot-formátum.' } },
+  { id: 'BC-006', lane: 'M', st: 'idea', v: '', t: { en: 'Server discovery and volume conveniences', hu: 'Szerver-felderítés és kötet-kényelem' }, n: { en: 'Bonjour, encrypted volumes, creating disk images, forced eject.', hu: 'Bonjour, titkosított kötet, lemezkép-készítés, kényszerített kiadás.' } },
+  { id: 'BC-007', lane: 'M', st: 'idea', v: '', t: { en: 'Finder parity: clipboard, drag and drop, Get Info', hu: 'Finder-összhang: vágólap, húzd-és-ejtsd, Információ' }, n: { en: 'Becomes lane L if the file engine changes.', hu: 'Ha a fájlművelet-motor módosul, L sáv.' } },
+  { id: 'BC-008', lane: 'M', st: 'idea', v: '', t: { en: 'Folder size calculation', hu: 'Mappaméret-számítás' }, n: { en: 'The user’s request (12-05): Space on a folder shows the full size of the folder and everything in it.', hu: 'A user kérése (12-05): Space mappán mutassa a mappa és a teljes tartalma méretét.' } },
+  { id: 'BC-009', lane: 'L', st: 'idea', v: '', t: { en: 'Batch rename', hu: 'Tömeges átnevezés' }, n: { en: 'Preview, conflict check, undo.', hu: 'Előnézet, ütközés-ellenőrzés, visszavonás.' } },
+  { id: 'BC-010', lane: 'M', st: 'idea', v: '', t: { en: 'Search', hu: 'Keresés' }, n: { en: 'File names and contents, results in a panel. The user’s request (12-05): a search field with a choice of scope: this folder, with subfolders, or the whole drive.', hu: 'Fájlnév és tartalom, találatok panelben. A user kérése (12-05): keresőmező, választható hatókörrel: a mappa, almappákkal vagy a teljes meghajtó.' } },
+  { id: 'BC-011', lane: 'L', st: 'idea', v: '', t: { en: 'Archives', hu: 'Archívumok' }, n: { en: 'Protection against path traversal and zip bombs.', hu: 'Védelem a path traversal és a zip bomb ellen.' } },
+  { id: 'BC-012', lane: 'L', st: 'idea', v: '', t: { en: 'Compare and sync', hu: 'Összehasonlítás és szinkronizálás' }, n: null },
+  { id: 'BC-013', lane: 'L', st: 'idea', v: '', t: { en: 'Distribution: Developer ID, notarization, DMG, updates', hu: 'Terjesztés: Developer ID, notarizálás, DMG, frissítés' }, n: { en: 'The user signs and notarizes in Xcode, with their own account.', hu: 'Az aláírást és a notarizálást a user végzi Xcode-ból, a saját fiókjával.' } },
+  { id: 'BC-014', lane: 'M', st: 'idea', v: '', t: { en: 'Command line and terminal integration', hu: 'Parancssor és terminál-integráció' }, n: null },
+  { id: 'BC-015', lane: 'M', st: 'idea', v: '', t: { en: 'Built-in viewer and editor', hu: 'Beépített nézegető és szerkesztő' }, n: null },
+  { id: 'BC-016', lane: 'L', st: 'idea', v: '', t: { en: 'Privilege elevation (admin operations)', hu: 'Jogosultság-emelés (admin műveletek)' }, n: { en: 'A privileged helper process (XPC).', hu: 'Privilegizált segéd-folyamat (XPC).' } },
+  { id: 'BC-017', lane: 'L', st: 'idea', v: '', t: { en: 'Plugins', hu: 'Bővítők (plugin)' }, n: { en: 'A public API, loading outside code.', hu: 'Nyilvános API, külső kód betöltése.' } },
+  { id: 'BC-020', lane: 'M', st: 'idea', v: '', t: { en: 'A choice of calm colour themes', hu: 'Választható, visszafogott színvilágok' }, n: { en: 'The user’s request (12-05): pick from calm, matte colour themes, nothing loud.', hu: 'A user kérése (12-05): szolid, matt, nem harsány színvilágok közül lehessen választani.' } },
+  { id: 'BC-001', lane: 'L', st: 'done', v: '0.1', t: { en: 'Dual-pane file manager base (MVP)', hu: 'Kétpaneles fájlkezelő alap (MVP)' }, n: { en: 'Browsing, keyboard control, basic file operations, local and online storage. In main since 12-05; not released yet.', hu: 'Böngészés, billentyűzet-vezérlés, alap fájlműveletek, helyi és online tárhelyek. 12-05 óta a main-ben; még nincs kiadva.' } }
+];
+
 var ROLES = [
   { n: { en: 'Conductor', hu: 'Karmester' }, m: { en: 'main session · Sonnet', hu: 'fő munkamenet · Sonnet' }, j: { en: 'Keeps the state, starts agents, integrates each wave, stops at the gates and waits for the user. Does not implement.', hu: 'Állapotot vezet, ügynököket indít, hullámot integrál, a kapuknál megáll és a userre vár. Nem implementál.' }, l: { en: 'STATUS.md, integration commits', hu: 'STATUS.md, integrációs commitok' }, used: true },
   { n: 'BA', m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Turns the request into a testable spec: acceptance criteria, open questions with defaults.', hu: 'A kérésből tesztelhető specifikációt ír: elfogadási kritériumok, nyitott kérdések alapértelmezéssel.' }, l: '01-spec.md', used: true },
@@ -1122,10 +1176,28 @@ function renderModules() {
   });
 }
 
+function bclass(st) { return st === 'done' ? 'done' : (st === 'idea' ? 'pending' : 'current'); }
+function renderBacklog() {
+  var box = $('#bl'), sum = $('#blsum'), c = { current: 0, pending: 0, done: 0 };
+  box.replaceChildren();
+  BACKLOG.forEach(function (b) {
+    var cl = bclass(b.st);
+    c[cl]++;
+    box.append(h('div', { class: 'bi ' + cl },
+      h('span', { class: 'id' }, b.id),
+      h('div', {}, h('span', { class: 'tt' }, T(b.t)), b.n ? h('span', { class: 'nt' }, T(b.n)) : null),
+      h('div', { class: 'mt' }, h('span', { class: 'ln' }, b.lane + U('bl-lane')), h('span', { class: 'pill ' + cl }, T(BSTATE[b.st])), h('span', { class: 'vr' }, b.v || '—'))));
+  });
+  sum.replaceChildren(
+    h('span', {}, h('b', {}, String(c.current)), ' ' + U('bl-active')),
+    h('span', {}, h('b', {}, String(c.pending)), ' ' + U('bl-ideas')),
+    h('span', {}, h('b', {}, String(c.done)), ' ' + U('bl-done')));
+}
+
 /* --- indítás és nyelvváltás --- */
 function renderAll() {
   applyStatic();
-  renderHeader(); renderLog(); renderWaves(); renderIncidents(); renderRoles(); renderModules();
+  renderHeader(); renderLog(); renderWaves(); renderIncidents(); renderRoles(); renderModules(); renderBacklog();
   if (mode) { buildMap(mode); select(selected); }
 }
 document.querySelector('.lang').addEventListener('click', function (ev) {
