@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 15:52", "commits": 276, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
+var METRICS = {"updated": "2026-12-05 15:52", "commits": 277, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'BC-019: G1 · BC-018: spec', hu: 'BC-019: G1 · BC-018: specifikáció' },
-  nowNote: { en: 'BC-001 (0.1) is done and in main. BC-019 (a “..” row in the panels): the spec is ready, 29 criteria, waiting for the user at G1. BC-018 (evals): the BA continues the spec after the usage limit',
-             hu: 'A BC-001 (0.1) kész, a main-ben van. BC-019 (a „..” sor a paneleken): kész a specifikáció, 29 kritérium, a G1-nél a userre vár. BC-018 (evalok): a BA a használati korlát után folytatja a specifikációt' },
+  now: { en: 'G1: BC-019 and BC-018', hu: 'G1: BC-019 és BC-018' },
+  nowNote: { en: 'BC-001 (0.1) is done and in main. Both new specs are ready and wait for the user at G1: BC-019 (a “..” row, 29 criteria) and BC-018 (evals, 35 criteria, a first slice that needs almost no tokens)',
+             hu: 'A BC-001 (0.1) kész, a main-ben van. Mindkét új specifikáció kész, és a G1-nél a userre vár: BC-019 („..” sor, 29 kritérium) és BC-018 (evalok, 35 kritérium, szinte token nélküli első szelet)' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -653,7 +653,8 @@ var EVENTS = [
   { d: '12-05', t: '14:42', k: 'decision', n: 'backlog', x: { en: 'The user asks for the items to run in parallel. BC-018 (eval-driven development, lane L) starts at once in its own working copy; a second BA writes its spec alongside BC-019’s.', hu: 'A user kéri, hogy a tételek párhuzamosan fussanak. A BC-018 (eval-alapú fejlesztés, L sáv) azonnal indul a saját munkapéldányában; egy második BA a BC-019-é mellett írja a specifikációját.' } },
   { d: '12-05', t: '14:48', k: 'decision', n: 'backlog', x: { en: 'The user makes it a standing rule: run as much in parallel as possible and do not wait. Several items at once, each on its own branch; the only limits are dependencies, one UI-test run at a time, and the gates.', hu: 'A user állandó szabállyá teszi: amennyi csak lehet, fusson párhuzamosan, ne várjunk. Több tétel egyszerre, mindegyik saját ágon; korlát csak a függőség, az egyszerre egy UI-tesztfutás és a kapuk.' } },
   { d: '12-05', t: '14:50', k: 'incident', n: 'backlog', x: { en: 'The five-hour usage limit stopped the BC-018 BA halfway; its work was saved. After the reset (15:50) it continues where it stopped.', hu: 'Az öt órás használati korlát félúton megállította a BC-018 BA-ját; a munkája megmaradt. A korlát feloldása (15:50) után ott folytatja, ahol abbahagyta.' } },
-  { d: '12-05', t: '15:52', k: 'gate', n: 'backlog', x: { en: 'BC-019 spec ready: 29 acceptance criteria and a new rule, V10: the “..” row is never a file, so it can never be selected or end up in a copy, move or delete. Lane M, no risk flag. G1 waits for the user, with five questions that have defaults.', hu: 'Kész a BC-019 specifikációja: 29 elfogadási kritérium és egy új szabály, a V10: a „..” sor soha nem fájl, ezért soha nem jelölhető, és nem kerülhet másolásba, mozgatásba vagy törlésbe. M sáv, kockázati jelző nincs. A G1 a userre vár, öt kérdéssel, mindegyiknek van alapértelmezése.' } }
+  { d: '12-05', t: '15:52', k: 'gate', n: 'backlog', x: { en: 'BC-019 spec ready: 29 acceptance criteria and a new rule, V10: the “..” row is never a file, so it can never be selected or end up in a copy, move or delete. Lane M, no risk flag. G1 waits for the user, with five questions that have defaults.', hu: 'Kész a BC-019 specifikációja: 29 elfogadási kritérium és egy új szabály, a V10: a „..” sor soha nem fájl, ezért soha nem jelölhető, és nem kerülhet másolásba, mozgatásba vagy törlésbe. M sáv, kockázati jelző nincs. A G1 a userre vár, öt kérdéssel, mindegyiknek van alapértelmezése.' } },
+  { d: '12-05', t: '15:52', k: 'gate', n: 'backlog', x: { en: 'BC-018 spec ready: 35 acceptance criteria and a full eval catalogue for the app (data safety under injected faults, secret leaks, speed, translations) and for every SDLC role. The first slice runs almost without tokens; only code-based graders can block a change. Lane L, flags: privacy, file operations. G1 waits for the user.', hu: 'Kész a BC-018 specifikációja: 35 elfogadási kritérium és teljes eval-katalógus az appra (adatbiztonság beinjektált hibák mellett, titok-szivárgás, sebesség, fordítások) és minden SDLC-szerepre. Az első szelet szinte token nélkül fut; változtatást csak kódalapú pontozó akaszthat meg. L sáv, jelzők: adatvédelem, fájlművelet. A G1 a userre vár.' } }
 ];
 
 /* r: dev | senior | qa */
