@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 12:38", "commits": 252, "swiftLines": 48850, "prodLines": 25736, "testLines": 23114, "tests": 962, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5026, "Tesztek": 23114}};
+var METRICS = {"updated": "2026-12-05 13:04", "commits": 256, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -400,8 +400,8 @@ var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', h
 
 var META = {
   now: { en: 'Final QA', hu: 'Záró QA' },
-  nowNote: { en: 'Final QA: 68 of 69 UI tests green; one data-safety test still fails (the address field shows the password while typing), Fix-I takes a second round',
-             hu: 'Záró QA: 69-ből 68 UI-teszt zöld; egy adatbiztonsági teszt még bukik (a cím-mező gépelés közben mutatja a jelszót), a Fix-I második kört fut' },
+  nowNote: { en: 'Final QA: every fix merged, 967 of 967 unit tests and all 69 UI tests green; the last full UI run proves them together for G3',
+             hu: 'Záró QA: minden javítás beolvasztva, 967/967 egységteszt és mind a 69 UI-teszt zöld; az utolsó teljes UI-futás együtt igazolja őket a G3-hoz' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -636,7 +636,9 @@ var EVENTS = [
   { d: '12-05', t: '12:15', k: 'wave', n: 'qa2', x: { en: 'Fix-I merged, with each cause proven from the test recordings. The address field was not observed, so typing never redrew the dialog: no error appeared, Connect stayed disabled, and the field kept showing the password. Two smaller causes hid the error and swallowed Esc. A password with several @ signs now stays whole, and the user name fills in. One failure was a test bug, fixed by QA-C. Integration: 962 of 962 unit tests green.', hu: 'A Fix-I beolvasztva, minden okot a tesztfelvételekből bizonyítva. A cím-mező nem volt megfigyelt, így gépeléskor a párbeszéd nem rajzolódott újra: nem jelent meg hiba, a Kapcsolódás tiltva maradt, és a mező a jelszót mutatta. Két kisebb ok eltüntette a hibát és elnyelte az Esc-et. A több @-ot tartalmazó jelszó most egyben marad, és a felhasználónév is kitöltődik. Egy bukás teszthiba volt, ezt a QA-C javította. Integráció: 962/962 egységteszt zöld.' } },
   { d: '12-05', t: '12:15', k: 'step', n: 'qa2', x: { en: 'The full UI-test run starts: all 69 tests, the 49 earlier ones and QA-C’s 20.', hu: 'Indul a teljes UI-tesztfutás: mind a 69 teszt, a korábbi 49 és a QA-C 20 tesztje.' } },
   { d: '12-05', t: '12:21', k: 'qa', n: 'qa2', x: { en: 'QA-E merged: the consolidated report for G3. Of 110 acceptance criteria 101 are met, 5 partly, 4 need a manual check, none fail; all 17 tickets are closed; the manual checklist has 40 items, 11 of them for G3.', hu: 'A QA-E beolvasztva: az összevont jelentés a G3-hoz. 110 elfogadási kritériumból 101 teljesül, 5 részben, 4 kézi ellenőrzést kér, hibás nincs; mind a 17 jegy lezárva; a kézi lista 40 tételes, ebből 11 a G3-hoz.' } },
-  { d: '12-05', t: '12:37', k: 'qa', n: 'qa2', x: { en: 'Full UI-test run: 68 of 69 green. The four connect-dialog fixes hold. One data-safety test still fails: while the user types, the address field keeps showing the password, because the system text field does not take the cleaned text while it is being edited. Fix-I starts a second round.', hu: 'Teljes UI-tesztfutás: 69-ből 68 zöld. A kapcsolódás-párbeszéd négy javítása tart. Egy adatbiztonsági teszt még bukik: gépelés közben a cím-mező tovább mutatja a jelszót, mert a rendszer szövegmezője szerkesztés közben nem veszi át a megtisztított szöveget. A Fix-I második kört kezd.' } }
+  { d: '12-05', t: '12:37', k: 'qa', n: 'qa2', x: { en: 'Full UI-test run: 68 of 69 green. The four connect-dialog fixes hold. One data-safety test still fails: while the user types, the address field keeps showing the password, because the system text field does not take the cleaned text while it is being edited. Fix-I starts a second round.', hu: 'Teljes UI-tesztfutás: 69-ből 68 zöld. A kapcsolódás-párbeszéd négy javítása tart. Egy adatbiztonsági teszt még bukik: gépelés közben a cím-mező tovább mutatja a jelszót, mert a rendszer szövegmezője szerkesztés közben nem veszi át a megtisztított szöveget. A Fix-I második kört kezd.' } },
+  { d: '12-05', t: '12:54', k: 'wave', n: 'qa2', x: { en: 'Fix-I’s second round merged: as soon as the password is taken out, the address field’s text is replaced while the user is still typing, and undo is switched off there so the old text cannot come back. Six new unit tests type into a real text field. Integration: 967 of 967 unit tests green.', hu: 'A Fix-I második köre beolvasztva: amint a jelszó kikerül, a cím-mező szövege még gépelés közben kicserélődik, és ott a visszavonás kikapcsol, hogy a régi szöveg ne jöhessen vissza. Hat új egységteszt valódi szövegmezőbe gépel. Integráció: 967/967 egységteszt zöld.' } },
+  { d: '12-05', t: '13:03', k: 'qa', n: 'qa2', x: { en: 'Connect-dialog and saved-connection UI tests: 20 of 20 green with no retries. Every UI test is now green on its latest run (69 of 69). One last full run starts, to prove all 69 together for G3.', hu: 'Kapcsolódás- és mentettkapcsolat-UI-tesztek: 20/20 zöld, újrapróbálás nélkül. Most minden UI-teszt zöld a legutóbbi futásában (69/69). Indul egy utolsó teljes futás, hogy mind a 69 együtt is igazolva legyen a G3-hoz.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -673,7 +675,7 @@ var WAVES = [
   { id: { en: 'Fixes', hu: 'Javítás' }, time: '12-04 10:25', state: 'done', tests: 751, fail: 0, tasks: [
     { id: 'Fix-A', n: { en: 'Cross-volume move, Trash error', hu: 'Kötetközi mozgatás, Kuka-hiba' }, r: 'senior', d: { en: 'QA-A-1 (data loss) and QA-A-2', hu: 'QA-A-1 (adatvesztés) és QA-A-2' } },
     { id: 'Fix-B', n: { en: 'Number pad, quit, F-bar, identifiers', hu: 'Num-billentyűk, kilépés, F-sáv, azonosítók' }, r: 'dev', d: { en: 'QA-B-1…QA-B-4', hu: 'QA-B-1…QA-B-4' } }] },
-  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-05 12:37', state: 'done', ui: { total: 69, passed: 68, failed: 1, skipped: 0 }, tasks: [
+  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-05 13:03', state: 'done', ui: { total: 69, passed: 69, failed: 0, skipped: 0 }, tasks: [
     { id: 'T2', n: { en: '49 UI tests: all skipped', hu: '49 UI-teszt: mind kimaradt' }, r: 'qa', d: { en: 'QA runner (Haiku); the sandboxed runner cannot set up the test root', hu: 'QA-futtató (Haiku); a homokozós futtató nem tudja létrehozni a tesztgyökeret' } },
     { id: 'Fix-C', n: { en: 'UI tests with a sandboxed runner', hu: 'UI-tesztek homokozós futtatóval' }, r: 'senior', d: { en: 'The test-mode app builds the fixtures; the runner only reads', hu: 'A teszt-módú app építi a fixture-t, a futtató csak olvas' } },
     { id: 'T2', n: { en: '49 UI tests: all failed at setup', hu: '49 UI-teszt: mind bukott a beállításnál' }, r: 'qa', d: { en: 'The panel containers are invisible to accessibility (QA-B-5)', hu: 'A panel-konténerek láthatatlanok az akadálymentesség számára (QA-B-5)' } },
@@ -696,7 +698,8 @@ var WAVES = [
     { id: 'T2', n: { en: 'Volume list: 9 of 9 passed', hu: 'Kötetlista: 9-ből 9 sikeres' }, r: 'qa', d: { en: 'All 49 UI tests green', hu: 'Mind a 49 UI-teszt zöld' } },
     { id: 'T3', n: { en: 'Full run after M2: 49 of 49', hu: 'Teljes futás az M2 után: 49/49' }, r: 'qa', d: { en: 'One run, no retries', hu: 'Egy futás, újrapróbálás nélkül' } },
     { id: 'T2', n: { en: 'Connect dialog, saved connections: 15 of 20', hu: 'Kapcsolódás, mentett kapcsolatok: 20-ból 15' }, r: 'qa', d: { en: 'QA-C’s new tests; 5 connect-dialog tests fail: no error shown, the password stays in the address, the User field is empty', hu: 'A QA-C új tesztjei; 5 kapcsolódás-teszt bukik: nem jelenik meg hiba, a jelszó a címben marad, a Felhasználó mező üres' } },
-    { id: 'T3', n: { en: 'Full run after the fixes: 68 of 69', hu: 'Teljes futás a javítások után: 69-ből 68' }, r: 'qa', d: { en: 'The address field still shows the password while typing', hu: 'A cím-mező gépelés közben még mutatja a jelszót' } }] },
+    { id: 'T3', n: { en: 'Full run after the fixes: 68 of 69', hu: 'Teljes futás a javítások után: 69-ből 68' }, r: 'qa', d: { en: 'The address field still shows the password while typing', hu: 'A cím-mező gépelés közben még mutatja a jelszót' } },
+    { id: 'T2', n: { en: 'Connect dialog, saved connections: 20 of 20', hu: 'Kapcsolódás, mentett kapcsolatok: 20/20' }, r: 'qa', d: { en: 'After Fix-I’s second round; no retries', hu: 'A Fix-I második köre után; újrapróbálás nélkül' } }] },
   { id: 'H8', time: '12-05 08:00', state: 'done', ms: 'M2', tests: 883, fail: 0, tasks: [
     { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'Merged; unit tests green', hu: 'Beolvasztva; az egységtesztek zöldek' } },
     { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Merged; unit tests green', hu: 'Beolvasztva; az egységtesztek zöldek' } },
@@ -705,12 +708,12 @@ var WAVES = [
     { id: 'T20', n: { en: 'Connect dialog', hu: 'Kapcsolódás-párbeszéd' }, r: 'dev', d: { en: 'Merged; 904 unit tests green', hu: 'Beolvasztva; 904 egységteszt zöld' } },
     { id: 'Fix-H', n: { en: 'Deleting a saved connection', hu: 'Mentett kapcsolat törlése' }, r: 'dev', d: { en: 'Merged: context menu and ⌫ in the volume list', hu: 'Beolvasztva: helyi menü és ⌫ a kötetlistán' } },
     { id: 'T21', n: { en: 'Loopback WebDAV test', hu: 'Loopback WebDAV teszt' }, r: 'senior', d: { en: 'Merged; the real mount path proven on loopback', hu: 'Beolvasztva; a valódi csatolási út loopbacken igazolva' } }] },
-  { id: { en: 'Final QA', hu: 'Záró QA' }, time: '12-05 12:15', state: 'current', tests: 962, fail: 0, cur: true, tasks: [
+  { id: { en: 'Final QA', hu: 'Záró QA' }, time: '12-05 13:03', state: 'current', tests: 967, fail: 0, cur: true, tasks: [
     { id: 'QA-D', n: { en: 'Consolidated report for G3', hu: 'Összevont jelentés a G3-hoz' }, r: 'qa', d: { en: '110 ACs, all tickets, manual checklist K-01…K-30; QA-D-1, QA-D-2', hu: '110 AC, minden jegy, kézi lista K-01…K-30; QA-D-1, QA-D-2' } },
     { id: 'QA-C', n: { en: 'M2 check', hu: 'Az M2 ellenőrzése' }, r: 'qa', d: { en: '14 unit and 20 UI tests; QA-C-1 (password in the address), QA-C-2, QA-C-3', hu: '14 egység- és 20 UI-teszt; QA-C-1 (jelszó a címben), QA-C-2, QA-C-3' } },
     { id: 'Fix-I', n: { en: 'Connect dialog', hu: 'Kapcsolódás-párbeszéd' }, r: 'senior', d: { en: 'Merged: 4 product bugs fixed, 1 test bug sent back to QA; 962 unit tests green', hu: 'Beolvasztva: 4 termékhiba javítva, 1 teszthiba vissza a QA-nak; 962 egységteszt zöld' } },
     { id: 'QA-E', n: { en: 'Final consolidated report', hu: 'Végleges összevont jelentés' }, r: 'qa', d: { en: '101 of 110 ACs met, none failed; 17 tickets closed; 40 manual checks, 11 for G3', hu: '110 AC-ból 101 teljesül, hibás nincs; 17 jegy lezárva; 40 kézi tétel, 11 a G3-hoz' } },
-    { id: 'Fix-I', n: { en: 'Address field, 2nd round', hu: 'Cím-mező, 2. kör' }, r: 'senior', d: { en: 'In progress: show the clean address while typing', hu: 'Folyamatban: gépelés közben is a tiszta cím látszik' } },
+    { id: 'Fix-I', n: { en: 'Address field, 2nd round', hu: 'Cím-mező, 2. kör' }, r: 'senior', d: { en: 'Merged: the field shows the clean address while typing; 967 unit tests green', hu: 'Beolvasztva: a mező gépelés közben is a tiszta címet mutatja; 967 egységteszt zöld' } },
     { id: 'QA-C', n: { en: 'Tab-order test fixed', hu: 'Tab-sorrend-teszt javítva' }, r: 'qa', d: { en: 'The test no longer depends on the field selecting its text on focus', hu: 'A teszt már nem függ attól, hogy a mező fókuszkor kijelöli a szövegét' } },
     { id: 'Fix-J', n: { en: 'Three small fixes', hu: 'Három apró javítás' }, r: 'dev', d: { en: 'Merged: QA-D-1, QA-D-2, QA-C-3; 945 unit tests green', hu: 'Beolvasztva: QA-D-1, QA-D-2, QA-C-3; 945 egységteszt zöld' } }] }
 ];
