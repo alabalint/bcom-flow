@@ -219,7 +219,7 @@ svg#mapsvg.v { max-width: 460px; margin: 0 auto; }
 .bi .id { font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
 .bi .tt { font: 600 15px/1.35 var(--sans); }
 .bi .nt { display: block; margin-top: 3px; color: var(--dim); font: 400 13.5px/1.45 var(--sans); }
-.bi .mt { display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; white-space: nowrap; }
+.bi .mt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 6px 10px; white-space: nowrap; }
 .bi .ln { color: var(--soft); font: 500 12px var(--mono); }
 .bi .vr { min-width: 3ch; color: var(--dim); font: 400 12px var(--mono); text-align: right; }
 
@@ -233,6 +233,7 @@ footer code { color: var(--soft); }
 @media (max-width: 560px) {
   .bi { grid-template-columns: 58px minmax(0, 1fr); }
   .bi .mt { grid-column: 2; justify-content: flex-start; }
+  .bi .vr { text-align: left; }
   .mrow { grid-template-columns: 104px minmax(0, 1fr) 52px; }
   .ev { grid-template-columns: 42px minmax(0, 1fr); }
   .ev .tag { grid-column: 2; padding-top: 0; }
@@ -350,7 +351,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 16:20", "commits": 281, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
+var METRICS = {"updated": "2026-12-05 16:22", "commits": 281, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
