@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 13:47", "commits": 260, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
+var METRICS = {"updated": "2026-12-05 13:56", "commits": 269, "swiftLines": 49136, "prodLines": 25815, "testLines": 23321, "tests": 967, "modules": {"BCCore": 2789, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4563, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5105, "Tesztek": 23321}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'Docs', hu: 'Dokumentáció' },
-  nowNote: { en: 'G3 accepted by the user; three Docs agents write the user guide, the architecture and README, and the 0.1 release notes',
-             hu: 'A user elfogadta a G3-at; három Docs-ügynök írja a felhasználói útmutatót, az architektúrát és a README-t, valamint a 0.1 kiadási jegyzetét' },
+  now: { en: 'G4: merge', hu: 'G4: beolvasztás' },
+  nowNote: { en: 'Docs done: user guide, architecture, README and 0.1 release notes; 967 of 967 unit tests green on the final state; the merge into main waits for the user',
+             hu: 'A dokumentáció kész: felhasználói útmutató, architektúra, README és a 0.1 kiadási jegyzete; 967/967 egységteszt zöld a végső állapoton; a main-be olvasztás a userre vár' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -511,13 +511,14 @@ var NODES = [
     text: { en: 'The user tries the app against the manual checklist, then accepts it or sends it back. The QA proposes a conditional acceptance: the automated evidence is complete, and the 11 checks marked for G3 need a signed build, real drives and a real network server.', hu: 'A user a kézi lista szerint kipróbálja az appot, és elfogadja vagy visszaküldi. A QA feltételes elfogadást javasol: az automatikus bizonyíték teljes, a G3-hoz jelölt 11 tételhez aláírt build, valódi meghajtók és valódi hálózati szerver kell.' },
     facts: { en: ['101 of 110 criteria met, 5 partly, 4 manual, none failed', 'All 17 tickets closed', '967 unit tests and 69 UI tests green', 'Manual checklist: 40 items, 11 for G3', '18 open risks, none of them data loss or a leaked secret'], hu: ['110 kritériumból 101 teljesül, 5 részben, 4 kézi, hibás nincs', 'Mind a 17 hibajegy lezárva', '967 egységteszt és 69 UI-teszt zöld', 'Kézi lista: 40 tétel, ebből 11 a G3-hoz', '18 nyitott kockázat, egyik sem adatvesztés vagy kiszivárgó titok'] }, files: ['specs/BC-001-mvp/04-qa-report.md'],
     say: { en: 'G3: the user tried the app and accepted what was built.', hu: 'G3: a user kipróbálta az appot, és elfogadta, ami elkészült.' } },
-  { id: 'docs', kind: 'step', label: { en: 'Docs', hu: 'Dokumentáció' }, sub: 'Docs · Sonnet', state: 'current', when: '12-05 13:47 →',
+  { id: 'docs', kind: 'step', label: { en: 'Docs', hu: 'Dokumentáció' }, sub: 'Docs · Sonnet', state: 'done', when: '12-05 13:47 → 13:55',
     who: { en: ['Docs (Sonnet) × 3'], hu: ['Docs (Sonnet) × 3'] },
     title: { en: 'Describing the finished feature', hu: 'A kész funkció leírása' },
     text: { en: 'The Docs role describes the finished, tested feature: user guide, ARCHITECTURE, README, release notes.', hu: 'A kész, tesztelt funkciót a Docs szerep írja le: felhasználói útmutató, ARCHITECTURE, README, kiadási jegyzet.' },
-    facts: [], files: { en: ['README.md', 'docs/ARCHITECTURE.md', 'release notes'], hu: ['README.md', 'docs/ARCHITECTURE.md', 'kiadási jegyzet'] },
-    say: { en: 'This is where we are: three Docs agents write up the finished app, each its own documents: guide, architecture and README, release notes.', hu: 'Most itt tartunk: három Docs-ügynök írja le a kész appot, mindegyik a saját dokumentumait: útmutató, architektúra és README, kiadási jegyzet.' } },
-  { id: 'g4', kind: 'gate', label: 'G4', sub: { en: 'Merge', hu: 'Beolvasztás' }, date: { en: 'waiting', hu: 'vár' }, state: 'pending', when: '',
+    facts: { en: ['Four new documents: user guide (472 lines, full shortcut table), architecture, README, 0.1 release notes', 'All links checked; no personal data', 'Every mismatch between spec and code was written up; the documents describe the code'], hu: ['Négy új dokumentum: felhasználói útmutató (472 sor, teljes billentyűtábla), architektúra, README, a 0.1 kiadási jegyzete', 'Minden link ellenőrizve; személyes adat nincs', 'A spec és a kód minden eltérése feljegyezve; a dokumentumok a kódot írják le'] },
+    files: ['docs/USER_GUIDE.md', 'docs/ARCHITECTURE.md', 'README.md', 'docs/RELEASE_NOTES.md', 'specs/BC-001-mvp/05-docs.md'],
+    say: { en: 'Three Docs agents wrote up the finished app: the user guide, the architecture and README, and the 0.1 release notes.', hu: 'Három Docs-ügynök leírta a kész appot: felhasználói útmutató, architektúra és README, valamint a 0.1 kiadási jegyzete.' } },
+  { id: 'g4', kind: 'gate', label: 'G4', sub: { en: 'Merge', hu: 'Beolvasztás' }, date: { en: 'waiting', hu: 'vár' }, state: 'current', when: '12-05 13:55 →',
     who: { en: ['The user'], hu: ['A user'] }, title: { en: 'G4: merge', hu: 'G4: beolvasztás' },
     text: { en: 'A local --no-ff merge of the feature branch into main, as long as there is no remote repo. Push only with the user’s approval.', hu: 'A feature-ág helyi, --no-ff beolvasztása a main-be, amíg nincs távoli repó. Push csak a user jóváhagyásával.' }, facts: [], files: [],
     say: { en: 'G4: the feature branch goes into main. Push only with the user’s approval.', hu: 'G4: a feature-ág bekerül a main-be. Push csak a user jóváhagyásával.' } },
@@ -644,7 +645,9 @@ var EVENTS = [
   { d: '12-05', t: '13:25', k: 'gate', n: 'g3', x: { en: 'G3 is waiting for the user: try the app against the manual checklist (11 items marked for G3), then accept it or send it back.', hu: 'A G3 a userre vár: a kézi lista szerint kipróbálja az appot (11 tétel a G3-hoz jelölve), és elfogadja vagy visszaküldi.' } },
   { d: '12-05', t: '13:45', k: 'decision', n: 'backlog', x: { en: 'While trying the app, the user adds four wishes to the backlog: a “..” row at the top of both panels (BC-019, reversing an earlier decision), the folder size on Space (added to BC-008), calm, muted colour themes (BC-020), and a search field with a choice of scope: this folder, with subfolders, or the whole drive (added to BC-010).', hu: 'Az app kipróbálása közben a user négy kérést vesz fel a backlogba: „..” sor mindkét panel tetején (BC-019, egy korábbi döntés megfordítása), mappaméret Space-re (a BC-008-hoz), visszafogott, matt színvilágok (BC-020), és keresőmező választható hatókörrel: a mappa, almappákkal vagy a teljes meghajtó (a BC-010-hez).' } },
   { d: '12-05', t: '13:47', k: 'gate', n: 'g3', x: { en: 'G3 accepted: the user approves what has been built. The manual checklist stays as the user’s recommended check.', hu: 'G3 elfogadva: a user jóváhagyja, ami elkészült. A kézi lista a user ajánlott ellenőrzése marad.' } },
-  { d: '12-05', t: '13:47', k: 'step', n: 'docs', x: { en: 'Docs starts with three agents in parallel: the user guide; the architecture and README; the 0.1 release notes. None of these documents existed before.', hu: 'Indul a dokumentáció, három ügynökkel párhuzamosan: felhasználói útmutató; architektúra és README; a 0.1 kiadási jegyzete. Egyik dokumentum sem létezett korábban.' } }
+  { d: '12-05', t: '13:47', k: 'step', n: 'docs', x: { en: 'Docs starts with three agents in parallel: the user guide; the architecture and README; the 0.1 release notes. None of these documents existed before.', hu: 'Indul a dokumentáció, három ügynökkel párhuzamosan: felhasználói útmutató; architektúra és README; a 0.1 kiadási jegyzete. Egyik dokumentum sem létezett korábban.' } },
+  { d: '12-05', t: '13:55', k: 'step', n: 'docs', x: { en: 'Docs done: the user guide, the architecture, the README and the 0.1 release notes are merged, links checked. The agents also found an outdated test rule in two files, which the conductor fixed. 967 of 967 unit tests green on the final state.', hu: 'A dokumentáció kész: a felhasználói útmutató, az architektúra, a README és a 0.1 kiadási jegyzete beolvasztva, a linkek ellenőrizve. Az ügynökök két fájlban elavult tesztszabályt is találtak, ezt a Karmester javította. 967/967 egységteszt zöld a végső állapoton.' } },
+  { d: '12-05', t: '13:55', k: 'gate', n: 'g4', x: { en: 'G4 is waiting for the user: merge the feature branch (268 commits) into main.', hu: 'A G4 a userre vár: a feature-ág (268 commit) beolvasztása a main-be.' } }
 ];
 
 /* r: dev | senior | qa */
