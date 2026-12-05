@@ -209,6 +209,30 @@ svg#mapsvg.v { max-width: 460px; margin: 0 auto; }
 .mrow .ct { text-align: right; font: 500 13px var(--mono); font-variant-numeric: tabular-nums; color: var(--soft); }
 .mrow .ds { grid-column: 2 / 4; color: var(--dim); font-size: 13px; margin-top: -2px; }
 
+/* Futó tételek */
+.items { display: grid; gap: 16px; }
+.item { min-width: 0; padding: 16px 18px; border: 1px solid var(--gold); background: var(--panel); }
+.item .ih { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.item .ih b { font: 600 18px var(--mono); }
+.item .ih .tt { font: 600 17px/1.35 var(--sans); }
+.item .ih .ln { color: var(--soft); font: 500 12px var(--mono); }
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; margin: 14px 0 12px; padding: 0; list-style: none; }
+.steps li { display: flex; align-items: center; }
+.steps li + li::before { content: ''; width: 14px; height: 2px; background: var(--line); }
+.steps li.done + li::before, .steps li.current::before { background: var(--green); }
+.st { padding: 5px 9px; border: 1px solid var(--line); font: 500 12px var(--mono); color: var(--dim); white-space: nowrap; }
+.st small { margin-left: 6px; font-size: 11px; color: var(--dim); }
+.st.gate { border-color: var(--gold); }
+.st.done { border-color: var(--green); color: var(--green); }
+.st.done.gate { border-color: var(--green); }
+.st.current { border-color: var(--gold); background: var(--gold); color: #1B1500; font-weight: 600; }
+.st.current small { color: #3A3000; }
+.st.pending { border-style: dashed; }
+.item .inow { color: var(--ink); font-size: 15px; line-height: 1.5; max-width: 95ch; }
+.item .inow b { color: var(--gold); font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
+.inums { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--soft); font-size: 13.5px; }
+.inums b { margin-right: 6px; color: var(--cyan); font: 600 16px var(--mono); font-variant-numeric: tabular-nums; }
+
 /* Backlog */
 .blsum { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -8px 0 14px; color: var(--soft); font: 400 13px var(--mono); }
 .blsum b { color: var(--ink); font-weight: 600; }
@@ -262,6 +286,12 @@ footer code { color: var(--soft); }
   <div class="now" id="now"></div>
   <ul class="facts" id="facts"></ul>
 </header>
+
+<section id="active" aria-labelledby="h-active">
+  <div class="sh"><h2 id="h-active" data-t="h-active">Items in progress</h2></div>
+  <p class="sec-lead" data-t="active-lead"></p>
+  <div class="items" id="items"></div>
+</section>
 
 <section id="map" aria-labelledby="h-map">
   <div class="sh"><h2 id="h-map" data-t="h-map">The whole process</h2><p data-t="map-lead"></p></div>
@@ -351,16 +381,16 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 17:34", "commits": 297, "swiftLines": 51064, "prodLines": 26045, "testLines": 25019, "tests": 995, "modules": {"BCCore": 2858, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4666, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5163, "Tesztek": 25019}};
+var METRICS = {"updated": "2026-12-05 20:54", "commits": 300, "swiftLines": 51064, "prodLines": 26045, "testLines": 25019, "tests": 996, "modules": {"BCCore": 2858, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4666, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 5163, "Tesztek": 25019}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
 var UI = {
-  'eyebrow': { en: 'BC-001 · dual-pane file manager · macOS', hu: 'BC-001 · kétpaneles fájlkezelő · macOS' },
+  'eyebrow': { en: 'B\'Commander · dual-pane file manager · macOS', hu: 'B\'Commander · kétpaneles fájlkezelő · macOS' },
   'h1': { en: 'How B\'Commander was built', hu: 'Így épült a B\'Commander' },
   'lead': { en: 'From one sentence to a running app: an agent-based development process with four gates, where the decision always belongs to the user. The map follows the real story: who did what, what got done, what went wrong, and what comes next.',
             hu: 'Egy mondatból futó alkalmazás: ügynök-alapú fejlesztési folyamat, négy kapuval, ahol a döntés a felhasználóé. Az ábra a valódi történetet követi: ki mit csinált, mi készült el, mi ment félre, és mi következik.' },
-  'h-map': { en: 'The whole process', hu: 'A teljes folyamat' },
+  'h-map': { en: 'The whole process, as it ran for BC-001 (0.1)', hu: 'A teljes folyamat, ahogy a BC-001-en (0.1) lefutott' },
   'map-lead': { en: 'Click a station, or follow it step by step. Green is done, gold is happening now, dashed is still ahead.', hu: 'Kattints egy állomásra, vagy kövesd végig lépésenként. A zöld kész, az arany most zajlik, a szaggatott még hátravan.' },
   'lg-done': { en: 'done', hu: 'kész' },
   'lg-cur': { en: 'in progress', hu: 'folyamatban' },
@@ -378,7 +408,7 @@ var UI = {
   'pt-station': { en: 'Station', hu: 'Állomás' },
   'pt-log': { en: 'Log', hu: 'Napló' },
   'log-aria': { en: 'Chronological log, scrollable', hu: 'Időrendi napló, görgethető' },
-  'h-waves': { en: 'Wave by wave', hu: 'Hullámról hullámra' },
+  'h-waves': { en: 'BC-001 wave by wave', hu: 'A BC-001 hullámról hullámra' },
   'waves-lead': { en: 'Development moves in waves: at most three developers per wave, each in their own git worktree and branch. At the end of a wave the Conductor merges the branches, folds in the new UI strings, and runs the build and every unit test. No green, no next wave.',
                   hu: 'A fejlesztés hullámokban halad: egy hullámban legfeljebb három fejlesztő dolgozik, mindegyik saját git-worktree-ben és saját ágon. A hullám végén a Karmester beolvasztja az ágakat, befésüli az új felületi szövegeket, lefuttatja a buildet és az összes egységtesztet. Zöld nélkül nem indul a következő hullám.' },
   'r-dev': { en: 'developer (Sonnet)', hu: 'fejlesztő (Sonnet)' },
@@ -420,6 +450,9 @@ var UI = {
   'later': { en: 'coming up', hu: 'sorra kerül' },
   'file': { en: 'File: ', hu: 'Fájl: ' },
   'h-backlog': { en: 'Backlog', hu: 'Backlog' },
+  'h-active': { en: 'Items in progress', hu: 'Futó tételek' },
+  'active-lead': { en: 'Where each item in progress stands right now, station by station. Several items run at the same time, each on its own branch; gold is the current station, green is done, dashed is still ahead. Lane M has no design step; lane L adds an Architect and the G2 gate.', hu: 'Hol tart most minden futó tétel, állomásonként. Több tétel fut egyszerre, mindegyik a saját ágán; az arany a mostani állomás, a zöld kész, a szaggatott még hátravan. Az M sávban nincs tervezés; az L sávban Architect és G2-kapu is van.' },
+  'a-now': { en: 'Now', hu: 'Most' },
   'backlog-lead': { en: 'Every item on the backlog and where it stands. The lane (S, M, L) sets how many steps and gates an item goes through: L adds an Architect and a design gate. Several items run at the same time, each on its own branch.', hu: 'A backlog minden tétele, és hogy hol tart. A sáv (S, M, L) dönti el, hány lépésen és kapun megy át egy tétel: az L-ben Architect és tervkapu is van. Több tétel fut egyszerre, mindegyik a saját ágán.' },
   'bl-active': { en: 'in progress', hu: 'folyamatban' },
   'bl-ideas': { en: 'waiting', hu: 'várakozik' },
@@ -429,9 +462,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'BC-019 final test run, BC-018 wave 1 (11 tasks)', hu: 'BC-019 záró tesztfutás, BC-018 1. hullám (11 feladat)' },
-  nowNote: { en: 'BC-019: the product bug is fixed; the full UI run (104 tests) is running; G3 follows. BC-018: G2 accepted; 11 agents build the eval framework in parallel.',
-             hu: 'BC-019: a termékhiba javítva; fut a teljes UI-futás (104 teszt); utána a G3. BC-018: a G2 elfogadva; 11 ügynök párhuzamosan építi az eval-keretrendszert.' },
+  now: { en: 'BC-019 at G3, BC-018 wave 1', hu: 'BC-019 a G3-nál, BC-018 1. hullám' },
+  nowNote: { en: 'BC-019: all tests green (996 unit, 104/104 UI), the QA report is final; G3 waits for the user. BC-018: wave 1 continues after the usage limit; 1 of 11 tasks merged.',
+             hu: 'BC-019: minden teszt zöld (996 egység, 104/104 UI), a QA-jelentés kész; a G3 a userre vár. BC-018: az 1. hullám a használati korlát után folytatódik; 11 feladatból 1 beolvasztva.' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -693,7 +726,10 @@ var EVENTS = [
   { d: '12-05', t: '17:11', k: 'qa', n: 'backlog', x: { en: 'BC-019 integrated: all 995 unit tests green. Full UI run (34 minutes): 104 tests, 99 passed, 5 failed: three context-menu tests find the menu item twice, the empty-folder test does not find the cursor on the “..” row, and one delete-dialog text check fails. The QA sorts out which are test bugs and which are product bugs.', hu: 'A BC-019 integrálva: mind a 995 egységteszt zöld. Teljes UI-futás (34 perc): 104 teszt, 99 sikeres, 5 bukott: három helyi menüs teszt kétszer találja a menüpontot, az üres mappás teszt nem találja a kurzort a „..” soron, egy törlési párbeszéd-szöveg ellenőrzése pedig elbukik. A QA szétválogatja, melyik teszthiba és melyik termékhiba.' } },
   { d: '12-05', t: '17:16', k: 'qa', n: 'backlog', x: { en: 'The QA sorts the 5 failures: 4 were test bugs (the context-menu tests also found the menu bar’s item with the same name; a dialog text sat in the accessibility value) and are fixed, 4 of 4 green on a targeted rerun. One is a product bug, QA-019-1: when the app starts in an empty folder, that panel shows no “..” row. Back to the developer.', hu: 'A QA szétválogatja az 5 bukást: 4 teszthiba volt (a helyi menüs tesztek a menüsor azonos nevű pontját is megtalálták; egy párbeszéd-szöveg az akadálymentességi értékben volt), ezeket javította, célzott újrafutáson 4/4 zöld. Egy termékhiba, a QA-019-1: ha az app üres mappában indul, abban a panelben nincs „..” sor. Vissza a fejlesztőhöz.' } },
   { d: '12-05', t: '17:22', k: 'step', n: 'backlog', x: { en: 'QA-019-1 fixed: on start-up nothing the table watched had changed for an empty folder, so it never redrew; now it also watches whether there is a “..” row. A new unit test failed before the fix and passes after it. Because the fix touches every panel, the full UI run starts again.', hu: 'A QA-019-1 javítva: induláskor üres mappánál a tábla egyik figyelt értéke sem változott, ezért nem rajzolódott újra; mostantól azt is figyeli, van-e „..” sor. Egy új egységteszt a javítás előtt bukott, utána zöld. Mivel a javítás minden panelt érint, újra indul a teljes UI-futás.' } },
-  { d: '12-05', t: '17:32', k: 'gate', n: 'backlog', x: { en: 'G2 accepted by the user for BC-018, with all 12 default answers. The first wave starts at once: 11 tasks (T1–T11), 11 agents, each in its own working copy, with no shared files. While BC-019’s UI run uses the screen, they build and run Python tests but no unit-test runs.', hu: 'A user elfogadja a BC-018 G2-jét, mind a 12 alapértelmezett válasszal. Azonnal indul az első hullám: 11 feladat (T1–T11), 11 ügynök, mindegyik a saját munkapéldányában, közös fájl nélkül. Amíg a BC-019 UI-futása a képernyőt használja, buildelnek és Python-tesztet futtatnak, egységtesztet nem.' } }
+  { d: '12-05', t: '17:32', k: 'gate', n: 'backlog', x: { en: 'G2 accepted by the user for BC-018, with all 12 default answers. The first wave starts at once: 11 tasks (T1–T11), 11 agents, each in its own working copy, with no shared files. While BC-019’s UI run uses the screen, they build and run Python tests but no unit-test runs.', hu: 'A user elfogadja a BC-018 G2-jét, mind a 12 alapértelmezett válasszal. Azonnal indul az első hullám: 11 feladat (T1–T11), 11 ügynök, mindegyik a saját munkapéldányában, közös fájl nélkül. Amíg a BC-019 UI-futása a képernyőt használja, buildelnek és Python-tesztet futtatnak, egységtesztet nem.' } },
+  { d: '12-05', t: '17:37', k: 'incident', n: 'backlog', x: { en: 'Five minutes after the start, the five-hour usage limit stopped all 11 BC-018 agents; their work so far was kept. After the reset (20:52) each continues where it stopped.', hu: 'Öt perccel az indulás után az öt órás használati korlát mind a 11 BC-018-ügynököt megállította; az addigi munkájuk megmaradt. A feloldás (20:52) után mindegyik ott folytatja, ahol abbahagyta.' } },
+  { d: '12-05', t: '18:01', k: 'qa', n: 'backlog', x: { en: 'BC-019 final run after the fix: 996 of 996 unit tests and 104 of 104 UI tests green (34 minutes), nothing left behind in the temp folders.', hu: 'A BC-019 záró futása a javítás után: 996/996 egységteszt és 104/104 UI-teszt zöld (34 perc), az ideiglenes mappákban semmi nem maradt.' } },
+  { d: '12-05', t: '20:56', k: 'gate', n: 'backlog', x: { en: 'BC-019 QA report final: 25 of 29 criteria fully met, 4 met in their automatic part with a short manual check for the user (real volumes, the look of the row, VoiceOver, a signed build), none failed. G3 waits for the user. BC-018: the process documents (T10) are the first task merged.', hu: 'Kész a BC-019 QA-jelentése: a 29 kritériumból 25 teljesen teljesül, 4 az automatikus részében, rövid kézi ellenőrzéssel a usernek (valódi kötetek, a sor látványa, VoiceOver, aláírt build), bukott nincs. A G3 a userre vár. BC-018: elsőként a folyamat-dokumentumok (T10) kerültek be.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -822,10 +858,26 @@ var INCIDENTS = [
     learn: { en: 'An approval for unattended tests does not make the machine unattended-ready. Now the conductor checks the automation setting before every UI run; if it asks for a password again, UI tests start only while the user is at the computer.', hu: 'A felügyelet nélküli tesztre adott engedélytől a gép még nem lesz felügyelet nélkül futtatható. Most a Karmester minden UI-futás előtt ellenőrzi az automatizálási beállítást; ha újra jelszót kér, UI-teszt csak akkor indul, ha a user a gépnél van.' } }
 ];
 
+/* Futó tételek: a tételek STATUS.md-je szerint. stage: spec | G1 | design | G2 | dev | integration | qa | G3 | docs | G4 | done
+   (a Gx stage = a tétel a kapunál a userre vár); gates: az elfogadott kapuk dátuma */
+var STEPS = [
+  { k: 'spec', l: { en: 'Spec', hu: 'Spec' } }, { k: 'G1', gate: true }, { k: 'design', L: true, l: { en: 'Design', hu: 'Terv' } }, { k: 'G2', gate: true, L: true },
+  { k: 'dev', l: { en: 'Build', hu: 'Fejlesztés' } }, { k: 'integration', l: { en: 'Integration', hu: 'Integráció' } }, { k: 'qa', l: { en: 'QA', hu: 'QA' } }, { k: 'G3', gate: true },
+  { k: 'docs', l: { en: 'Docs', hu: 'Dokumentáció' } }, { k: 'G4', gate: true }, { k: 'done', l: { en: 'Done', hu: 'Kész' } }
+];
+var ACTIVE = [
+  { id: 'BC-019', lane: 'M', stage: 'G3', gates: { G1: '12-05' }, t: { en: 'A “..” row at the top of the panels', hu: '„..” sor a panelek tetején' },
+    now: { en: 'Everything is green on the final run: 996 unit tests and all 104 UI tests (the 35 new ones included). The one product bug QA found (QA-019-1) is fixed. The QA report is final: 25 criteria fully met, 4 met in their automatic part with a manual check left for the user, none failed. G3 waits for the user.', hu: 'A záró futáson minden zöld: 996 egységteszt és mind a 104 UI-teszt (a 35 új is). A QA által talált egyetlen termékhiba (QA-019-1) javítva. A QA-jelentés kész: 25 kritérium teljesen teljesül, 4 az automatikus részében, a kézi ellenőrzés a userre vár, bukott nincs. A G3 a userre vár.' },
+    nums: [{ v: '996', l: { en: 'unit tests green', hu: 'egységteszt zöld' } }, { v: '104/104', l: { en: 'UI tests green', hu: 'UI-teszt zöld' } }, { v: '29', l: { en: 'acceptance criteria', hu: 'elfogadási kritérium' } }, { v: '1', l: { en: 'product bug, fixed', hu: 'termékhiba, javítva' } }] },
+  { id: 'BC-018', lane: 'L', stage: 'dev', gates: { G1: '12-05', G2: '12-05' }, t: { en: 'Eval-driven development: measuring the SDLC and B’Commander', hu: 'Eval-driven development: az SDLC és a B’Commander mérése' },
+    now: { en: 'Wave 1 of 3: 11 agents build the eval framework in parallel, each in its own working copy. The usage limit stopped all of them at 17:37, five minutes after the start; they continued after it reset (20:52). The process documents (T10) are done and merged.', hu: 'A 3 hullámból az 1.: 11 ügynök párhuzamosan építi az eval-keretrendszert, mindegyik a saját munkapéldányában. A használati korlát 17:37-kor, öt perccel az indulás után mindet megállította; a feloldás (20:52) után folytatták. A folyamat-dokumentumok (T10) elkészültek és be vannak olvasztva.' },
+    nums: [{ v: '1/15', l: { en: 'tasks merged', hu: 'feladat beolvasztva' } }, { v: '10', l: { en: 'agents working now', hu: 'ügynök dolgozik most' } }, { v: '1/3', l: { en: 'wave', hu: 'hullám' } }, { v: '35', l: { en: 'acceptance criteria', hu: 'elfogadási kritérium' } }] }
+];
+
 /* Backlog: specs/BACKLOG.md + a tételek STATUS.md-je. st: idea | spec | design | dev | qa | docs | done; v: cél-verzió */
 var BSTATE = { idea: { en: 'idea', hu: 'ötlet' }, spec: { en: 'spec', hu: 'spec' }, design: { en: 'design', hu: 'terv' }, dev: { en: 'development', hu: 'fejlesztés' }, qa: { en: 'QA', hu: 'QA' }, docs: { en: 'docs', hu: 'dokumentáció' }, done: { en: 'done', hu: 'kész' } };
 var BACKLOG = [
-  { id: 'BC-019', lane: 'M', st: 'qa', v: '0.2', t: { en: 'A “..” row at the top of the panels (step up to the parent folder)', hu: '„..” sor a panelek tetején (szülőmappára lépés)' }, n: { en: 'The user’s request from trying the app (12-05). G1 on 12-05; code done, 995 unit tests green, 99 of 104 UI tests passed; QA in progress.', hu: 'A user kérése a kipróbálásból (12-05). G1 12-05-én; a kód kész, 995 egységteszt zöld, 104 UI-tesztből 99 sikeres; QA folyamatban.' } },
+  { id: 'BC-019', lane: 'M', st: 'qa', v: '0.2', t: { en: 'A “..” row at the top of the panels (step up to the parent folder)', hu: '„..” sor a panelek tetején (szülőmappára lépés)' }, n: { en: 'The user’s request from trying the app (12-05). G1 on 12-05; all tests green (996 unit, 104/104 UI); G3 waits for the user.', hu: 'A user kérése a kipróbálásból (12-05). G1 12-05-én; minden teszt zöld (996 egység, 104/104 UI); a G3 a userre vár.' } },
   { id: 'BC-018', lane: 'L', st: 'dev', v: '', t: { en: 'Eval-driven development: measuring the SDLC and B’Commander', hu: 'Eval-driven development: az SDLC és a B’Commander mérése' }, n: { en: 'The user’s decision (12-04). G1 and G2 on 12-05; wave 1 of 3: 11 tasks in parallel. BC-001’s real history is the first eval dataset.', hu: 'A user döntése (12-04). G1 és G2 12-05-én; a 3 hullámból az 1.: 11 feladat párhuzamosan. Az első eval-adatkészlet a BC-001 valódi története.' } },
   { id: 'BC-002', lane: 'L', st: 'idea', v: '', t: { en: 'SFTP/FTP(S) virtual panel', hu: 'SFTP/FTP(S) virtuális panel' }, n: { en: 'Protocol-native, without FUSE; a third-party SSH client (ADR), host key checks.', hu: 'Protokoll-natív, FUSE nélkül; harmadik féltől származó SSH-kliens (ADR), hostkulcs-ellenőrzés.' } },
   { id: 'BC-003', lane: 'L', st: 'idea', v: '', t: { en: 'S3-compatible and cloud-API storage', hu: 'S3-kompatibilis és felhő-API tárhelyek' }, n: { en: 'Google Drive, Dropbox and OneDrive APIs (OAuth, token in the Keychain), S3.', hu: 'Google Drive, Dropbox és OneDrive API (OAuth, token a Kulcskarikán), S3.' } },
@@ -1183,6 +1235,27 @@ function renderModules() {
   });
 }
 
+function renderActive() {
+  var box = $('#items');
+  box.replaceChildren();
+  ACTIVE.forEach(function (it) {
+    var steps = STEPS.filter(function (x) { return !x.L || it.lane === 'L'; });
+    var cur = -1;
+    steps.forEach(function (x, i) { if (x.k === it.stage) { cur = i; } });
+    var ol = h('ol', { class: 'steps' });
+    steps.forEach(function (x, i) {
+      var st = i < cur ? 'done' : (i === cur ? 'current' : 'pending');
+      if (x.gate && it.gates && it.gates[x.k]) { st = 'done'; }
+      var lab = x.gate ? x.k : T(x.l);
+      ol.append(h('li', { class: st }, h('span', { class: 'st ' + st + (x.gate ? ' gate' : '') }, lab, (x.gate && it.gates && it.gates[x.k]) ? h('small', {}, it.gates[x.k]) : null)));
+    });
+    box.append(h('article', { class: 'item' },
+      h('div', { class: 'ih' }, h('b', {}, it.id), h('span', { class: 'tt' }, T(it.t)), h('span', { class: 'ln' }, it.lane + U('bl-lane'))),
+      ol,
+      h('p', { class: 'inow' }, h('b', {}, U('a-now')), T(it.now)),
+      h('ul', { class: 'inums' }, it.nums.map(function (n) { return h('li', {}, h('b', {}, n.v), T(n.l)); }))));
+  });
+}
 function bclass(st) { return st === 'done' ? 'done' : (st === 'idea' ? 'pending' : 'current'); }
 function renderBacklog() {
   var box = $('#bl'), sum = $('#blsum'), c = { current: 0, pending: 0, done: 0 };
@@ -1204,7 +1277,7 @@ function renderBacklog() {
 /* --- indítás és nyelvváltás --- */
 function renderAll() {
   applyStatic();
-  renderHeader(); renderLog(); renderWaves(); renderIncidents(); renderRoles(); renderModules(); renderBacklog();
+  renderHeader(); renderLog(); renderWaves(); renderIncidents(); renderRoles(); renderModules(); renderBacklog(); renderActive();
   if (mode) { buildMap(mode); select(selected); }
 }
 document.querySelector('.lang').addEventListener('click', function (ev) {
