@@ -327,7 +327,7 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-05 11:12", "commits": 227, "swiftLines": 47291, "prodLines": 25548, "testLines": 21743, "tests": 926, "modules": {"BCCore": 2758, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4465, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 4967, "Tesztek": 21743}};
+var METRICS = {"updated": "2026-12-05 11:26", "commits": 228, "swiftLines": 47291, "prodLines": 25548, "testLines": 21743, "tests": 926, "modules": {"BCCore": 2758, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4465, "BCSimulation": 2800, "BCTestSupport": 2167, "App": 4967, "Tesztek": 21743}};
 /* @metrics:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -399,9 +399,9 @@ var UI = {
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
 var META = {
-  now: { en: 'M2 built: the full UI-test run', hu: 'Az M2 kész: teljes UI-tesztfutás' },
-  nowNote: { en: 'All M2 tasks merged, 926 of 926 unit tests green; all 49 UI tests are running; then the final QA',
-             hu: 'Az M2 minden feladata beolvasztva, 926/926 egységteszt zöld; fut mind a 49 UI-teszt; utána a záró QA' },
+  now: { en: 'Final QA', hu: 'Záró QA' },
+  nowNote: { en: 'M2 built: 926 of 926 unit tests and all 49 UI tests green in one run; two QA agents check M2 and write the consolidated report for G3',
+             hu: 'Az M2 kész: 926/926 egységteszt és mind a 49 UI-teszt zöld egy futásban; két QA-ügynök ellenőrzi az M2-t, és megírja az összevont jelentést a G3-hoz' },
   /* [érték (szám: a nyelv szerint formázva), címke] */
   facts: [
     [METRICS.commits, { en: 'commits', hu: 'commit' }],
@@ -489,7 +489,7 @@ var NODES = [
     files: ['specs/BC-001-mvp/04-qa-report-A.md', 'specs/BC-001-mvp/04-qa-report-B.md'],
     say: { en: 'The interim QA is closed. On their first real runs the UI tests found real bugs that the unit tests had missed: invisible panel containers, rows you could see but not click, a window that opened too small, and an Esc that went to the wrong panel. Each fix had to prove its cause before it counted. Now all 49 UI tests and 883 unit tests are green.',
            hu: 'A köztes QA lezárva. Az első valódi futásaikon a UI-tesztek olyan valódi hibákat találtak, amelyeket az egységtesztek nem: láthatatlan panel-konténerek, látható, de nem kattintható sorok, egy túl kicsin nyíló ablak és egy rossz panelhez jutó Esc. Minden javításnak igazolnia kellett az okot, mielőtt elfogadtuk. Most mind a 49 UI-teszt és 883 egységteszt zöld.' } },
-  { id: 'devm2', kind: 'step', label: { en: 'Build M2', hu: 'Fejlesztés M2' }, sub: 'T17–T21 · H8–H9', state: 'current', when: '12-04 21:57 →',
+  { id: 'devm2', kind: 'step', label: { en: 'Build M2', hu: 'Fejlesztés M2' }, sub: 'T17–T21 · H8–H9', state: 'done', when: '12-04 21:57 → 12-05 11:12',
     who: { en: ['Developer (Sonnet)', 'Senior developer (Opus)'], hu: ['Fejlesztő (Sonnet)', 'Vezető fejlesztő (Opus)'] },
     title: { en: 'Online storage', hu: 'Online tárhelyek' },
     text: { en: 'The second milestone is network and cloud storage: Connect to Server (SMB, NFS, WebDAV), saved connections with the Keychain, cloud folders. Same wave rhythm, and the interim QA tickets are handled before it.',
@@ -497,15 +497,15 @@ var NODES = [
     facts: { en: ['H8: network mounting (NetFS), saved connections and Keychain, cloud locations', 'H9: connect dialog and wiring, optional loopback WebDAV test'],
              hu: ['H8: hálózati csatolás (NetFS), mentett kapcsolatok és Kulcskarika, felhő-helyek', 'H9: kapcsolódás-párbeszéd és bekötés, opcionális loopback WebDAV teszt'] },
     files: ['specs/BC-001-mvp/02-design.md, 6.17–6.21'],
-    say: { en: 'Here we are: H8 is done (network mounting, saved connections, cloud locations; 883 unit tests green). H9 is running: the Connect to Server dialog with the wiring, and a WebDAV test on loopback that exercises the real mount path. After that: the final QA, then G3, the user’s acceptance.', hu: 'Most itt tartunk: a H8 kész (hálózati csatolás, mentett kapcsolatok, felhő-helyek; 883 egységteszt zöld). Fut a H9: a Kapcsolódás szerverhez párbeszéd a bekötéssel, és egy loopbacken futó WebDAV-teszt, amely a valódi csatolási utat próbálja ki. Utána a záró QA, majd a G3, a user elfogadása.' } },
-  { id: 'qa2', kind: 'step', label: { en: 'Final QA', hu: 'Végső QA' }, sub: { en: 'after M2', hu: 'M2 után' }, state: 'pending', when: '',
-    who: { en: ['QA (Sonnet)', 'QA runner (Haiku)'], hu: ['QA (Sonnet)', 'QA-futtató (Haiku)'] },
+    say: { en: 'M2 is built: network mounting, saved connections with the Keychain, cloud locations, the Connect to Server dialog, and a loopback WebDAV test that proves the real mount path. 926 unit tests and all 49 UI tests are green.', hu: 'Az M2 elkészült: hálózati csatolás, mentett kapcsolatok Kulcskarikával, felhő-helyek, a Kapcsolódás szerverhez párbeszéd, és egy loopback WebDAV-teszt, amely a valódi csatolási utat igazolja. 926 egységteszt és mind a 49 UI-teszt zöld.' } },
+  { id: 'qa2', kind: 'step', label: { en: 'Final QA', hu: 'Végső QA' }, sub: { en: 'after M2', hu: 'M2 után' }, state: 'current', when: '12-05 11:26 →',
+    who: ['QA-C (Sonnet)', 'QA-D (Sonnet)'],
     title: { en: 'Full coverage and the manual checklist', hu: 'A teljes lefedettség és a kézi lista' },
-    text: { en: 'Checking full AC coverage, the UI tests with the user’s approval, and the manual checklist: signed build, permission prompts, external drive, network volume, large folder.',
-            hu: 'A teljes AC-lefedettség ellenőrzése, a UI-tesztek a user jóváhagyásával, és a kézi lista: aláírt build, jogosultsági ablakok, külső meghajtó, hálózati kötet, nagy mappa.' },
-    facts: { en: ['The manual checklist is for the user'], hu: ['A kézi lista a usernek szól'] }, files: ['specs/BC-001-mvp/04-qa-report.md'],
-    say: { en: 'Final QA: full coverage, UI tests with the user’s approval, and a manual checklist that only the user can walk through.',
-           hu: 'A végső QA: teljes lefedettség, UI-tesztek a user jóváhagyásával, és egy kézi lista, amit csak a user tud végigpróbálni.' } },
+    text: { en: 'Two QA agents in parallel. QA-C checks the M2 acceptance criteria and writes UI tests for the connect dialog and saved connections; the conductor runs them. QA-D writes the consolidated report for G3: all 110 criteria, every ticket’s final state, flaky tests, open risks, and one manual checklist.',
+            hu: 'Két QA-ügynök párhuzamosan. A QA-C az M2 elfogadási kritériumait ellenőrzi, és UI-teszteket ír a kapcsolódás-párbeszédre és a mentett kapcsolatokra; ezeket a Karmester futtatja. A QA-D az összevont jelentést írja a G3-hoz: mind a 110 kritérium, minden hibajegy végállapota, ingadozó tesztek, nyitott kockázatok és egy közös kézi lista.' },
+    facts: { en: ['Starting point: 926 unit tests and all 49 UI tests green in one run', 'The manual checklist is for the user: signed build, permission prompts, external drive, network volume, large folder'], hu: ['Kiindulás: 926 egységteszt és mind a 49 UI-teszt zöld egy futásban', 'A kézi lista a usernek szól: aláírt build, jogosultsági ablakok, külső meghajtó, hálózati kötet, nagy mappa'] }, files: ['specs/BC-001-mvp/04-qa-report.md', 'specs/BC-001-mvp/04-qa-report-C.md'],
+    say: { en: 'This is where we are: the final QA. Two QA agents check M2 and write the report the user reads at G3, with a manual checklist that only the user can walk through.',
+           hu: 'Most itt tartunk: a záró QA. Két QA-ügynök ellenőrzi az M2-t, és megírja a jelentést, amelyet a user a G3-nál olvas, egy kézi listával, amit csak a user tud végigpróbálni.' } },
   { id: 'g3', kind: 'gate', label: 'G3', sub: { en: 'Acceptance', hu: 'Átvétel' }, date: { en: 'waiting', hu: 'vár' }, state: 'pending', when: '',
     who: { en: ['The user'], hu: ['A user'] }, title: { en: 'G3: acceptance', hu: 'G3: átvétel' },
     text: { en: 'The user tries the app against the manual checklist, then accepts it or sends it back.', hu: 'A user a kézi lista szerint kipróbálja az appot, és elfogadja vagy visszaküldi.' }, facts: [], files: [],
@@ -625,7 +625,9 @@ var EVENTS = [
   { d: '12-05', t: '10:59', k: 'wave', n: 'devm2', x: { en: 'T21 merged: a WebDAV server on loopback only, started from the test folder, and a test that really mounts it, copies a 3 MiB file there and back, and unmounts. Opt-in; ten runs in a row green, nothing left mounted. The first run after boot hung once in the system’s WebDAV agent; cleanup still worked. The QA tries it after a restart.', hu: 'A T21 beolvasztva: egy csak loopbacken figyelő WebDAV-szerver a tesztmappából indítva, és egy teszt, amely valóban csatolja, egy 3 MiB-os fájlt oda- és visszamásol, majd leválaszt. Külön kapcsolóval fut; tíz futás egymás után zöld, nem maradt csatolás. A gépindítás utáni első futás egyszer elakadt a rendszer WebDAV-ügynökében; a takarítás akkor is működött. A QA újraindítás után is kipróbálja.' } },
   { d: '12-05', t: '11:04', k: 'qa', n: 'devm2', x: { en: 'Integration: build OK, 918 of 918 unit tests green, no test folders left behind.', hu: 'Integráció: a build rendben, 918/918 egységteszt zöld, nem maradt tesztmappa.' } },
   { d: '12-05', t: '11:08', k: 'wave', n: 'devm2', x: { en: 'Fix-H merged: a saved connection can now be deleted from the volume list, from a context menu that only saved rows have, or with ⌫. Test mode gets its simulated network and Keychain services the regular way. The conductor also removed 15 old test folders left behind by interrupted runs.', hu: 'A Fix-H beolvasztva: a mentett kapcsolat most már törölhető a kötetlistán, egy csak a mentett sorokon megjelenő helyi menüből vagy ⌫-vel. A teszt-mód a szokásos úton kapja a szimulált hálózati és Kulcskarika-szolgáltatásokat. A Karmester 15 régi, megszakított futásokból maradt tesztmappát is eltávolított.' } },
-  { d: '12-05', t: '11:12', k: 'step', n: 'devm2', x: { en: 'M2 is built: 926 of 926 unit tests green, no test folders left behind. The full UI-test run (all 49) starts.', hu: 'Az M2 elkészült: 926/926 egységteszt zöld, nem maradt tesztmappa. Indul a teljes UI-tesztfutás (mind a 49).' } }
+  { d: '12-05', t: '11:12', k: 'step', n: 'devm2', x: { en: 'M2 is built: 926 of 926 unit tests green, no test folders left behind. The full UI-test run (all 49) starts.', hu: 'Az M2 elkészült: 926/926 egységteszt zöld, nem maradt tesztmappa. Indul a teljes UI-tesztfutás (mind a 49).' } },
+  { d: '12-05', t: '11:25', k: 'qa', n: 'qa2', x: { en: 'Full UI-test run: 49 of 49 green in one run, with no retries and nobody at the computer.', hu: 'Teljes UI-tesztfutás: 49/49 zöld egy futásban, újrapróbálás nélkül, és senkinek nem kellett a gépnél lennie.' } },
+  { d: '12-05', t: '11:26', k: 'step', n: 'qa2', x: { en: 'The final QA starts with two QA agents in parallel: QA-C checks M2 and writes UI tests for the connect dialog and saved connections; QA-D writes the consolidated report and the manual checklist for G3.', hu: 'Indul a záró QA, két QA-ügynökkel párhuzamosan: a QA-C az M2-t ellenőrzi, és UI-teszteket ír a kapcsolódás-párbeszédre és a mentett kapcsolatokra; a QA-D az összevont jelentést és a kézi listát írja a G3-hoz.' } }
 ];
 
 /* r: dev | senior | qa */
@@ -662,7 +664,7 @@ var WAVES = [
   { id: { en: 'Fixes', hu: 'Javítás' }, time: '12-04 10:25', state: 'done', tests: 751, fail: 0, tasks: [
     { id: 'Fix-A', n: { en: 'Cross-volume move, Trash error', hu: 'Kötetközi mozgatás, Kuka-hiba' }, r: 'senior', d: { en: 'QA-A-1 (data loss) and QA-A-2', hu: 'QA-A-1 (adatvesztés) és QA-A-2' } },
     { id: 'Fix-B', n: { en: 'Number pad, quit, F-bar, identifiers', hu: 'Num-billentyűk, kilépés, F-sáv, azonosítók' }, r: 'dev', d: { en: 'QA-B-1…QA-B-4', hu: 'QA-B-1…QA-B-4' } }] },
-  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-05 10:15', state: 'done', ui: { total: 49, passed: 49, failed: 0, skipped: 0 }, tasks: [
+  { id: { en: 'UI tests', hu: 'UI-tesztek' }, time: '12-05 11:25', state: 'done', ui: { total: 49, passed: 49, failed: 0, skipped: 0 }, tasks: [
     { id: 'T2', n: { en: '49 UI tests: all skipped', hu: '49 UI-teszt: mind kimaradt' }, r: 'qa', d: { en: 'QA runner (Haiku); the sandboxed runner cannot set up the test root', hu: 'QA-futtató (Haiku); a homokozós futtató nem tudja létrehozni a tesztgyökeret' } },
     { id: 'Fix-C', n: { en: 'UI tests with a sandboxed runner', hu: 'UI-tesztek homokozós futtatóval' }, r: 'senior', d: { en: 'The test-mode app builds the fixtures; the runner only reads', hu: 'A teszt-módú app építi a fixture-t, a futtató csak olvas' } },
     { id: 'T2', n: { en: '49 UI tests: all failed at setup', hu: '49 UI-teszt: mind bukott a beállításnál' }, r: 'qa', d: { en: 'The panel containers are invisible to accessibility (QA-B-5)', hu: 'A panel-konténerek láthatatlanok az akadálymentesség számára (QA-B-5)' } },
@@ -682,7 +684,8 @@ var WAVES = [
     { id: 'T2', n: { en: 'Volume list: 7 of 9 passed', hu: 'Kötetlista: 9-ből 7 sikeres' }, r: 'qa', d: { en: 'Esc still fails; the busy-volume test lost focus', hu: 'Az Esc továbbra is bukik; a foglaltkötet-teszt elvesztette a fókuszt' } },
     { id: 'Fix-E', n: { en: 'Esc in the volume list (6th round)', hu: 'Esc a kötetlistán (6. kör)' }, r: 'dev', d: { en: 'Merged: the list takes the focus back after the side switch', hu: 'Beolvasztva: a lista az oldalváltás után visszaveszi a fókuszt' } },
     { id: 'T2', n: { en: 'Volume list: did not start', hu: 'Kötetlista: nem indult el' }, r: 'qa', d: { en: 'UI automation needs the user’s password', hu: 'A UI-automatizálás a user jelszavát kéri' } },
-    { id: 'T2', n: { en: 'Volume list: 9 of 9 passed', hu: 'Kötetlista: 9-ből 9 sikeres' }, r: 'qa', d: { en: 'All 49 UI tests green', hu: 'Mind a 49 UI-teszt zöld' } }] },
+    { id: 'T2', n: { en: 'Volume list: 9 of 9 passed', hu: 'Kötetlista: 9-ből 9 sikeres' }, r: 'qa', d: { en: 'All 49 UI tests green', hu: 'Mind a 49 UI-teszt zöld' } },
+    { id: 'T3', n: { en: 'Full run after M2: 49 of 49', hu: 'Teljes futás az M2 után: 49/49' }, r: 'qa', d: { en: 'One run, no retries', hu: 'Egy futás, újrapróbálás nélkül' } }] },
   { id: 'H8', time: '12-05 08:00', state: 'done', ms: 'M2', tests: 883, fail: 0, tasks: [
     { id: 'T17', n: { en: 'Network mounting', hu: 'Hálózati csatolás' }, r: 'senior', d: { en: 'Merged; unit tests green', hu: 'Beolvasztva; az egységtesztek zöldek' } },
     { id: 'T18', n: { en: 'Saved connections', hu: 'Mentett kapcsolatok' }, r: 'senior', d: { en: 'Merged; unit tests green', hu: 'Beolvasztva; az egységtesztek zöldek' } },
