@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B'Commander · Eval-driven development</title>
+<meta name="description" content="How B'Commander measures its own quality: eval-driven development (EDD), explained and as practised in this project.">
+<style>
+/* Önálló oldal: nincs külső erőforrás (betűtár, CDN, kép). Ugyanaz a sötét „Commander” megjelenés, mint a folyamatoldalon. */
+:root {
+  --bg: #060C24;
+  --panel: #0A1745;
+  --panel-hi: #10246E;
+  --frame: #6B86E8;
+  --line: #2A3E86;
+  --ink: #EAF0FF;
+  --soft: #B3C2F0;
+  --dim: #8FA2D8;
+  --cyan: #5FE3EA;
+  --gold: #FFD54A;
+  --green: #68E89B;
+  --pink: #FF8DA1;
+  --violet: #C2B0FF;
+  --orange: #FFB070;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { margin: 0; color: var(--ink); font: 400 16px/1.6 var(--sans); overflow-wrap: break-word; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 24px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, p, ul, ol { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+code { color: var(--cyan); }
+a { color: var(--cyan); }
+a:hover { color: var(--gold); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--gold); color: #04122F; padding: 8px 12px; z-index: 5; }
+.skip:focus { left: 8px; top: 8px; }
+
+/* Fejléc */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.topbar .left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.back { font: 500 14px var(--mono); text-decoration: none; padding: 5px 0; }
+.back:hover { text-decoration: underline; }
+.eyebrow { font: 500 13px var(--mono); letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; }
+.lang { display: inline-flex; border: 1px solid var(--frame); }
+.lang button { min-width: 46px; min-height: 36px; padding: 5px 12px; border: 0; background: transparent; color: var(--soft); font: 600 12px var(--mono); letter-spacing: .12em; cursor: pointer; }
+.lang button + button { border-left: 1px solid var(--frame); }
+.lang button:hover { background: var(--panel-hi); color: var(--ink); }
+.lang button[aria-pressed="true"] { background: var(--cyan); color: #04122F; }
+h1 { margin-top: 14px; font: 600 clamp(28px, 5.2vw, 50px)/1.12 var(--mono); letter-spacing: -.01em; text-wrap: balance; }
+.lead { margin-top: 16px; max-width: 72ch; color: var(--soft); font-size: 18px; }
+.honest { margin-top: 20px; max-width: 80ch; padding: 12px 16px; border: 1px solid var(--gold); border-left-width: 6px; color: var(--ink); background: rgba(255, 213, 74, .07); }
+.honest b { color: var(--gold); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+.toc a { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); color: var(--soft); text-decoration: none; font: 500 13px var(--mono); }
+.toc a:hover { border-color: var(--cyan); color: var(--ink); background: var(--panel-hi); }
+
+section { margin-top: 52px; scroll-margin-top: 12px; }
+h2 { font: 600 25px/1.2 var(--mono); letter-spacing: -.01em; }
+h2 .n { color: var(--gold); margin-right: 10px; }
+h3 { font: 600 17px/1.3 var(--mono); color: var(--ink); }
+.sec-lead { margin-top: 8px; color: var(--soft); max-width: 78ch; }
+.body { margin-top: 18px; }
+.body > * + * { margin-top: 16px; }
+.p { max-width: 78ch; }
+.p b, li b { color: var(--ink); }
+
+/* Kártyák */
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.card { position: relative; min-width: 0; border: 3px double var(--frame); background: var(--panel); padding: 22px 18px 16px; }
+.card.plain { border: 1px solid var(--line); border-top: 3px solid var(--frame); padding: 14px 16px; }
+.card .tag { position: absolute; top: -.85em; left: 14px; padding: 0 8px; background: var(--bg); color: var(--cyan); font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; max-width: calc(100% - 28px); }
+.card h3 { margin-bottom: 8px; }
+.card p + p, .card p + ul, .card ul + p { margin-top: 8px; }
+.card ul { padding-left: 20px; }
+.card li + li { margin-top: 4px; }
+.card.good { border-color: var(--green); }
+.card.bad { border-color: var(--pink); }
+.card.good .tag { color: var(--green); }
+.card.bad .tag { color: var(--pink); }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin-top: 10px; font-size: 14.5px; }
+.kv dt { color: var(--dim); font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; padding-top: 3px; }
+.kv dd { margin: 0; color: var(--soft); }
+
+/* Állapotjelző */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px; border: 1px solid currentColor; font: 600 12px var(--mono); white-space: nowrap; vertical-align: middle; }
+.chip.live { color: var(--green); }
+.chip.build { color: var(--gold); }
+.chip.plan { color: var(--dim); border-style: dashed; }
+.chip.warn { color: var(--pink); }
+.suite-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
+.suite-head .id { font: 600 18px var(--mono); color: var(--cyan); }
+.suite-head .lvl { color: var(--dim); font: 500 12px var(--mono); }
+.suite-head .chip { margin-left: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; padding: 0; list-style: none; font: 400 13px var(--mono); color: var(--soft); }
+
+/* Ítéletek */
+.verdicts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 0; padding: 0; list-style: none; }
+.verdicts li { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.verdicts .code { flex: none; font: 600 13px var(--mono); }
+.verdicts .sev1 { color: var(--pink); }
+.verdicts .sev2 { color: var(--orange); }
+.verdicts .sev3 { color: var(--gold); }
+.verdicts .sev4 { color: var(--green); }
+.verdicts .sev5 { color: var(--violet); }
+.verdicts .d { color: var(--soft); font-size: 14.5px; }
+.verdicts .d b { color: var(--ink); }
+.callout { padding: 12px 16px; border: 1px solid var(--cyan); border-left-width: 6px; background: rgba(95, 227, 234, .06); max-width: 80ch; }
+.callout b { color: var(--cyan); }
+
+/* Folyamat-lépések */
+.steps { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { flex: 1 1 150px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); position: relative; }
+.steps li.gate { border-color: var(--gold); }
+.steps .st { display: block; font: 600 14px var(--mono); color: var(--cyan); }
+.steps li.gate .st { color: var(--gold); }
+.steps .ev { display: block; margin-top: 6px; font: 600 12px var(--mono); color: var(--green); }
+.steps .ds { display: block; margin-top: 4px; color: var(--soft); font-size: 14px; }
+.flowsvg { width: 100%; height: auto; display: block; max-width: 100%; }
+.flowsvg text { font: 600 12px var(--mono); fill: var(--ink); }
+.flowsvg .sub { font: 400 11px var(--mono); fill: var(--soft); }
+.flowsvg .box { fill: var(--panel); stroke: var(--frame); stroke-width: 2; }
+.flowsvg .arr { stroke: var(--dim); stroke-width: 2; fill: none; }
+.flowsvg .tick { fill: var(--green); }
+
+/* Táblázat */
+.tscroll { overflow-x: auto; border: 1px solid var(--line); max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--cyan); font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; background: var(--panel); }
+td { color: var(--soft); }
+td.k { color: var(--ink); font: 600 14px var(--mono); white-space: nowrap; }
+
+/* Eredmények */
+.res .what { color: var(--ink); }
+.res .learn { margin-top: 10px; padding: 8px 12px; border-left: 4px solid var(--green); background: rgba(104, 232, 155, .07); color: var(--soft); font-size: 15px; }
+.res .learn b { color: var(--green); }
+.nums { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; }
+.nums li { font-size: 14px; color: var(--soft); }
+.nums b { margin-right: 6px; color: var(--cyan); font: 600 19px var(--mono); font-variant-numeric: tabular-nums; }
+
+.now { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 8px 14px; border: 1px solid var(--gold); color: var(--gold); font: 500 14px var(--mono); }
+.now span { color: var(--soft); }
+.btn { display: inline-block; margin-top: 4px; padding: 9px 16px; border: 1px solid var(--cyan); color: var(--cyan); font: 600 14px var(--mono); text-decoration: none; }
+.btn:hover { background: var(--cyan); color: #04122F; }
+
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13.5px; max-width: 90ch; }
+footer p + p { margin-top: 6px; }
+
+@media (max-width: 560px) {
+  body { font-size: 15.5px; }
+  .lead { font-size: 16.5px; }
+  h2 { font-size: 21px; }
+  .card { padding-inline: 14px; }
+  .suite-head .chip { margin-left: 0; }
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .kv dt { padding-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="left">
+      <a class="back" href="/" data-t="back">← Back to the live process page</a>
+      <span class="eyebrow" data-t="eyebrow">B'Commander · quality measurement</span>
+    </div>
+    <div class="lang" role="group" data-ta="lang-aria">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="hu" aria-pressed="false">HU</button>
+    </div>
+  </div>
+  <h1 data-t="h1">Eval-driven development, the way we do it</h1>
+  <p class="lead" data-t="lead"></p>
+  <p class="honest" id="honest"></p>
+  <ul class="toc" id="toc" data-ta="toc-aria"></ul>
+</header>
+
+<main id="main">
+  <section id="s-what"><h2><span class="n">1</span><span data-t="h-what"></span></h2><p class="sec-lead" data-t="l-what"></p><div class="body" id="c-what"></div></section>
+  <section id="s-principles"><h2><span class="n">2</span><span data-t="h-principles"></span></h2><p class="sec-lead" data-t="l-principles"></p><div class="body" id="c-principles"></div></section>
+  <section id="s-levels"><h2><span class="n">3</span><span data-t="h-levels"></span></h2><p class="sec-lead" data-t="l-levels"></p><div class="body" id="c-levels"></div></section>
+  <section id="s-suites"><h2><span class="n">4</span><span data-t="h-suites"></span></h2><p class="sec-lead" data-t="l-suites"></p><div class="body" id="c-suites"></div></section>
+  <section id="s-process"><h2><span class="n">5</span><span data-t="h-process"></span></h2><p class="sec-lead" data-t="l-process"></p><div class="body" id="c-process"></div></section>
+  <section id="s-safety"><h2><span class="n">6</span><span data-t="h-safety"></span></h2><p class="sec-lead" data-t="l-safety"></p><div class="body" id="c-safety"></div></section>
+  <section id="s-results"><h2><span class="n">7</span><span data-t="h-results"></span></h2><p class="sec-lead" data-t="l-results"></p><div class="body" id="c-results"></div></section>
+  <section id="s-now"><h2><span class="n">8</span><span data-t="h-now"></span></h2><p class="sec-lead" data-t="l-now"></p><div class="body" id="c-now"></div></section>
+</main>
+
+<footer>
+  <p data-t="foot1"></p>
+  <p data-t="foot2"></p>
+</footer>
+</div>
+
+<script>
+/* ======================================================================
+   SZÖVEGEK — minden szöveg { en, hu } alakú; a statikus feliratok a UI szótárban
+   ====================================================================== */
+var UI = {
+  'skip': { en: 'Skip to content', hu: 'Ugrás a tartalomhoz' },
+  'back': { en: '← Back to the live process page', hu: '← Vissza az élő folyamatoldalra' },
+  'eyebrow': { en: "B'Commander · quality measurement", hu: "B'Commander · minőségmérés" },
+  'lang-aria': { en: 'Language', hu: 'Nyelv' },
+  'toc-aria': { en: 'Sections of this page', hu: 'Az oldal szakaszai' },
+  'h1': { en: 'Eval-driven development, the way we do it', hu: 'Eval-vezérelt fejlesztés, ahogyan mi csináljuk' },
+  'lead': {
+    en: "B'Commander is a dual-pane file manager for macOS, and a file manager must never lose a user's data. Ordinary tests tell us whether something works. Evals tell us how good it is and whether it got worse. This page explains the idea and exactly how we apply it, to the app and to our own development process.",
+    hu: "A B'Commander kétpaneles fájlkezelő macOS-re, és egy fájlkezelő soha nem veszíthet el felhasználói adatot. A hagyományos teszt azt mondja meg, hogy valami működik-e. Az eval azt, hogy mennyire jó, és romlott-e. Ez az oldal elmagyarázza az ötletet és azt, hogyan alkalmazzuk pontosan, magán az appon és a saját fejlesztési folyamatunkon is."
+  },
+  'h-what': { en: 'What EDD is, and why a file manager needs it', hu: 'Mi az EDD, és miért kell egy fájlkezelőnek' },
+  'l-what': { en: 'EDD = eval-driven development: first the yardstick, then the change.', hu: 'EDD = eval-vezérelt fejlesztés: előbb a mérce, utána a változtatás.' },
+  'h-principles': { en: 'How we implement it: the principles', hu: 'A megvalósítás alapelvei' },
+  'l-principles': { en: 'Five rules that keep a measurement honest.', hu: 'Öt szabály, amely őszintén tartja a mérést.' },
+  'h-levels': { en: 'Four levels: E0 to E3', hu: 'Négy szint: E0-tól E3-ig' },
+  'l-levels': { en: 'The more a level costs or touches, the more carefully it is permitted.', hu: 'Minél többe kerül vagy minél többhöz nyúl egy szint, annál körültekintőbb az engedélye.' },
+  'h-suites': { en: 'Two layers and their suites', hu: 'Két réteg és a készletek' },
+  'l-suites': { en: 'A suite is the set of cases for one area, scored by one grader. Status is given as of the snapshot date in section 8.', hu: 'A készlet (suite) egy terület esetei egyetlen pontozóval. Az állapot a 8. szakasz pillanatkép-dátumára vonatkozik.' },
+  'h-process': { en: 'How it fits into the development process', hu: 'Hogyan illeszkedik a fejlesztési folyamatba' },
+  'l-process': { en: 'Every backlog item passes four gates, each decided by the user.', hu: 'Minden backlog-tétel négy kapun megy át, mindegyikről a user dönt.' },
+  'h-safety': { en: 'Safety: measuring without harm', hu: 'Biztonság: mérés kár nélkül' },
+  'l-safety': { en: 'A measurement that could damage real data would defeat its own purpose.', hu: 'Az a mérés, amely valódi adatot veszélyeztethet, a saját célját venné el.' },
+  'h-results': { en: 'Real results so far', hu: 'Eddigi valódi eredmények' },
+  'l-results': { en: 'Only what the project records show. Each result comes with what we learned from it.', hu: 'Csak az, amit a projekt feljegyzései igazolnak. Mindegyik mellett ott van, mit tanultunk belőle.' },
+  'h-now': { en: 'Where we are and what is next', hu: 'Hol tartunk és mi jön' },
+  'l-now': { en: 'A dated snapshot, not a live feed. The live state is on the process page.', hu: 'Dátumozott pillanatkép, nem élő adat. A pillanatnyi állás a folyamatoldalon látszik.' },
+  'st-live': { en: 'measures', hu: 'mér' },
+  'st-build': { en: 'in progress', hu: 'készül' },
+  'st-plan': { en: 'planned', hu: 'tervezett' },
+  'st-warn': { en: 'not measured yet', hu: 'még nem mért' },
+  'lg-live': { en: 'measures: the suite is defined and has produced a measurement', hu: 'mér: a készlet definiált és már adott mérést' },
+  'lg-build': { en: 'in progress: being implemented on the BC-018 branch', hu: 'készül: a BC-018 ágán épül' },
+  'lg-plan': { en: 'planned: defined on paper, not yet running', hu: 'tervezett: leírva, még nem fut' },
+  'btn-live': { en: 'Open the live process page', hu: 'Az élő folyamatoldal megnyitása' },
+  'foot1': {
+    en: "This is a living document. It describes the evaluation work of item BC-018 as recorded in its status log; it is updated as that work progresses, and the figures in section 7 are snapshots, not a live feed.",
+    hu: "Ez élő dokumentum. A BC-018 tétel mérési munkáját írja le, ahogyan a tétel állapotnaplója rögzíti; a munka előrehaladtával frissül, a 7. szakasz számai pillanatképek, nem élő adatok."
+  },
+  'foot2': {
+    en: "Self-contained page: no external fonts, scripts or images, and no analytics. Your language choice is remembered in your browser only.",
+    hu: "Önálló oldal: nincs külső betűtár, szkript vagy kép, és nincs analitika. A nyelvválasztás csak a böngésződben marad meg."
+  }
+};
+
+var HONEST = {
+  en: '<b>Honest status:</b> the evaluation framework (BC-018) is still being built on its own development branch and has <b>not been merged into the main line yet</b>. The measurements below were taken on that branch. No baseline has been recorded yet, and the final approval gates for this item have not been passed.',
+  hu: '<b>Őszinte állapot:</b> a mérési keret (BC-018) még a saját fejlesztési ágán épül, és <b>még nincs beolvasztva a főágba</b>. Az alábbi mérések ezen az ágon készültek. Alapvonal még nem rögzült, és a tétel záró kapui még nem teltek le.'
+};
+
+var SECTIONS = [
+  ['s-what', 'h-what'], ['s-principles', 'h-principles'], ['s-levels', 'h-levels'], ['s-suites', 'h-suites'],
+  ['s-process', 'h-process'], ['s-safety', 'h-safety'], ['s-results', 'h-results'], ['s-now', 'h-now']
+];
+
+/* ======================================================================
+   TARTALOM
+   ====================================================================== */
+
+/* 1. Mi az EDD */
+var WHAT = {
+  paras: [
+    { en: "Think of a driving test versus a lap time. A test asks a yes-or-no question: does the file copy work? It passes or it fails, and a passing test says nothing about how well the thing works, nor about the cases nobody thought to write down.",
+      hu: "Gondoljunk a vezetői vizsgára és a köridőre. A teszt igen-nem kérdést tesz fel: működik-e a fájlmásolás? Átmegy vagy megbukik, és az átmenő teszt nem mond semmit arról, mennyire jól működik a dolog, sem azokról az esetekről, amelyekre senki nem gondolt." },
+    { en: "An eval is a measurement. It takes a fixed set of cases, scores them with a grader that is code (not opinion), and records a number: how many data-safety violations, how many milliseconds, what percentage of texts are translated. The number is stored with its history, so the next run can say whether things got better or worse.",
+      hu: "Az eval mérés. Rögzített esetek halmazát veszi, kóddal (nem véleménnyel) pontozza, és számot jegyez fel: hány adatbiztonsági sértés, hány ezredmásodperc, a szövegek hány százaléka fordított. A szám a történetével együtt megmarad, így a következő futás megmondja, javult-e vagy romlott a helyzet." },
+    { en: "Eval-driven development means we write the yardstick first and accept every change by what it measures. If a change makes a number worse, it does not go in until a person has looked at it.",
+      hu: "Az eval-vezérelt fejlesztés azt jelenti, hogy előbb megírjuk a mércét, és minden változtatást a mért eredménye alapján fogadunk el. Ha egy változtatás rosszabbítja a számot, nem kerül be, amíg egy ember meg nem nézte." }
+  ],
+  cards: [
+    { tag: { en: 'Test', hu: 'Teszt' }, cls: '',
+      t: { en: 'Does it work?', hu: 'Működik?' },
+      items: [
+        { en: 'Answer: pass or fail.', hu: 'Válasz: átmegy vagy megbukik.' },
+        { en: 'Checks the cases someone wrote down.', hu: 'Azokat az eseteket nézi, amelyeket valaki leírt.' },
+        { en: 'Runs on every change; a failure blocks it.', hu: 'Minden változtatásnál fut; a bukás megakasztja.' }
+      ] },
+    { tag: { en: 'Eval', hu: 'Eval' }, cls: 'good',
+      t: { en: 'How good is it, and did it get worse?', hu: 'Mennyire jó, és romlott-e?' },
+      items: [
+        { en: 'Answer: a measured number, compared with an accepted baseline.', hu: 'Válasz: mért szám, az elfogadott alapvonalhoz hasonlítva.' },
+        { en: 'Also explores: seeded random scenarios, injected faults, fuzzing.', hu: 'Fel is fedez: seedelt véletlen forgatókönyvek, beinjektált hibák, fuzzing.' },
+        { en: 'Measures the process too: do our own checkers and agents behave correctly?', hu: 'A folyamatot is méri: jól viselkednek-e a saját ellenőrzőink és ügynökeink?' }
+      ] }
+  ],
+  why: {
+    en: "Why this matters for a file manager: the worst bugs are silent ones (a copy that quietly truncates a file, a password that ends up in a log). During the first version (BC-001) we found such problems late and by luck. A yardstick that probes for them on purpose, with thousands of generated scenarios, finds them early and tells us when a fix has regressed.",
+    hu: "Miért fontos ez egy fájlkezelőnél: a legrosszabb hibák a csendesek (egy másolás, amely észrevétlenül csonkít egy fájlt, egy jelszó, amely a naplóba kerül). Az első verziónál (BC-001) az ilyeneket későn és szerencsével találtuk meg. Egy mérce, amely szándékosan kutat utánuk, több ezer generált forgatókönyvvel, korán megtalálja őket, és jelzi, ha egy javítás visszacsúszott."
+  }
+};
+
+/* 2. Alapelvek */
+var VERDICTS = [
+  ['ok', 1, { en: 'ok: measured and within the accepted baseline.', hu: 'rendben: mért, és az elfogadott alapvonalon belül van.' }, 4],
+  ['regression', 1, { en: 'regression: a number got worse than the baseline, or a case that used to pass now fails.', hu: 'regresszió: egy szám rosszabb az alapvonalnál, vagy egy korábban sikeres eset most bukik.' }, 2],
+  ['violation', 1, { en: 'violation: a hard rule (data loss, secret leak) was broken. The threshold is zero.', hu: 'sértés: kemény szabály sérült (adatvesztés, titok-szivárgás). A küszöb nulla.' }, 1],
+  ['not measured', 1, { en: 'not measured: no valid result exists. It is never counted as success.', hu: 'nem mért: nincs érvényes eredmény. Soha nem számít sikernek.' }, 3],
+  ['noisy', 1, { en: 'noisy: timings varied too much (slowest more than 1.5 times the fastest after two tries), so nothing is compared.', hu: 'zajos: az időmérések túl szórtak (a leglassabb több mint 1,5-szerese a leggyorsabbnak két próba után), ezért nem hasonlítunk.' }, 5],
+  ['invalid', 1, { en: 'invalid: the measurement itself is untrustworthy (a control failed, a safety guard tripped).', hu: 'érvénytelen: maga a mérés megbízhatatlan (egy kontroll elbukott, egy biztonsági őr megszólalt).' }, 1],
+  ['dirty', 1, { en: 'dirty: the run left something behind in the temporary area, so it is not clean.', hu: 'piszkos: a futás maradékot hagyott az ideiglenes területen, tehát nem tiszta.' }, 1],
+  ['new', 1, { en: 'new: there is no baseline yet. The result becomes a baseline proposal.', hu: 'új: még nincs alapvonal. Az eredmény alapvonal-javaslat lesz.' }, 3],
+  ['cost warning', 1, { en: 'cost warning: same score but 25 % more tokens. It warns, it never blocks.', hu: 'költség-figyelmeztetés: azonos pontszám, de 25 %-kal több token. Figyelmeztet, soha nem blokkol.' }, 3]
+];
+var PRINC = {
+  cards: [
+    { tag: { en: 'History and baseline', hu: 'Történet és alapvonal' },
+      t: { en: 'Every run is remembered', hu: 'Minden futás megmarad' },
+      p: [
+        { en: "Each run is stored as a record. The baseline is the accepted, versioned result of a suite; every new run is compared with it. An improvement is proposed with an explicit command and committed. Making a result worse (loosening a threshold, deleting a case) is only possible with a written reason and a reference to the log line where the user approved it.",
+          hu: "Minden futás rekordként tárolódik. Az alapvonal egy készlet elfogadott, verziózott eredménye; minden új futást ehhez hasonlítunk. A javulást külön paranccsal javasoljuk és commitoljuk. A rosszabbodás (küszöb lazítása, eset törlése) csak írásos indokkal és annak a naplósornak a hivatkozásával lehetséges, ahol a user jóváhagyta." }
+      ] },
+    { tag: { en: 'Zero is never green', hu: 'A nulla nem zöld' },
+      t: { en: 'No cases run means not measured', hu: 'Nulla lefutott eset: nem mért' },
+      p: [
+        { en: "If a run executes zero cases, or every case was skipped, the verdict is \"not measured\" with its own exit code, never success. We learned this the hard way: a test run once reported \"0 run, 49 skipped\" and almost passed as a success.",
+          hu: "Ha egy futás nulla esetet hajt végre, vagy minden eset kimaradt, az ítélet „nem mért”, saját kilépési kóddal, soha nem siker. Ezt keservesen tanultuk meg: egy tesztfutás egyszer „0 lefutott, 49 kihagyott” jelentéssel majdnem sikerként ment át." }
+      ] },
+    { tag: { en: 'Controls', hu: 'Kontrollok' },
+      t: { en: 'A measurement must not lie quietly', hu: 'A mérés ne hazudhasson csendben' },
+      p: [
+        { en: "Every grader comes with a positive control (an input it must call good) and a negative control (a known-bad input on which it must report a failure). If a control does not behave as expected, the whole suite is \"invalid\". Where possible a deliberately broken variant of the product (a mutant) must be caught too.",
+          hu: "Minden pontozóhoz tartozik pozitív kontroll (olyan bemenet, amelyre „jó”-t kell mondania) és negatív kontroll (ismerten hibás bemenet, amelyen bukást kell jeleznie). Ha egy kontroll nem a várt módon viselkedik, az egész készlet „érvénytelen”. Ahol lehet, egy szándékosan elrontott termékváltozatot (mutánst) is el kell kapnia." }
+      ] },
+    { tag: { en: 'Seed and replay', hu: 'Seed és visszajátszás' },
+      t: { en: 'Random, but repeatable', hu: 'Véletlen, de megismételhető' },
+      p: [
+        { en: "Generated scenarios come from a fixed random seed, so the same seed gives the same scenario. A failure found at seed S, case I can be replayed exactly, which turns a flaky-looking incident into a reproducible bug report.",
+          hu: "A generált forgatókönyvek rögzített véletlen seedből jönnek, így ugyanaz a seed ugyanazt a forgatókönyvet adja. Az S seednél, I. esetnél talált hiba pontosan visszajátszható, ami a bizonytalannak tűnő esetből reprodukálható hibajegyet csinál." }
+      ] },
+    { tag: { en: 'Who may block', hu: 'Ki blokkolhat' },
+      t: { en: 'Only code blocks; models only warn', hu: 'Csak kód blokkol; a modell csak figyelmeztet' },
+      p: [
+        { en: "A grader that can block a change or write a baseline is always code. An LLM judge is allowed only for non-blocking measures, after the user has calibrated it on at least 10 examples with at least 80 % agreement, and even then it can only raise a warning.",
+          hu: "A blokkolni vagy alapvonalat írni képes pontozó mindig kód. LLM-bíró csak nem blokkoló mérőszámnál használható, miután a user legalább 10 példán kalibrálta, legalább 80 % egyezéssel, és akkor is csak figyelmeztetést adhat." }
+      ] }
+  ],
+  vtitle: { en: 'The nine verdicts', hu: 'A kilenc ítélet' },
+  vnote: {
+    en: 'When a suite has several results, the most severe one counts. Order, from worst: invalid, dirty, violation, regression, not measured, noisy, new, cost warning, ok.',
+    hu: 'Ha egy készletnek több eredménye van, a legsúlyosabb számít. Sorrend a legrosszabbtól: érvénytelen, piszkos, sértés, regresszió, nem mért, zajos, új, költség-figyelmeztetés, rendben.'
+  }
+};
+
+/* 3. Szintek */
+var LEVELS = [
+  { id: 'E0', tag: { en: 'Static', hu: 'Statikus' },
+    what: { en: 'Document, log and git checkers and graders run on recorded samples, plus coverage counting. No build needed, or only the compile check.', hu: 'Dokumentum-, napló- és git-ellenőrzők, rögzített mintákon futó pontozók, lefedettség-számlálás. Build nélkül, vagy csak a fordítási ellenőrzéssel.' },
+    when: { en: 'At the end of every integration wave; the privacy check also runs before every publication of the process page.', hu: 'Minden hullám-integráció végén; az adatvédelmi ellenőrzés a folyamatoldal minden kitétele előtt is.' },
+    perm: { en: 'Standing permission (as for the compile check).', hu: 'Állandó engedély (mint a fordítási ellenőrzésnél).' },
+    cost: { en: 'No tokens, seconds to minutes, reads the repository only.', hu: 'Token nélkül, másodpercektől percekig, csak olvassa a tárolót.' } },
+  { id: 'E1', tag: { en: 'Product in the test root', hu: 'Termék a teszt-gyökérben' },
+    what: { en: 'Measurements of the real file-operation code under chaos, speed and secret-leak probing, inside a throw-away test root; may attach a small temporary disk image.', hu: 'A valódi fájlművelet-kód mérése káoszban, sebességre és titok-szivárgásra, eldobható teszt-gyökérben; csatolhat kis ideiglenes lemezképet.' },
+    when: { en: 'Before the G3 gate of an item; before a release with the large setting (5000 chaos scenarios instead of 500); after integration if a motor-related file changed.', hu: 'Egy tétel G3 kapuja előtt; kiadás előtt a nagy beállítással (500 helyett 5000 káosz-forgatókönyv); integráció után, ha egy motorhoz kapcsolódó fájl változott.' },
+    perm: { en: 'Standing permission, with the same safety rules as the unit tests.', hu: 'Állandó engedély, ugyanazokkal a biztonsági szabályokkal, mint az egységtesztek.' },
+    cost: { en: 'No tokens; minutes. A first dry run of the secret-fuzz suite covered 1200 cases.', hu: 'Token nélkül; percek. A titok-fuzz készlet első száraz futása 1200 esetet fedett le.' } },
+  { id: 'E2', tag: { en: 'On the UI', hu: 'UI-n futó' },
+    what: { en: 'Keyboard-task and accessibility measurements driven through the real window. Planned for the third slice; the level exists but has no active suite, so it always reports "not measured".', hu: 'Billentyűs feladatok és akadálymentesség mérése a valódi ablakon át. A harmadik szeletre tervezett; a szint létezik, de nincs aktív készlete, ezért mindig „nem mért”-et jelent.' },
+    when: { en: 'Planned: before G3 if the interface changed, and before a release.', hu: 'Tervezett: G3 előtt, ha a felület változott, és kiadás előtt.' },
+    perm: { en: 'Same as the UI tests: standing, after checking that automation mode needs no authentication. It uses the user\'s screen and keyboard.', hu: 'Mint a UI-teszteknél: állandó, az ellenőrzés után, hogy az automatizálási mód nem kér hitelesítést. A user képernyőjét és billentyűzetét használja.' },
+    cost: { en: 'No tokens; occupies the screen, one UI run at a time.', hu: 'Token nélkül; leköti a képernyőt, egyszerre egy UI-futás.' } },
+  { id: 'E3', tag: { en: 'Run with an agent', hu: 'Ügynökkel futó' },
+    what: { en: 'Measures an SDLC role (a role file plus its model) by actually running an AI agent on recorded cases, in a scratch copy outside the repository.', hu: 'Egy SDLC-szerepet (szerep-fájl és modellje) mér úgy, hogy rögzített eseteken valódi MI-ügynököt futtat, a tárolón kívüli scratch-másolatban.' },
+    when: { en: 'When a role file or a role model changes, and the role has an active eval; before a release. Only in quiet time, when no other agent is working.', hu: 'Amikor egy szerep-fájl vagy szerep-modell változik, és a szerepnek van aktív evalja; kiadás előtt. Csak csendes időben, amikor más ügynök nem dolgozik.' },
+    perm: { en: 'Standing up to 1 million tokens per run; above that the user approves, citing a log line.', hu: 'Állandó futásonként 1 millió tokenig; felette a user hagyja jóvá, naplósorra hivatkozva.' },
+    cost: { en: 'Costs tokens. The measured count is recorded; it is never estimated into the history.', hu: 'Tokenbe kerül. A mért szám kerül a történetbe; becslés oda soha nem kerül.' } }
+];
+var LV_LABELS = {
+  what: { en: 'Measures', hu: 'Mit mér' },
+  when: { en: 'When', hu: 'Mikor fut' },
+  perm: { en: 'Permission', hu: 'Engedély' },
+  cost: { en: 'Cost', hu: 'Költség' }
+};
+
+/* 4. Készletek: st = live | build | plan | warn */
+var SUITES = {
+  product: {
+    title: { en: 'Product evals: they measure B\'Commander itself', hu: 'Termék-evalok: magát a B\'Commandert mérik' },
+    items: [
+      { id: 'P1', lv: 'E1', st: 'build',
+        t: { en: 'Chaos on the file-operation engine', hu: 'Káosz a fájlművelet-motoron' },
+        d: { en: 'Seeded random scenarios (copy, move, rename, trash, overwrite, cancel) with injected faults such as disk full or an I/O error mid-copy. After each scenario, invariants are checked: nothing is lost, no truncated file is left in place, links survive, the run ends in time. Threshold: zero violations. The suite definition is not on the branch yet.',
+             hu: 'Seedelt véletlen forgatókönyvek (másolás, mozgatás, átnevezés, Kuka, felülírás, megszakítás) beinjektált hibákkal, például megtelt lemezzel vagy félúton fellépő I/O-hibával. Minden forgatókönyv után invariánsokat ellenőrzünk: semmi nem vész el, csonka fájl nem marad a helyén, a linkek megmaradnak, a futás időben véget ér. Küszöb: nulla sértés. A készlet-definíció még nincs az ágon.' } },
+      { id: 'P1s', lv: 'E1', st: 'live',
+        t: { en: 'Secret fuzzing', hu: 'Titok-fuzz' },
+        d: { en: 'Generated passwords are typed key by key and pasted into the connect dialog in six input modes, and the app is then searched, on six surfaces (such as address, saved entry, log), for any fragment of the password. Threshold: zero leaks. It has run once as a dry run; see section 7.',
+             hu: 'Generált jelszavakat billentyűnként begépelünk és beillesztünk a csatlakozás párbeszédablakába hat bemeneti módban, majd hat felületen (például cím, mentett bejegyzés, napló) keressük a jelszó bármely töredékét. Küszöb: nulla szivárgás. Egyszer futott, száraz módban; lásd a 7. szakaszt.' } },
+      { id: 'P2', lv: 'E1', st: 'build',
+        t: { en: 'Performance', hu: 'Teljesítmény' },
+        d: { en: 'Timings with a 5-repeat median. Agreed targets: listing 100 000 items within 5 seconds, copy speed at least 0.8 times that of the system copy tool, with a 20 % tolerance band against the baseline. The suite definition is not on the branch yet.',
+             hu: 'Időmérés 5 ismétlés mediánjával. Elfogadott célok: 100 000 elem listázása 5 másodpercen belül, másolási sebesség legalább a rendszer másoló eszközének 0,8-szerese, az alapvonalhoz képest 20 %-os sávval. A készlet-definíció még nincs az ágon.' } },
+      { id: 'P4h', lv: 'E0', st: 'live',
+        t: { en: 'Translation coverage', hu: 'Honosítási lefedettség' },
+        d: { en: 'Reads the string catalogue and the code: share of translated keys, plural forms, and hard-coded user-visible text. Threshold: 100 % and zero hard-coded strings.',
+             hu: 'A szöveg-katalógust és a kódot olvassa: a fordított kulcsok aránya, a többes számú alakok és a kódba égetett, felhasználónak látszó szöveg. Küszöb: 100 % és nulla kódba égetett szöveg.' } },
+      { id: 'P3', lv: 'E2', st: 'plan',
+        t: { en: 'Keyboard-task UX', hu: 'Billentyűs feladatok (UX)' },
+        d: { en: 'Keystrokes, success and time per task; must not grow against the baseline. Third slice.', hu: 'Leütésszám, siker és idő feladatonként; az alapvonalhoz képest nem nőhet. Harmadik szelet.' } },
+      { id: 'P4a', lv: 'E2', st: 'plan',
+        t: { en: 'Accessibility coverage', hu: 'Akadálymentességi lefedettség' },
+        d: { en: 'Share of interactive elements that carry an identifier and a label; target 100 %. Third slice.', hu: 'Az azonosítóval és címkével rendelkező interaktív elemek aránya; cél: 100 %. Harmadik szelet.' } }
+    ]
+  },
+  process: {
+    title: { en: 'Process evals: they measure how we build it', hu: 'Folyamat-evalok: azt mérik, hogyan építjük' },
+    items: [
+      { id: 'A', lv: 'E0', st: 'live',
+        t: { en: 'Architect linter', hu: 'Architect-linter' },
+        d: { en: 'Checks a design against its specification: every acceptance criterion assigned to a task, no dependency cycle, risky tasks given to the senior developer, no two tasks owning one file. Control: a design with planted errors must be flagged.',
+             hu: 'Egy tervet vet össze a specifikációval: minden elfogadási kritérium hozzá van rendelve feladathoz, nincs függőségi kör, a kockázatos feladat a senior fejlesztőnél van, két feladat nem birtokol egy fájlt. Kontroll: az elültetett hibás tervet jeleznie kell.' } },
+      { id: 'K', lv: 'E0', st: 'live',
+        t: { en: 'Conductor linter', hu: 'Karmester-linter' },
+        d: { en: 'Checks the Conductor role\'s habits against git history and the status log: commit message format and co-author line, process page updated together with the log, merge rules, a full test run after each integration, evidence for role-file changes, incident-to-case rules. Only commits after the framework\'s own merge count as new violations.',
+             hu: 'A Karmester szerep szokásait ellenőrzi a git-történet és az állapotnapló alapján: commit-üzenet formája és társszerzői sor, a folyamatoldal a naplóval együtt frissül, beolvasztási szabályok, hullám-integráció után teljes tesztfutás, szerep-fájl változásának igazolása, incidens-eset szabály. Új sértésnek csak a keret saját beolvasztása utáni commitok számítanak.' } },
+      { id: 'QRS', lv: 'E0', st: 'live',
+        t: { en: 'Test summary script', hu: 'Tesztösszegző szkript' },
+        d: { en: 'Runs the script that summarises test logs on eight recorded log samples (a run with zero tests, a crash, an environment hang, a build error, a real green run and so on) and checks that it reaches the correct verdict on each.',
+             hu: 'A tesztnaplókat összegző szkriptet nyolc rögzített naplómintán futtatja (nulla tesztes futás, összeomlás, környezeti elakadás, fordítási hiba, valódi zöld futás stb.), és ellenőrzi, hogy mindegyiken a helyes ítéletet adja.' } },
+      { id: 'PRIV', lv: 'E0', st: 'live',
+        t: { en: 'Privacy gate', hu: 'Adatvédelmi kapu' },
+        d: { en: 'Scans what is about to be published for personal data (user and machine names, e-mail addresses, home-directory paths). It reports only file and line, never the value. The publish script runs it first; if it cannot run, nothing is published.',
+             hu: 'Átnézi a kitétel előtt álló tartalmat személyes adat után (felhasználó- és gépnév, e-mail-cím, saját mappa útvonala). Csak a fájlt és a sort jelzi, az értéket soha. A kitétel-szkript előbb ezt futtatja; ha nem fut le, nincs kitétel.' } },
+      { id: 'QR', lv: 'E3', st: 'warn',
+        t: { en: 'QA runner role', hu: 'QA-futtató szerep' },
+        d: { en: 'A small model plays the test-runner role on eight recorded log samples, three tries each, and must report the result faithfully. The runner, the grader and the replay harness are written and tested, but the real agent has not been measured: the command-line client was not signed in inside the agent environment, so no model call was made and zero tokens were used. Signing in is the user\'s job.',
+             hu: 'Egy kis modell játssza a tesztfuttató szerepet nyolc rögzített naplómintán, esetenként háromszor, és hűen kell jelentenie az eredményt. A futtató, a pontozó és a visszajátszó megvan és tesztelt, de a valódi ügynököt még nem mértük: a parancssori kliens nem volt bejelentkezve az ügynökök környezetében, ezért modellhívás nem történt, 0 token fogyott. A bejelentkezés a user dolga.' } },
+      { id: 'QA', lv: 'E3', st: 'plan',
+        t: { en: 'QA role', hu: 'QA-szerep' },
+        d: { en: 'Nine recorded states of the code, eight with a planted real bug from the first version and one clean control: does the QA agent find the bug and avoid false alarms? Second slice.', hu: 'A kód kilenc rögzített állapota, nyolcban az első verzió egy elültetett valódi hibájával és egy tiszta kontroll: megtalálja-e a QA-ügynök a hibát, és elkerüli-e a téves riasztást? Második szelet.' } },
+      { id: 'D', lv: 'E3', st: 'plan',
+        t: { en: 'Developer role', hu: 'Fejlesztő-szerep' },
+        d: { en: 'Replays seven real bug tickets on the pre-fix code against hidden acceptance tests. Second slice.', hu: 'Hét valódi hibajegyet játszik vissza a javítás előtti kódon, rejtett elfogadási tesztekkel. Második szelet.' } },
+      { id: 'B', lv: 'E3', st: 'plan',
+        t: { en: 'Business analyst role', hu: 'BA-szerep' },
+        d: { en: 'Turns recorded user requests into specifications; structure is checked by code. Fourth slice.', hu: 'Rögzített felhasználói kérésekből specifikációt ír; a szerkezetet kód ellenőrzi. Negyedik szelet.' } },
+      { id: 'DC', lv: 'E3', st: 'plan',
+        t: { en: 'Docs role', hu: 'Docs-szerep' },
+        d: { en: 'Do the documented claims match the code (key tables, release notes, build steps), including a planted false claim? Fourth slice.', hu: 'Egyeznek-e a dokumentált állítások a kóddal (billentyű-táblák, kiadási jegyzet, build-lépések), köztük egy elültetett hamis állítással? Negyedik szelet.' } }
+    ]
+  }
+};
+
+/* 5. Folyamat */
+var GATES = [
+  { n: 'G1', cls: 'gate', ev: null,
+    t: { en: 'Specification approved', hu: 'A specifikáció elfogadva' },
+    d: { en: 'The user accepts what will be built.', hu: 'A user elfogadja, mi épül.' } },
+  { n: 'G2', cls: 'gate', ev: null,
+    t: { en: 'Design approved', hu: 'A terv elfogadva' },
+    d: { en: 'The user accepts the technical design and its task split.', hu: 'A user elfogadja a műszaki tervet és a feladat-bontást.' } },
+  { n: { en: 'Build', hu: 'Fejlesztés' }, cls: '', ev: 'E0',
+    t: { en: 'Development in waves', hu: 'Fejlesztés hullámokban' },
+    d: { en: 'At the end of each integration wave the static evals run next to the full unit-test run.', hu: 'Minden hullám-integráció végén a statikus evalok futnak a teljes egységteszt-futás mellett.' } },
+  { n: 'QA', cls: '', ev: 'E1',
+    t: { en: 'Quality check', hu: 'Minőségellenőrzés' },
+    d: { en: 'Product evals run against the baseline; the QA report gets a "Product evals" section.', hu: 'A termék-evalok az alapvonalhoz mérve futnak; a QA-jelentés „Termék-evalok” szakaszt kap.' } },
+  { n: 'G3', cls: 'gate', ev: null,
+    t: { en: 'Quality accepted', hu: 'A minőség elfogadva' },
+    d: { en: 'The user sees every regression marked either "fixed" or "waiting for your decision".', hu: 'A user minden regressziót „javítva” vagy „a döntésedre vár” jelöléssel lát.' } },
+  { n: 'G4', cls: 'gate', ev: null,
+    t: { en: 'Merged into the main line', hu: 'Beolvasztva a főágba' },
+    d: { en: 'The user approves the merge into the main line.', hu: 'A user jóváhagyja a főágba olvasztást.' } }
+];
+var PROCESS = {
+  paras: [
+    { en: 'The gates, in plain words: G1 approves the specification, G2 the design, G3 the result of quality assurance, G4 the merge into the main line. A person decides at every one of them; evals prepare that decision, they do not replace it.',
+      hu: 'A kapuk egyszerűen: a G1 a specifikációt, a G2 a tervet, a G3 a minőségbiztosítás eredményét, a G4 a főágba olvasztást hagyja jóvá. Mindegyiknél ember dönt; az evalok előkészítik a döntést, nem helyettesítik.' }
+  ],
+  rules: {
+    title: { en: 'Who may change what', hu: 'Ki mit változtathat' },
+    items: [
+      { en: '<b>Only the Conductor</b> (the coordinating role) commits the result history and the baselines. Other roles never write them.', hu: '<b>Csak a Karmester</b> (a koordináló szerep) commitolja az eredmény-történetet és az alapvonalakat. Más szerep nem írja őket.' },
+      { en: '<b>Loosening a baseline needs the user.</b> It takes a written reason and a reference to the log line carrying the user\'s approval; the Conductor linter checks that the line really contains it.', hu: '<b>Az alapvonal lazításához a user kell.</b> Írásos indok és annak a naplósornak a hivatkozása kell hozzá, amelyben a user jóváhagyása áll; a Karmester-linter ellenőrzi, hogy a sor valóban tartalmazza.' },
+      { en: '<b>No acceptance on a violation.</b> If the data-loss or secret-leak suites report a violation, the QA role may not recommend acceptance or a looser baseline.', hu: '<b>Sértésnél nincs elfogadás.</b> Ha az adatvesztés- vagy titok-szivárgás készlet sértést jelez, a QA-szerep nem javasolhat elfogadást vagy lazább alapvonalat.' },
+      { en: '<b>Role files are measured.</b> Changing a role definition or its model needs an agent-run result for that role with no regression, or an explicit user override.', hu: '<b>A szerep-fájlokat mérjük.</b> Egy szerep-definíció vagy modellje módosításához regresszió nélküli ügynökös eredmény kell az adott szerepre, vagy a user kifejezett felülbírálása.' },
+      { en: '<b>Incidents become cases.</b> A medium-or-worse QA ticket gets an eval case, or a written reason why not, before the merge gate.', hu: '<b>Az incidensből eset lesz.</b> Egy legalább közepes súlyú QA-jegy a beolvasztási kapuig kap eval-esetet, vagy írásos indoklást, miért nincs.' }
+    ]
+  },
+  pageNote: {
+    en: 'The process page gets its own "Evals" section: the last value, threshold, baseline and verdict per suite, a short trend, and an honest list of what has not been measured yet. That section has been written on the BC-018 branch and appears on the live page after the merge.',
+    hu: 'A folyamatoldal saját „Evalok” szakaszt kap: készletenként az utolsó érték, a küszöb, az alapvonal és az ítélet, rövid trend, és őszinte lista arról, amit még nem mértünk. A szakasz megíródott a BC-018 ágán, és a beolvasztás után jelenik meg az élő oldalon.'
+  }
+};
+
+/* 6. Biztonság */
+var SAFETY = [
+  { t: { en: 'Own temporary folder', hu: 'Saját ideiglenes mappa' },
+    d: { en: 'Every measurement works in its own throw-away folder under the system temporary area and cleans up afterwards. A leftover is itself a verdict: "dirty".', hu: 'Minden mérés saját, eldobható mappában dolgozik a rendszer ideiglenes területe alatt, és utána takarít. A maradék maga is ítélet: „piszkos”.' } },
+  { t: { en: 'Your real files stay untouched', hu: 'A valódi fájlokhoz nem nyúl' },
+    d: { en: 'No measurement touches the user\'s real files, the macOS Keychain, or any real network. The only exception is a small temporary disk image, and optionally a server bound to the local loopback address only, both removed at the end.', hu: 'Egy mérés sem nyúl a user valódi fájljaihoz, a macOS Kulcskarikához vagy valódi hálózathoz. Az egyetlen kivétel egy kis ideiglenes lemezkép, és opcionálisan egy kizárólag a helyi visszacsatoló címre kötött kiszolgáló; mindkettő a végén eltűnik.' } },
+  { t: { en: 'Simulated faults', hu: 'Szimulált hibák' },
+    d: { en: 'Faults such as a full disk, an I/O error, a sudden death of the process or a disconnected volume are injected through a simulated stand-in, never by damaging a real device. The engine\'s behaviour with no faults planned is unchanged, and a test proves it.', hu: 'A hibákat (megtelt lemez, I/O-hiba, a folyamat hirtelen halála, leválasztott kötet) szimulált helyettes injektálja, soha nem valódi eszköz megrongálásával. A motor viselkedése hibaterv nélkül változatlan, és ezt teszt igazolja.' } },
+  { t: { en: 'Guards that stop the run', hu: 'Őrök, amelyek megállítják a futást' },
+    d: { en: 'A planted probe tries to write outside the test root; the guard must stop it and the run is marked invalid if it does not. Deletion by the framework is limited to its own named folders and never follows links.', hu: 'Egy elültetett próba a teszt-gyökéren kívülre próbál írni; az őrnek meg kell állítania, különben a futás érvénytelen. A keret törlése csak a saját, nevesített mappáira korlátozódik, és linket nem követ.' } },
+  { t: { en: 'Agent runs are fenced in', hu: 'Az ügynökös futás be van kerítve' },
+    d: { en: 'An agent works in a scratch copy outside the repository with the narrowest toolset. Git state before and after is compared; any change makes the run invalid.', hu: 'Az ügynök a tárolón kívüli scratch-másolatban dolgozik, a legszűkebb eszközkészlettel. A git-állapotot előtte és utána összevetjük; bármilyen változás érvénytelenné teszi a futást.' } },
+  { t: { en: 'Privacy gate before publishing', hu: 'Adatvédelmi kapu a kitétel előtt' },
+    d: { en: 'This page is public. Before any publication, an automatic check looks for personal data and blocks the publication on a finding or if it cannot run.', hu: 'Ez az oldal nyilvános. Minden kitétel előtt automatikus ellenőrzés keres személyes adatot, és találatnál, vagy ha nem tud lefutni, blokkolja a kitételt.' } }
+];
+
+/* 7. Eredmények */
+var RESULTS = [
+  { t: { en: 'Secret fuzzing found real leaks', hu: 'A titok-fuzz valódi szivárgást talált' },
+    nums: [
+      { v: '1200', l: { en: 'cases (dry run)', hu: 'eset (száraz futás)' } },
+      { v: '942', l: { en: 'clean', hu: 'tiszta' } },
+      { v: '237', l: { en: 'known limitation', hu: 'ismert korlát' } },
+      { v: '21', l: { en: 'violations', hu: 'sértés' } }
+    ],
+    what: [
+      { en: 'The controls were healthy (positive control 54 of 54, the deliberately broken variant was caught at case 96, a non-loopback address was refused), so the measurement was trustworthy. It found 21 real password leaks in the product code, in two classes.',
+        hu: 'A kontrollok rendben voltak (pozitív kontroll 54/54, a szándékosan elrontott változatot a 96. esetnél elkapta, a nem visszacsatoló címet megtagadta), tehát a mérés megbízható volt. Két osztályban 21 valódi jelszó-szivárgást talált a termékkódban.' },
+      { en: '17 cases: a password starting with "@", typed key by key into the address field. At the first "@" the address parser takes an empty password and drops the rest, so the password stays in the address, the user name and the log. 4 cases: a password made only of digits followed by "/", with no "@"; it is read as host and port, so the password lands in the path.',
+        hu: '17 eset: „@”-cal kezdődő jelszó, billentyűnként a címmezőbe gépelve. Az első „@”-nál a címértelmező üres jelszót emel ki és elejti a folytatást, így a jelszó a címben, a felhasználónévben és a naplóban marad. 4 eset: csupa számjegyből álló jelszó, utána „/”, „@” nélkül; gépnév:port-nak olvassa, így a jelszó az útvonalba kerül.' }
+    ],
+    learn: { en: 'A hand-written test had not covered these input shapes; generated, seeded scenarios did. The rule that follows: with a violation the QA role cannot recommend acceptance, so the first baseline for this suite can only be recorded in the state "violation", and the user decides. A follow-up backlog item for the fix has been proposed and awaits the user\'s decision.',
+             hu: 'Kézzel írt teszt ezeket a bemeneti alakokat nem fedte; a generált, seedelt forgatókönyvek igen. Ebből szabály következik: sértésnél a QA nem javasolhat elfogadást, ezért a készlet első alapvonala csak „sértés” állapotban rögzíthető, és a user dönt. A javításra új backlog-tételt javasoltunk, amely a user döntésére vár.' } },
+  { t: { en: 'The test summary script had been miscounting', hu: 'A tesztösszegző szkript rosszul számolt' },
+    nums: [
+      { v: '967 → 1022', l: { en: 'tests actually run in the first version, BC-001 (+4 skipped)', hu: 'valójában lefutott teszt az első verziónál, BC-001 (+4 kihagyott)' } },
+      { v: '98 → 49', l: { en: 'failures in one old QA run', hu: 'bukás egy régi QA-futásban' } }
+    ],
+    what: [
+      { en: 'Replayed on eight recorded real or reconstructed log samples, the summary logic read lines of the newer test framework incorrectly: some lines (with an invisible zero-width character or a box-drawing character) were missed, and each failure was counted twice. The old logic, which only looked for a "tests succeeded" line, is shown wrong by its negative control. The new logic gets all eight samples right.',
+        hu: 'Nyolc rögzített, valódi vagy rekonstruált naplómintán visszajátszva kiderült, hogy az összegző logika az újabb tesztkeretrendszer sorait rosszul olvasta: egyes sorok (láthatatlan nulla szélességű karakterrel vagy keretrajzoló karakterrel) kimaradtak, és minden bukást kétszer számolt. A régi logikát, amely csak egy „tests succeeded” sort keresett, a negatív kontrollja bizonyítottan tévesnek mutatja. Az új logika mind a nyolc mintán helyes.' },
+      { en: 'The script now ends with an explicit verdict line and exit code, and a run with zero tests no longer exits as success. The visible test count jumps (about 996 to about 1052) because of the corrected counting, not because tests were added.',
+        hu: 'A szkript most kifejezett ítélet-sorral és kilépési kóddal végez, és a nulla tesztes futás már nem sikerként lép ki. A látható tesztszám ugrik (kb. 996-ról kb. 1052-re) a javított számolás miatt, nem új tesztek miatt.' }
+    ],
+    learn: { en: 'Even the instrument that reports "all green" needs its own test. A test count we had trusted in the records of the first version was wrong, and only an eval on recorded logs could show it.',
+             hu: 'Még az a műszer is próbára szorul, amely „minden zöld”-et jelent. Egy teszt-szám, amelyben az első verzió feljegyzéseiben megbíztunk, téves volt, és csak egy rögzített naplókon futó eval mutathatta ki.' } },
+  { t: { en: 'The Conductor linter on the first version\'s history', hu: 'A Karmester-linter az első verzió történetén' },
+    nums: [
+      { v: '10', l: { en: 'historical violations', hu: 'történeti sértés' } },
+      { v: '0', l: { en: 'new violations at first', hu: 'új sértés elsőre' } }
+    ],
+    what: [
+      { en: 'Run over the git history of the first version (BC-001), it found 10 historical violations, all of one kind: merge commits without the co-author line. Those become the accepted starting point rather than tickets. Later it found real new slips by the Conductor role itself on another item\'s branch: a commit mixing two items\' status files, and an integration log line written without its test result. It also raised one false alarm on a merge of the main line into a feature branch; that was fixed in the linter and covered by a test.',
+        hu: 'Az első verzió (BC-001) git-történetén lefuttatva 10 történeti sértést talált, mind egy fajtát: társszerzői sor nélküli beolvasztó merge. Ezek az elfogadott kiindulópont lettek, nem jegyek. Később valódi új hibákat talált magán a Karmester szerepen egy másik tétel ágán: egy két tétel állapotfájlját keverő commitot és egy teszteredmény nélkül írt integrációs naplósort. Egy téves riasztást is adott a főág feature-ágba olvasztásán; ezt a linterben javítottuk, és teszt fedi.' }
+    ],
+    learn: { en: 'Process rules written down in prose are followed unevenly, even by us. Making them checkable showed two concrete habits to fix: one commit per item, and an integration log line only with its result. A linter must also be tested for false alarms, or people stop trusting it.',
+             hu: 'A prózában leírt folyamat-szabályokat egyenetlenül tartjuk be, mi is. Ellenőrizhetővé téve két konkrét szokás javítandó: tételenként külön commit, és integrációs naplósor csak eredménnyel. A lintert a téves riasztásokra is tesztelni kell, különben nem bíznak benne.' } },
+  { t: { en: 'Smaller first measurements', hu: 'Kisebb első mérések' },
+    nums: [
+      { v: '224/224', l: { en: 'translation keys covered', hu: 'lefedett fordítási kulcs' } },
+      { v: '12/12', l: { en: 'plural forms complete', hu: 'teljes többes szám' } },
+      { v: '4/4', l: { en: 'planted design errors flagged', hu: 'jelzett elültetett tervhiba' } }
+    ],
+    what: [
+      { en: 'Translation coverage: all 224 keys are translated and all 12 plural forms are complete, with no hard-coded user-visible text. The Architect linter run on the first version found one formal gap (an acceptance criterion with no task assigned, though covered in substance) and flagged all 4 errors planted in a test design. The privacy gate found zero personal data on the current process page.',
+        hu: 'Honosítás: mind a 224 kulcs fordított és mind a 12 többes szám teljes, kódba égetett, felhasználónak látszó szöveg nincs. Az Architect-linter az első verzión egy formai hiányt talált (egy elfogadási kritériumhoz nincs feladat rendelve, bár tartalmilag lefedett), és mind a 4 elültetett hibát jelezte egy próbatervben. Az adatvédelmi kapu a jelenlegi folyamatoldalon nulla személyes adatot talált.' }
+    ],
+    learn: { en: 'Cheap static evals give a baseline on day one. The privacy gate also needed tuning: it first flagged fictional sample data and reserved example addresses, which is why it now ignores the reserved example domains but still flags look-alikes.',
+             hu: 'Az olcsó, statikus evalok az első naptól alapvonalat adnak. Az adatvédelmi kaput is hangolni kellett: elsőre kitalált mintaadatot és a fenntartott példa-címeket is jelezte, ezért most a fenntartott példa-doméneket figyelmen kívül hagyja, a hasonmásokat viszont jelzi.' } },
+  { t: { en: 'An honest gap: the agent measurement has not run', hu: 'Őszinte hiány: az ügynökös mérés még nem futott' },
+    nums: [
+      { v: '0', l: { en: 'tokens used by the QA-runner smoke attempt', hu: 'token fogyott a QA-futtató próbáján' } }
+    ],
+    what: [
+      { en: 'The E3 machinery for the QA-runner role is built and tested (55 tests), but its smoke run could not measure anything: the command-line client was not signed in. The verdict is therefore "not measured", not "pass".',
+        hu: 'A QA-futtató szerep E3-gépezete megépült és tesztelt (55 teszt), de a próbafutás nem tudott mérni: a parancssori kliens nem volt bejelentkezve. Az ítélet ezért „nem mért”, nem „sikeres”.' }
+    ],
+    learn: { en: 'The "zero is never green" rule applied to our own work: we report the gap instead of a guess.',
+             hu: 'A „nulla nem zöld” szabály a saját munkánkra is érvényes: becslés helyett a hiányt jelentjük.' } }
+];
+var RES_LABELS = { learn: { en: 'What we learned', hu: 'Mit tanultunk' } };
+
+/* 8. Állapot */
+var NOW = {
+  date: '2026-12-06',
+  asof: { en: 'Snapshot of the status log, 6 December 2026', hu: 'Az állapotnapló pillanatképe, 2026. december 6.' },
+  items: [
+    { en: 'The framework item (BC-018) is in development on its own branch. 13 of its 15 tasks are done and merged into that branch; the performance suite and the chaos suite are still being written. It is not merged into the main line, and the gates G3 (quality) and G4 (merge) are still ahead.',
+      hu: 'A mérési keret tétele (BC-018) a saját ágán fejlesztés alatt áll. 15 feladatából 13 kész és az ágba beolvasztva; a teljesítmény- és a káosz-készlet még készül. A főágba nincs beolvasztva, a G3 (minőség) és a G4 (beolvasztás) kapu még hátra van.' },
+    { en: 'Active suites: A, K, QRS, PRIV, P4h (static), P1s (product, one dry run) and QR (defined, real agent not yet measured). P1 and P2 are being built; the E2 suites and the remaining role suites are planned.',
+      hu: 'Aktív készletek: A, K, QRS, PRIV, P4h (statikus), P1s (termék, egy száraz futás) és QR (definiált, a valódi ügynök még nem mért). A P1 és a P2 készül; az E2-készletek és a többi szerep-készlet tervezett.' },
+    { en: 'No baseline has been recorded yet. At the last full check the overall static verdict was "invalid", only because the chaos, secret-fuzz and performance suite definitions were still missing; the secret-fuzz one has been added since.',
+      hu: 'Alapvonal még nem rögzült. Az utolsó teljes ellenőrzésnél az összesített statikus ítélet „érvénytelen” volt, kizárólag azért, mert a káosz-, a titok-fuzz- és a teljesítmény-készlet definíciója még hiányzott; a titok-fuzzé azóta bekerült.' },
+    { en: 'At the last full integration check the unit-test run was 1087 of 1087 green (4 skipped), counted with the corrected summary logic.',
+      hu: 'Az utolsó teljes integrációs ellenőrzésnél az egységtesztek 1087 / 1087 zöldek voltak (4 kihagyott), a javított összegző logikával számolva.' },
+    { en: 'Next: finish the chaos and performance suites, run the product evals, record the first baselines (by the Conductor, with the user deciding about the open secret-leak finding), have the user sign in the agent client so the QA-runner role can be measured, then the quality gate and the merge.',
+      hu: 'Következik: a káosz- és a teljesítmény-készlet befejezése, a termék-evalok futtatása, az első alapvonalak rögzítése (a Karmester által, a nyitott titok-szivárgási lelet ügyében a user dönt), a user bejelentkezteti az ügynök-klienst, hogy a QA-futtató szerep mérhető legyen, majd a minőségi kapu és a beolvasztás.' }
+  ],
+  live: { en: 'For the current state of every item in progress, open the live process page.', hu: 'Minden folyamatban lévő tétel pillanatnyi állásáért nyisd meg az élő folyamatoldalt.' }
+};
+
+/* ======================================================================
+   MEGJELENÍTÉS
+   ====================================================================== */
+var LANG_KEY = 'bc-flow-lang';
+var LANG = 'en';
+try {
+  var q = (window.location.search.match(/[?&]lang=(en|hu)\b/) || [])[1];
+  var saved = window.localStorage.getItem(LANG_KEY);
+  if (q === 'en' || q === 'hu') { LANG = q; }
+  else if (saved === 'en' || saved === 'hu') { LANG = saved; }
+} catch (e) { /* tárhely nélkül is működik */ }
+function T(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? (v[LANG] != null ? v[LANG] : v.en) : v; }
+function U(k) { return T(UI[k]); }
+function $(s) { return document.querySelector(s); }
+function h(tag, attrs) {
+  var e = document.createElement(tag);
+  attrs = attrs || {};
+  for (var k in attrs) { if (k === 'class') { e.className = attrs[k]; } else { e.setAttribute(k, attrs[k]); } }
+  for (var i = 2; i < arguments.length; i++) {
+    var c = arguments[i];
+    if (c == null) { continue; }
+    if (Array.isArray(c)) { c.forEach(function (x) { if (x != null) { e.append(x.nodeType ? x : document.createTextNode(x)); } }); }
+    else { e.append(c.nodeType ? c : document.createTextNode(c)); }
+  }
+  return e;
+}
+function html(tag, attrs, markup) { var e = h(tag, attrs); e.innerHTML = markup; return e; }
+function fmt(n) { return n; }
+
+function chip(st) {
+  var glyph = { live: '●', build: '◐', plan: '○', warn: '!' }[st];
+  var key = { live: 'st-live', build: 'st-build', plan: 'st-plan', warn: 'st-warn' }[st];
+  var cls = { live: 'live', build: 'build', plan: 'plan', warn: 'warn' }[st];
+  return h('span', { class: 'chip ' + cls }, h('span', { 'aria-hidden': 'true' }, glyph), U(key));
+}
+
+function renderWhat(el) {
+  WHAT.paras.forEach(function (p) { el.append(h('p', { class: 'p' }, T(p))); });
+  var g = h('div', { class: 'grid two' });
+  WHAT.cards.forEach(function (c) {
+    var card = h('div', { class: 'card ' + c.cls });
+    card.append(h('div', { class: 'tag' }, T(c.tag)), h('h3', {}, T(c.t)));
+    card.append(h('ul', {}, c.items.map(function (i) { return h('li', {}, T(i)); })));
+    g.append(card);
+  });
+  el.append(g);
+  el.append(h('p', { class: 'callout' }, T(WHAT.why)));
+}
+
+function renderPrinciples(el) {
+  var g = h('div', { class: 'grid' });
+  PRINC.cards.forEach(function (c) {
+    var card = h('div', { class: 'card' });
+    card.append(h('div', { class: 'tag' }, T(c.tag)), h('h3', {}, T(c.t)));
+    c.p.forEach(function (p) { card.append(h('p', {}, T(p))); });
+    g.append(card);
+  });
+  el.append(g);
+  el.append(h('h3', {}, T(PRINC.vtitle)));
+  var ul = h('ul', { class: 'verdicts' });
+  VERDICTS.forEach(function (v) {
+    var txt = T(v[2]);
+    var i = txt.indexOf(':');
+    ul.append(h('li', {}, h('span', { class: 'code sev' + v[3] }, txt.slice(0, i)), h('span', { class: 'd' }, txt.slice(i + 1).trim())));
+  });
+  el.append(ul);
+  el.append(h('p', { class: 'p' }, T(PRINC.vnote)));
+}
+
+function renderLevels(el) {
+  var g = h('div', { class: 'grid two' });
+  LEVELS.forEach(function (lv) {
+    var card = h('div', { class: 'card' });
+    card.append(h('div', { class: 'tag' }, lv.id + ' · ' + T(lv.tag)));
+    var dl = h('dl', { class: 'kv' });
+    ['what', 'when', 'perm', 'cost'].forEach(function (k) { dl.append(h('dt', {}, T(LV_LABELS[k])), h('dd', {}, T(lv[k]))); });
+    card.append(dl);
+    g.append(card);
+  });
+  el.append(g);
+}
+
+function renderSuites(el) {
+  var lg = h('ul', { class: 'legend' });
+  [['live', 'lg-live'], ['build', 'lg-build'], ['plan', 'lg-plan']].forEach(function (x) {
+    lg.append(h('li', {}, h('span', { class: 'chip ' + x[0] }, h('span', { 'aria-hidden': 'true' }, { live: '●', build: '◐', plan: '○' }[x[0]])), h('span', {}, U(x[1]))));
+  });
+  lg.append(h('li', {}, h('span', { class: 'chip warn' }, h('span', { 'aria-hidden': 'true' }, '!')), h('span', {}, T({
+    en: 'not measured yet: built, but its real measurement could not run', hu: 'még nem mért: megépült, de a valódi mérése még nem futhatott' }))));
+  el.append(lg);
+  ['product', 'process'].forEach(function (k) {
+    var grp = SUITES[k];
+    el.append(h('h3', {}, T(grp.title)));
+    var g = h('div', { class: 'grid' });
+    grp.items.forEach(function (s) {
+      var card = h('div', { class: 'card plain' });
+      card.append(h('div', { class: 'suite-head' }, h('span', { class: 'id' }, s.id), h('span', { class: 'lvl' }, s.lv), chip(s.st)));
+      card.append(h('h3', {}, T(s.t)), h('p', { style: 'margin-top:6px;color:var(--soft);font-size:14.5px' }, T(s.d)));
+      g.append(card);
+    });
+    el.append(g);
+  });
+}
+
+function renderProcess(el) {
+  PROCESS.paras.forEach(function (p) { el.append(h('p', { class: 'p' }, T(p))); });
+  var ol = h('ol', { class: 'steps' });
+  GATES.forEach(function (s) {
+    var li = h('li', { class: s.cls });
+    li.append(h('span', { class: 'st' }, T(s.n) + ' · ' + T(s.t)));
+    if (s.ev) { li.append(h('span', { class: 'ev' }, '▶ ' + s.ev)); }
+    li.append(h('span', { class: 'ds' }, T(s.d)));
+    ol.append(li);
+  });
+  el.append(ol);
+  el.append(h('h3', {}, T(PROCESS.rules.title)));
+  el.append(h('ul', { class: 'plainlist', style: 'padding-left:20px;max-width:80ch' }, PROCESS.rules.items.map(function (i) { return html('li', { style: 'margin-top:8px' }, T(i)); })));
+  el.append(h('p', { class: 'callout' }, T(PROCESS.pageNote)));
+}
+
+function renderSafety(el) {
+  var g = h('div', { class: 'grid' });
+  SAFETY.forEach(function (s) {
+    g.append(h('div', { class: 'card plain' }, h('h3', {}, T(s.t)), h('p', { style: 'margin-top:6px;color:var(--soft);font-size:14.5px' }, T(s.d))));
+  });
+  el.append(g);
+}
+
+function renderResults(el) {
+  var g = h('div', { class: 'grid two res' });
+  RESULTS.forEach(function (r, i) {
+    var card = h('div', { class: 'card' });
+    card.append(h('div', { class: 'tag' }, '#' + (i + 1)), h('h3', {}, T(r.t)));
+    if (r.nums) { card.append(h('ul', { class: 'nums' }, r.nums.map(function (n) { return h('li', {}, h('b', {}, n.v), T(n.l)); }))); }
+    r.what.forEach(function (w) { card.append(h('p', { class: 'what', style: 'margin-top:10px' }, T(w))); });
+    card.append(html('p', { class: 'learn' }, '<b>' + T(RES_LABELS.learn) + ':</b> ' + T(r.learn)));
+    g.append(card);
+  });
+  el.append(g);
+}
+
+function renderNow(el) {
+  el.append(h('p', {}, h('span', { class: 'now' }, NOW.date, h('span', {}, T(NOW.asof)))));
+  el.append(h('ul', { style: 'padding-left:20px;max-width:80ch' }, NOW.items.map(function (i) { return h('li', { style: 'margin-top:8px' }, T(i)); })));
+  el.append(h('p', { class: 'p' }, T(NOW.live)));
+  el.append(h('a', { class: 'btn', href: '/' }, U('btn-live')));
+}
+
+function renderToc() {
+  var ul = $('#toc');
+  ul.textContent = '';
+  SECTIONS.forEach(function (s, i) {
+    ul.append(h('li', {}, h('a', { href: '#' + s[0] }, (i + 1) + ' · ' + U(s[1]))));
+  });
+}
+
+function renderAll() {
+  [['#c-what', renderWhat], ['#c-principles', renderPrinciples], ['#c-levels', renderLevels], ['#c-suites', renderSuites],
+   ['#c-process', renderProcess], ['#c-safety', renderSafety], ['#c-results', renderResults], ['#c-now', renderNow]].forEach(function (x) {
+    var el = $(x[0]);
+    el.textContent = '';
+    x[1](el);
+  });
+  $('#honest').innerHTML = T(HONEST);
+  renderToc();
+}
+
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'hu' ? "B'Commander · Eval-vezérelt fejlesztés" : "B'Commander · Eval-driven development";
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = U(el.getAttribute('data-t')); });
+  document.querySelectorAll('[data-ta]').forEach(function (el) { el.setAttribute('aria-label', U(el.getAttribute('data-ta'))); });
+  document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG ? 'true' : 'false'); });
+  renderAll();
+}
+
+document.querySelectorAll('.lang button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    LANG = b.getAttribute('data-lang');
+    try { window.localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* nem baj */ }
+    applyStatic();
+  });
+});
+applyStatic();
+</script>
+</body>
+</html>
