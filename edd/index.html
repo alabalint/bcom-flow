@@ -255,8 +255,8 @@ var UI = {
 };
 
 var HONEST = {
-  en: '<b>Honest status:</b> the evaluation framework (BC-018) is still being built on its own development branch and has <b>not been merged into the main line yet</b>. The measurements below were taken on that branch. No baseline has been recorded yet, and the final approval gates for this item have not been passed.',
-  hu: '<b>Őszinte állapot:</b> a mérési keret (BC-018) még a saját fejlesztési ágán épül, és <b>még nincs beolvasztva a főágba</b>. Az alábbi mérések ezen az ágon készültek. Alapvonal még nem rögzült, és a tétel záró kapui még nem teltek le.'
+  en: '<b>Honest status:</b> the evaluation framework (BC-018) was <b>merged into the main line on 7 December 2026</b>, after all four gates (specification, design, quality, merge) were approved by the user. The first baselines are recorded for eight suites. Not yet measured: the agent-run suite for the QA-runner role (the command-line client is not signed in), and the UI-level and remaining role suites are still planned.',
+  hu: '<b>Őszinte állapot:</b> a mérési keret (BC-018) <b>2026. december 7-én beolvasztva a főágba</b>, miután a user mind a négy kaput (specifikáció, terv, minőség, beolvasztás) elfogadta. Az első alapvonalak nyolc készletre rögzültek. Még nem mért: a QA-futtató szerep ügynökös készlete (a parancssori kliens nincs bejelentkezve), a felületi és a többi szerep-készlet pedig még tervezett.'
 };
 
 var SECTIONS = [
@@ -603,27 +603,53 @@ var RESULTS = [
         hu: 'A QA-futtató szerep E3-gépezete megépült és tesztelt (55 teszt), de a próbafutás nem tudott mérni: a parancssori kliens nem volt bejelentkezve. Az ítélet ezért „nem mért”, nem „sikeres”.' }
     ],
     learn: { en: 'The "zero is never green" rule applied to our own work: we report the gap instead of a guess.',
-             hu: 'A „nulla nem zöld” szabály a saját munkánkra is érvényes: becslés helyett a hiányt jelentjük.' } }
+             hu: 'A „nulla nem zöld” szabály a saját munkánkra is érvényes: becslés helyett a hiányt jelentjük.' } },
+  { t: { en: 'The fix was measured by the same suite that found the leaks', hu: 'A javítást ugyanaz a készlet mérte, amelyik a szivárgást találta' },
+    nums: [
+      { v: '1200', l: { en: 'cases', hu: 'eset' } },
+      { v: '963', l: { en: 'clean', hu: 'tiszta' } },
+      { v: '237', l: { en: 'known limitation (unchanged)', hu: 'ismert korlát (változatlan)' } },
+      { v: '0', l: { en: 'violations (was 21)', hu: 'sértés (volt 21)' } }
+    ],
+    what: [
+      { en: 'Item BC-021 fixed both leak classes in the product: one rule decides where the user part of a server address ends, and a pasted or typed address now leaves the password in its own field. It passed all four gates on 6 and 7 December; 1033 unit tests and 15 UI tests are green.',
+        hu: 'A BC-021 tétel mindkét szivárgási osztályt kijavította a termékben: egyetlen szabály dönt arról, hol ér véget a szerver-cím felhasználói része, és a beillesztett vagy gépelt cím a jelszót a saját mezőjében hagyja. Mind a négy kaput átment 12-06-án és 12-07-én; 1033 egységteszt és 15 UI-teszt zöld.' },
+      { en: 'The same secret-fuzz suite, with the same seed and the same controls (positive control 54 of 54, the broken variant still caught), now reports 0 violations in 1200 cases. A regression test replays the 21 originally leaking cases. The first baseline of this suite was therefore recorded in a clean state.',
+        hu: 'Ugyanaz a titok-fuzz készlet, ugyanazzal a seeddel és kontrollokkal (pozitív kontroll 54/54, az elrontott változatot továbbra is elkapja) most 1200 esetben 0 sértést jelent. Egy regressziós teszt újrajátssza az eredetileg szivárgó 21 esetet. A készlet első alapvonala ezért tiszta állapotban rögzült.' }
+    ],
+    learn: { en: 'The measurement that found the problem is also the proof of the fix, and a generated, seeded scenario list keeps guarding it afterwards.',
+             hu: 'A problémát megtaláló mérés egyben a javítás bizonyítéka is, és a generált, seedelt forgatókönyv-lista utána is őrzi.' } },
+  { t: { en: 'The framework caught slips in our own process', hu: 'A keret a saját folyamatunk botlásait is elkapta' },
+    nums: [
+      { v: '8', l: { en: 'first baselines recorded', hu: 'első alapvonal rögzítve' } },
+      { v: '1', l: { en: 'bug found in the baseline command at its first real use', hu: 'hiba a baseline-parancsban az első valódi használatnál' } }
+    ],
+    what: [
+      { en: 'The conductor linter, run on the recent history, flagged real slips in the coordinating role’s own commits: an integration log line that wrote the full test result in a different wording than the rule expects, a merge message carrying the wrong item number, and a log commit whose subject reads like a merge. None changed any product code; they became part of the linter’s first baseline.',
+        hu: 'A Karmester-linter a friss történeten valódi botlásokat jelzett a koordináló szerep saját commitjaiban: egy integrációs napló-sor a teljes teszteredményt a szabálytól eltérő szóalakkal írta, egy beolvasztó üzenet téves tételszámot hordozott, és egy napló-commit tárgya beolvasztásnak látszott. Egyik sem érintett termékkódot; a linter első alapvonalának részévé váltak.' },
+      { en: 'Recording the baselines also exposed a bug in the framework itself: the baseline command read the working-tree state after it had written the baseline file, so every baseline-change record claimed a dirty tree, and the framework’s own self-test refused it. It was fixed with two regression tests and the baselines were recorded again, one suite per commit.',
+        hu: 'Az alapvonalak rögzítése magában a keretben is hibát tárt fel: a baseline-parancs az alapvonal-fájl kiírása után olvasta a munkafa állapotát, így minden alapvonal-változás rekordja piszkos fát jelzett, és a keret saját önteszje visszautasította. Két regressziós teszttel javítva, az alapvonalakat készletenként egy commitban újra rögzítettük.' }
+    ],
+    learn: { en: 'A measuring tool has to be measured on real use too; the first honest run is where its own mistakes show up.',
+             hu: 'A mérőeszközt is mérni kell valódi használatban; az első őszinte futás az, ahol a saját hibái előbukkannak.' } }
 ];
 var RES_LABELS = { learn: { en: 'What we learned', hu: 'Mit tanultunk' } };
 
 /* 8. Állapot */
 var NOW = {
-  date: '2026-12-06',
-  asof: { en: 'Snapshot of the status log, 6 December 2026', hu: 'Az állapotnapló pillanatképe, 2026. december 6.' },
+  date: '2026-12-07',
+  asof: { en: 'Snapshot of the status log, 7 December 2026', hu: 'Az állapotnapló pillanatképe, 2026. december 7.' },
   items: [
-    { en: 'The framework item (BC-018) is in development on its own branch. All 15 planned tasks, plus two follow-ups (parallel eval runs, and the chaos-grader fix), are merged into that branch. It is still not merged into the main line, and the gates G3 (quality) and G4 (merge) are still ahead.',
-      hu: 'A mérési keret tétele (BC-018) a saját ágán fejlesztés alatt áll. Mind a 15 tervezett feladata, valamint két utókövető (párhuzamos eval-futások, a káosz-pontozó javítása) beolvasztva az ágba. A főágba még nincs beolvasztva, a G3 (minőség) és a G4 (beolvasztás) kapu még hátra van.' },
-    { en: 'The full unit-test run at the last integration: 1154 of 1154 green (7 skipped), counted with the corrected summary logic, so not comparable with the older figure of about 996.',
-      hu: 'A teljes egységteszt-futás az utolsó integrációnál: 1154 / 1154 zöld (7 kihagyott), a javított összegző logikával számolva, ezért nem összevethető a korábbi, kb. 996-os számmal.' },
-    { en: 'Measuring suites: A, K, QRS, PRIV, P4h (static), and P1, P1s, P2 (product, first real runs done on a quiet machine). QR (agent-run) is defined, but its real agent measurement has not happened because the agent client is not signed in. The E2 suites and the remaining role suites (QA, D, B, DC) are planned.',
-      hu: 'Mérő készletek: A, K, QRS, PRIV, P4h (statikus), valamint P1, P1s, P2 (termék, az első valódi futás csendes gépen megvolt). A QR (ügynökös) definiált, de a valódi ügynökös mérés nem történt meg, mert az ügynök-kliens nincs bejelentkezve. Az E2-készletek és a többi szerep-készlet (QA, D, B, DC) tervezett.' },
-    { en: 'No baseline has been recorded yet; the first real runs are not baselines. Open results: the secret-fuzz suite shows 21 violations (the product fix is item BC-021), and the performance suite shows the small-file copy speed below target and a noise rule to revisit.',
-      hu: 'Alapvonal még nem rögzült; az első valódi futások nem alapvonalak. Nyitott eredmények: a titok-fuzz 21 sértést mutat (a termékjavítás a BC-021 tétel), a teljesítmény-eval pedig a kis fájlok másolási sebességét a célon alul, és egy felülvizsgálandó zaj-szabályt.' },
-    { en: 'Item BC-021 (fixing both secret-leak classes in the product) has its specification (19 acceptance criteria) approved at the first gate and its design written (five tasks); it waits for the second gate. QA of item BC-018 is done: five tickets, the main one being the gap in the chaos suite’s scenario list described above, now fixed and re-measured.',
-      hu: 'A BC-021 tétel (mindkét titok-szivárgási osztály javítása a termékben) specifikációja (19 elfogadási kritérium) az első kapun elfogadva, a terve megírva (öt feladat); a második kapura vár. A BC-018 QA-ja kész: öt hibajegy, a fő a fent leírt hiány a káosz-készlet forgatókönyv-listájában, ez most javítva és újramérve.' },
-    { en: 'Next: record the first baselines (by the Conductor, alone, on a quiet machine, with the user deciding about the open findings), then QA, the quality gate (G3) and the merge (G4); and, in parallel, the BC-021 design, development and QA.',
-      hu: 'Következik: az első alapvonalak rögzítése (a Karmester által, egyedül, csendes gépen, a nyitott leletekről a user dönt), majd a QA, a minőségi kapu (G3) és a beolvasztás (G4); valamint, párhuzamosan, a BC-021 terve, fejlesztése és QA-ja.' }
+    { en: 'The framework item (BC-018) is merged into the main line (7 December 2026) after all four gates; all its planned tasks and follow-ups, the documentation and the first baselines are in. The full unit-test run on the main line: 1249 of 1249 green (7 skipped), and the framework’s own self-test: 442 of 442.',
+      hu: 'A mérési keret tétele (BC-018) beolvasztva a főágba (2026. december 7.), mind a négy kapu után; a tervezett feladatai és az utókövetők, a dokumentáció és az első alapvonalak benne vannak. A teljes egységteszt-futás a főágon: 1249 / 1249 zöld (7 kihagyott), és a keret saját önteszje: 442 / 442.' },
+    { en: 'Measuring suites with a recorded baseline: A, K, PRIV, P4h, QRS (static), and P1 (chaos: 551 cases, 0 violations), P1s (secret fuzz: 1200 cases, 0 violations), P2 (performance). The agent-run QR suite is defined, but its real agent measurement has not happened because the agent client is not signed in. The UI-level and the remaining role suites (QA, D, B, DC) are planned.',
+      hu: 'Rögzített alapvonallal mérő készletek: A, K, PRIV, P4h, QRS (statikus), valamint P1 (káosz: 551 eset, 0 sértés), P1s (titok-fuzz: 1200 eset, 0 sértés), P2 (teljesítmény). Az ügynökös QR készlet definiált, de a valódi ügynökös mérés nem történt meg, mert az ügynök-kliens nincs bejelentkezve. A felületi és a többi szerep-készlet (QA, D, B, DC) tervezett.' },
+    { en: 'Open result: the performance suite stays red on one measure, copying 10 000 small files, which runs at 0.17 of the system tool’s speed against a target of 0.8. It is recorded as a known regression and has its own item (BC-022). All other performance measures are within target, and the earlier noise rule now lets the cancel reaction (0.5 ms) count.',
+      hu: 'Nyitott eredmény: a teljesítmény-készlet egy mérőszámon piros marad, 10 000 kis fájl másolásán, amely a rendszer eszközének 0,17-szeres sebességén fut a 0,8-as célhoz képest. Ismert regresszióként rögzítve, saját tétele van (BC-022). Az összes többi teljesítmény-mérőszám a célon belül van, és a korábbi zaj-szabály most már beszámítja a megszakítás-reakciót (0,5 ms).' },
+    { en: 'Item BC-021 (fixing both secret-leak classes in the product) is done and merged into the main line the same day: the secret fuzz now finds 0 violations in 1200 cases (it found 21), with 1033 unit tests and 15 UI tests green.',
+      hu: 'A BC-021 tétel (mindkét titok-szivárgási osztály javítása a termékben) kész, és ugyanazon a napon beolvasztva a főágba: a titok-fuzz most 1200 esetben 0 sértést talál (21-et talált), 1033 egységteszt és 15 UI-teszt zöld.' },
+    { en: 'Next: the first agent-run measurement (needs the user’s sign-in of the command-line client), the small-file copy speed (BC-022), and the next slices of the suites that are still planned.',
+      hu: 'Következik: az első ügynökös mérés (a parancssori kliens bejelentkeztetése a usertől), a kis fájlok másolási sebessége (BC-022), és a még tervezett készletek következő szeletei.' }
   ],
   live: { en: 'For the current state of every item in progress, open the live process page.', hu: 'Minden folyamatban lévő tétel pillanatnyi állásáért nyisd meg az élő folyamatoldalt.' }
 };
