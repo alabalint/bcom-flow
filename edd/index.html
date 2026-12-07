@@ -193,10 +193,11 @@ footer p + p { margin-top: 6px; }
   <section id="s-principles"><h2><span class="n">2</span><span data-t="h-principles"></span></h2><p class="sec-lead" data-t="l-principles"></p><div class="body" id="c-principles"></div></section>
   <section id="s-levels"><h2><span class="n">3</span><span data-t="h-levels"></span></h2><p class="sec-lead" data-t="l-levels"></p><div class="body" id="c-levels"></div></section>
   <section id="s-suites"><h2><span class="n">4</span><span data-t="h-suites"></span></h2><p class="sec-lead" data-t="l-suites"></p><div class="body" id="c-suites"></div></section>
-  <section id="s-process"><h2><span class="n">5</span><span data-t="h-process"></span></h2><p class="sec-lead" data-t="l-process"></p><div class="body" id="c-process"></div></section>
-  <section id="s-safety"><h2><span class="n">6</span><span data-t="h-safety"></span></h2><p class="sec-lead" data-t="l-safety"></p><div class="body" id="c-safety"></div></section>
-  <section id="s-results"><h2><span class="n">7</span><span data-t="h-results"></span></h2><p class="sec-lead" data-t="l-results"></p><div class="body" id="c-results"></div></section>
-  <section id="s-now"><h2><span class="n">8</span><span data-t="h-now"></span></h2><p class="sec-lead" data-t="l-now"></p><div class="body" id="c-now"></div></section>
+  <section id="s-solution"><h2><span class="n">5</span><span data-t="h-solution"></span></h2><p class="sec-lead" data-t="l-solution"></p><div class="body" id="c-solution"></div></section>
+  <section id="s-process"><h2><span class="n">6</span><span data-t="h-process"></span></h2><p class="sec-lead" data-t="l-process"></p><div class="body" id="c-process"></div></section>
+  <section id="s-safety"><h2><span class="n">7</span><span data-t="h-safety"></span></h2><p class="sec-lead" data-t="l-safety"></p><div class="body" id="c-safety"></div></section>
+  <section id="s-results"><h2><span class="n">8</span><span data-t="h-results"></span></h2><p class="sec-lead" data-t="l-results"></p><div class="body" id="c-results"></div></section>
+  <section id="s-now"><h2><span class="n">9</span><span data-t="h-now"></span></h2><p class="sec-lead" data-t="l-now"></p><div class="body" id="c-now"></div></section>
 </main>
 
 <footer>
@@ -227,7 +228,9 @@ var UI = {
   'h-levels': { en: 'Four levels: E0 to E3', hu: 'Négy szint: E0-tól E3-ig' },
   'l-levels': { en: 'The more a level costs or touches, the more carefully it is permitted.', hu: 'Minél többe kerül vagy minél többhöz nyúl egy szint, annál körültekintőbb az engedélye.' },
   'h-suites': { en: 'Two layers and their suites', hu: 'Két réteg és a készletek' },
-  'l-suites': { en: 'A suite is the set of cases for one area, scored by one grader. Status is given as of the snapshot date in section 8.', hu: 'A készlet (suite) egy terület esetei egyetlen pontozóval. Az állapot a 8. szakasz pillanatkép-dátumára vonatkozik.' },
+  'l-suites': { en: 'A suite is the set of cases for one area, scored by one grader. Status is given as of the snapshot date in section 9.', hu: 'A készlet (suite) egy terület esetei egyetlen pontozóval. Az állapot a 9. szakasz pillanatkép-dátumára vonatkozik.' },
+  'h-solution': { en: 'The finished solution: one run, end to end', hu: 'A kész megoldás: egy futás elejétől a végéig' },
+  'l-solution': { en: 'One entry point, one record per run, one verdict per suite.', hu: 'Egy belépési pont, futásonként egy rekord, készletenként egy ítélet.' },
   'h-process': { en: 'How it fits into the development process', hu: 'Hogyan illeszkedik a fejlesztési folyamatba' },
   'l-process': { en: 'Every backlog item passes four gates, each decided by the user.', hu: 'Minden backlog-tétel négy kapun megy át, mindegyikről a user dönt.' },
   'h-safety': { en: 'Safety: measuring without harm', hu: 'Biztonság: mérés kár nélkül' },
@@ -241,12 +244,12 @@ var UI = {
   'st-plan': { en: 'planned', hu: 'tervezett' },
   'st-warn': { en: 'not measured yet', hu: 'még nem mért' },
   'lg-live': { en: 'measures: the suite is defined and has produced a measurement', hu: 'mér: a készlet definiált és már adott mérést' },
-  'lg-build': { en: 'in progress: being implemented on the BC-018 branch', hu: 'készül: a BC-018 ágán épül' },
+  'lg-build': { en: 'in progress: being implemented', hu: 'készül: épül' },
   'lg-plan': { en: 'planned: defined on paper, not yet running', hu: 'tervezett: leírva, még nem fut' },
   'btn-live': { en: 'Open the live process page', hu: 'Az élő folyamatoldal megnyitása' },
   'foot1': {
-    en: "This is a living document. It describes the evaluation work of item BC-018 as recorded in its status log; it is updated as that work progresses, and the figures in section 7 are snapshots, not a live feed.",
-    hu: "Ez élő dokumentum. A BC-018 tétel mérési munkáját írja le, ahogyan a tétel állapotnaplója rögzíti; a munka előrehaladtával frissül, a 7. szakasz számai pillanatképek, nem élő adatok."
+    en: "This page describes the finished first slice of the evaluation framework (item BC-018, merged on 7 December 2026), as recorded in the item's status log and the versioned result history. It is updated when a later slice lands; the figures in section 8 are snapshots, not a live feed.",
+    hu: "Ez az oldal a mérési keret kész első szeletét írja le (BC-018 tétel, beolvasztva 2026. december 7-én), ahogyan a tétel állapotnaplója és a verziózott eredmény-történet rögzíti. Egy későbbi szelet beérkezésekor frissül; a 8. szakasz számai pillanatképek, nem élő adatok."
   },
   'foot2': {
     en: "Self-contained page: no external fonts, scripts or images, and no analytics. Your language choice is remembered in your browser only.",
@@ -255,13 +258,13 @@ var UI = {
 };
 
 var HONEST = {
-  en: '<b>Honest status:</b> the evaluation framework (BC-018) was <b>merged into the main line on 7 December 2026</b>, after all four gates (specification, design, quality, merge) were approved by the user. The first baselines are recorded for eight suites. Not yet measured: the agent-run suite for the QA-runner role (the command-line client is not signed in), and the UI-level and remaining role suites are still planned.',
-  hu: '<b>Őszinte állapot:</b> a mérési keret (BC-018) <b>2026. december 7-én beolvasztva a főágba</b>, miután a user mind a négy kaput (specifikáció, terv, minőség, beolvasztás) elfogadta. Az első alapvonalak nyolc készletre rögzültek. Még nem mért: a QA-futtató szerep ügynökös készlete (a parancssori kliens nincs bejelentkezve), a felületi és a többi szerep-készlet pedig még tervezett.'
+  en: '<b>Honest status:</b> the first slice of the evaluation framework (BC-018) is <b>finished and in use</b>. It was merged into the main line on 7 December 2026 after all four gates (specification, design, quality, merge) were approved by the user; eight suites measure against recorded baselines. Not yet measured: the agent-run suite for the QA-runner role (the command-line client is not signed in). The UI-level suites and the other role suites belong to later slices and are still planned.',
+  hu: '<b>Őszinte állapot:</b> a mérési keret (BC-018) első szelete <b>elkészült és használatban van</b>. 2026. december 7-én beolvasztva a főágba, miután a user mind a négy kaput (specifikáció, terv, minőség, beolvasztás) elfogadta; nyolc készlet mér rögzített alapvonallal szemben. Még nem mért: a QA-futtató szerep ügynökös készlete (a parancssori kliens nincs bejelentkezve). A felületi és a többi szerep-készlet a későbbi szeletekhez tartozik, és még tervezett.'
 };
 
 var SECTIONS = [
   ['s-what', 'h-what'], ['s-principles', 'h-principles'], ['s-levels', 'h-levels'], ['s-suites', 'h-suites'],
-  ['s-process', 'h-process'], ['s-safety', 'h-safety'], ['s-results', 'h-results'], ['s-now', 'h-now']
+  ['s-solution', 'h-solution'], ['s-process', 'h-process'], ['s-safety', 'h-safety'], ['s-results', 'h-results'], ['s-now', 'h-now']
 ];
 
 /* ======================================================================
@@ -389,16 +392,16 @@ var SUITES = {
     items: [
       { id: 'P1', lv: 'E1', st: 'live',
         t: { en: 'Chaos on the file-operation engine', hu: 'Káosz a fájlművelet-motoron' },
-        d: { en: 'Seeded random scenarios (copy, move, rename, trash, overwrite, cancel) with injected faults such as disk full or an I/O error mid-copy. After each scenario, invariants are checked: nothing is lost, no truncated file is left in place, links survive, the run ends in time. Threshold: zero violations. Its first real run is in section 7.',
-             hu: 'Seedelt véletlen forgatókönyvek (másolás, mozgatás, átnevezés, Kuka, felülírás, megszakítás) beinjektált hibákkal, például megtelt lemezzel vagy félúton fellépő I/O-hibával. Minden forgatókönyv után invariánsokat ellenőrzünk: semmi nem vész el, csonka fájl nem marad a helyén, a linkek megmaradnak, a futás időben véget ér. Küszöb: nulla sértés. Az első valódi futása a 7. szakaszban van.' } },
+        d: { en: 'Seeded random scenarios (copy, move, rename, trash, overwrite, cancel) with injected faults such as disk full or an I/O error mid-copy. After each scenario, invariants are checked: nothing is lost, no truncated file is left in place, links survive, the run ends in time. Threshold: zero violations. Its results are in section 8.',
+             hu: 'Seedelt véletlen forgatókönyvek (másolás, mozgatás, átnevezés, Kuka, felülírás, megszakítás) beinjektált hibákkal, például megtelt lemezzel vagy félúton fellépő I/O-hibával. Minden forgatókönyv után invariánsokat ellenőrzünk: semmi nem vész el, csonka fájl nem marad a helyén, a linkek megmaradnak, a futás időben véget ér. Küszöb: nulla sértés. Az eredménye a 8. szakaszban van.' } },
       { id: 'P1s', lv: 'E1', st: 'live',
         t: { en: 'Secret fuzzing', hu: 'Titok-fuzz' },
-        d: { en: 'Generated passwords are typed key by key and pasted into the connect dialog in six input modes, and the app is then searched, on six surfaces (such as address, saved entry, log), for any fragment of the password. Threshold: zero leaks. Its results are in section 7.',
-             hu: 'Generált jelszavakat billentyűnként begépelünk és beillesztünk a csatlakozás párbeszédablakába hat bemeneti módban, majd hat felületen (például cím, mentett bejegyzés, napló) keressük a jelszó bármely töredékét. Küszöb: nulla szivárgás. Az eredménye a 7. szakaszban van.' } },
+        d: { en: 'Generated passwords are typed key by key and pasted into the connect dialog in six input modes, and the app is then searched, on six surfaces (such as address, saved entry, log), for any fragment of the password. Threshold: zero leaks. Its results are in section 8.',
+             hu: 'Generált jelszavakat billentyűnként begépelünk és beillesztünk a csatlakozás párbeszédablakába hat bemeneti módban, majd hat felületen (például cím, mentett bejegyzés, napló) keressük a jelszó bármely töredékét. Küszöb: nulla szivárgás. Az eredménye a 8. szakaszban van.' } },
       { id: 'P2', lv: 'E1', st: 'live',
         t: { en: 'Performance', hu: 'Teljesítmény' },
-        d: { en: 'Timings with a 5-repeat median. Agreed targets: listing 100 000 items within 5 seconds, copy speed at least 0.8 times that of the system copy tool, with a 20 % tolerance band against the baseline. First quiet-machine run: see section 7; it is not a baseline yet.',
-             hu: 'Időmérés 5 ismétlés mediánjával. Elfogadott célok: 100 000 elem listázása 5 másodpercen belül, másolási sebesség legalább a rendszer másoló eszközének 0,8-szerese, az alapvonalhoz képest 20 %-os sávval. Az első csendes gépes futás a 7. szakaszban; még nem alapvonal.' } },
+        d: { en: 'Timings with a 5-repeat median. Agreed targets: listing 100 000 items within 5 seconds, copy speed at least 0.8 times that of the system copy tool, with a 20 % tolerance band against the baseline. The baseline was recorded on 7 December 2026, with one known regression (small-file copy, item BC-022); see section 8.',
+             hu: 'Időmérés 5 ismétlés mediánjával. Elfogadott célok: 100 000 elem listázása 5 másodpercen belül, másolási sebesség legalább a rendszer másoló eszközének 0,8-szerese, az alapvonalhoz képest 20 %-os sávval. Az alapvonal 2026. december 7-én rögzült, egy ismert regresszióval (kis fájlok másolása, BC-022 tétel); lásd a 8. szakaszt.' } },
       { id: 'P4h', lv: 'E0', st: 'live',
         t: { en: 'Translation coverage', hu: 'Honosítási lefedettség' },
         d: { en: 'Reads the string catalogue and the code: share of translated keys, plural forms, and hard-coded user-visible text. Threshold: 100 % and zero hard-coded strings.',
@@ -450,7 +453,91 @@ var SUITES = {
   }
 };
 
-/* 5. Folyamat */
+/* 5. A kész megoldás */
+var SOLUTION = {
+  paras: [
+    { en: 'The first slice of the framework is finished and in use. Everything goes through one command, scripts/eval.sh. A run measures one or more suites, writes one record per suite, compares it with the accepted baseline and prints one verdict per suite. Nothing is estimated, and nothing that did not run is counted as passed.',
+      hu: 'A keret első szelete elkészült és használatban van. Minden egyetlen parancson megy át, a scripts/eval.sh-n. Egy futás egy vagy több készletet mér, készletenként egy rekordot ír, az elfogadott alapvonalhoz hasonlítja, és készletenként egy ítéletet ad. Semmi nincs becsülve, és ami nem futott le, az nem számít sikeresnek.' }
+  ],
+  runTitle: { en: 'One run, step by step', hu: 'Egy futás, lépésről lépésre' },
+  run: [
+    { t: { en: 'Trigger', hu: 'Indítás' }, ev: 'E0 · E1 · E3', cls: '',
+      d: { en: 'E0 after every integration wave and before each publication; E1 before the quality gate and before a release; E3 when a role file or its model changes. Nothing runs on a timer.',
+           hu: 'E0 minden hullám-integráció után és minden kitétel előtt; E1 a minőségi kapu és a kiadás előtt; E3, ha egy szerep-fájl vagy a modellje változik. Időzített futás nincs.' } },
+    { t: { en: 'Controls', hu: 'Kontrollok' }, ev: null, cls: '',
+      d: { en: 'Each grader first passes its positive and negative control and, where there is one, catches a deliberately broken variant. If a control misbehaves, the suite is invalid and nothing it measured counts.',
+           hu: 'Minden pontozó előbb átmegy a pozitív és a negatív kontrollján, és ahol van, elkapja a szándékosan elrontott változatot. Ha egy kontroll nem a várt módon viselkedik, a készlet érvénytelen, és semmi nem számít, amit mért.' } },
+    { t: { en: 'Cases', hu: 'Esetek' }, ev: null, cls: '',
+      d: { en: 'The cases run from a fixed seed in a throw-away folder, which is checked for leftovers afterwards. Zero cases run means “not measured”.',
+           hu: 'Az esetek rögzített seedből futnak eldobható mappában, amelyet utána maradékra ellenőrzünk. Nulla lefutott eset: „nem mért”.' } },
+    { t: { en: 'Record', hu: 'Rekord' }, ev: null, cls: '',
+      d: { en: 'One file per suite per run: commit, clean or dirty working tree, machine class (chip family, cores, macOS; no names, no paths), the measures, the failing cases with seed and index, and measured tokens, never estimated.',
+           hu: 'Futásonként és készletenként egy fájl: commit, tiszta vagy piszkos munkafa, géposztály (chip-család, magok, macOS; nincs név, nincs útvonal), a mérőszámok, a bukott esetek seeddel és indexszel, és a mért token, soha nem becsült.' } },
+    { t: { en: 'Verdict', hu: 'Ítélet' }, ev: null, cls: '',
+      d: { en: 'The result is compared with the baseline: nine verdicts, the worst one counts. Exit code 0 for ok, new, noisy and cost warning; 1 for violation, regression, invalid and dirty; 3 for a performance-only warning; 4 for not measured.',
+           hu: 'Az eredményt az alapvonalhoz hasonlítjuk: kilenc ítélet, a legsúlyosabb számít. Kilépési kód: 0 rendben, új, zajos és költség-figyelmeztetés esetén; 1 sértésnél, regressziónál, érvénytelennél és piszkosnál; 3 csak teljesítmény-figyelmeztetésnél; 4 nem mértnél.' } },
+    { t: { en: 'Decision', hu: 'Döntés' }, ev: null, cls: 'gate',
+      d: { en: 'Improvement: the Conductor runs baseline accept and commits it. Worsening: baseline loosen, only with the user’s approval written into the status log first. On a violation no one may recommend acceptance.',
+           hu: 'Javulás: a Karmester baseline accept-et futtat és commitol. Rosszabbodás: baseline loosen, csak a user jóváhagyásával, amelyet előbb az állapotnaplóba írunk. Sértésnél senki nem javasolhat elfogadást.' } },
+    { t: { en: 'Publication', hu: 'Kitétel' }, ev: null, cls: '',
+      d: { en: 'export-flow feeds the “Evals” section of the process page from the history only. The privacy gate scans everything before it goes out, and nothing is published if it cannot run.',
+           hu: 'Az export-flow a folyamatoldal „Evalok” szakaszát csak a történetből táplálja. Az adatvédelmi kapu kitétel előtt mindent átvizsgál, és ha nem tud lefutni, nincs kitétel.' } }
+  ],
+  cmdTitle: { en: 'The toolbox', hu: 'Az eszköztár' },
+  cmdHead: [{ en: 'Command', hu: 'Parancs' }, { en: 'What it does', hu: 'Mit csinál' }],
+  cmds: [
+    ['scripts/eval.sh E0', { en: 'Static suites, no build: the runner’s self-test, the definitions, every control, then A, K, P4h, PRIV and QRS. About a minute.',
+                             hu: 'Statikus készletek, build nélkül: a futtató önteszte, a definíciók, minden kontroll, majd A, K, P4h, PRIV és QRS. Nagyjából egy perc.' }],
+    ['scripts/eval.sh E1', { en: 'Product suites P1 (chaos), P1s (secret fuzz) and P2 (performance) through the unit-test runner, in a throw-away test root. --release runs P1 with 5000 scenarios; --replay P1:<seed>:<index> replays one scenario exactly.',
+                             hu: 'A P1 (káosz), P1s (titok-fuzz) és P2 (teljesítmény) termék-készletek az egységteszt-futtatón át, eldobható teszt-gyökérben. A --release a P1-et 5000 forgatókönyvvel futtatja; a --replay P1:<seed>:<index> egy forgatókönyvet pontosan visszajátszik.' }],
+    ['scripts/eval.sh E2', { en: 'UI-level suites. None is active yet, so it always reports “not measured” (exit code 4).',
+                             hu: 'Felületi készletek. Még egy sem aktív, ezért mindig „nem mért”-et jelez (kilépési kód 4).' }],
+    ['scripts/eval.sh E3', { en: 'Agent-run role suites (now QR) in a scratch copy outside the repository, up to one million tokens per run. Needs the command-line client to be signed in.',
+                             hu: 'Ügynökkel futó szerep-készletek (most a QR) a tárolón kívüli scratch-másolatban, futásonként legfeljebb egymillió tokenig. A parancssori kliens bejelentkezése kell hozzá.' }],
+    ['scripts/eval.sh report', { en: 'A readable report of one run: a one-screen summary, then the failing cases with their seed and the command that replays them.',
+                                 hu: 'Egy futás olvasható jelentése: egy képernyőnyi összegzés, utána a bukott esetek a seedjükkel és az újrajátszó paranccsal.' }],
+    ['scripts/eval.sh baseline accept | loosen', { en: 'Records or raises a baseline; loosening takes a written reason and the user’s approving log line.',
+                                                    hu: 'Alapvonalat rögzít vagy emel; a lazításhoz írásos indok és a user jóváhagyó naplósora kell.' }],
+    ['scripts/eval.sh export-flow', { en: 'The data behind the “Evals” section of the process page, taken from the history only.',
+                                      hu: 'A folyamatoldal „Evalok” szakaszának adata, csak a történetből.' }],
+    ['scripts/eval.sh selftest', { en: 'The framework’s own Python tests (443 at the last run).',
+                                   hu: 'A keret saját Python-tesztjei (443 az utolsó futáskor).' }],
+    ['--dry', { en: 'On every level: a rehearsal that writes no history. Developers run evals only this way.',
+                hu: 'Minden szinten: próbafutás, amely nem ír történetet. A fejlesztők evalt csak így futtatnak.' }]
+  ],
+  filesTitle: { en: 'Where things live', hu: 'Hol mi található' },
+  filesHead: [{ en: 'Where', hu: 'Hol' }, { en: 'What it holds', hu: 'Mi van benne' }],
+  files: [
+    ['evals/suites/<ID>.json', { en: 'The definition of a suite: layer, level, measures with thresholds, status. 15 definitions: 8 measuring, 1 built but not yet measured (QR), 6 planned.',
+                                 hu: 'Egy készlet definíciója: réteg, szint, küszöbös mérőszámok, állapot. 15 definíció: 8 mér, 1 megépült de még nem mért (QR), 6 tervezett.' }],
+    ['evals/graders/', { en: 'The graders, written as code, each with its controls.', hu: 'A pontozók kódként, mindegyik a kontrolljaival.' }],
+    ['evals/cases/', { en: 'Recorded cases: log samples, designs with planted errors, saved failing scenarios, known limitations.', hu: 'Rögzített esetek: naplóminták, elültetett hibás tervek, elmentett bukott forgatókönyvek, ismert korlátok.' }],
+    ['Tests/BCommanderTests/Evals/', { en: 'The Swift side of the product suites (P1, P1s, P2) and their support code.', hu: 'A termék-készletek (P1, P1s, P2) Swift oldala és a segédkódjuk.' }],
+    ['evals/history/<suite>/<runId>.json', { en: 'The versioned record of every real run. Only the Conductor commits it.', hu: 'Minden valódi futás verziózott rekordja. Csak a Karmester commitolja.' }],
+    ['evals/baselines/<suite>.json', { en: 'The accepted result per suite; eight were recorded on 7 December 2026.', hu: 'Készletenként az elfogadott eredmény; nyolc rögzült 2026. december 7-én.' }],
+    ['build/evals/', { en: 'Raw output, rehearsals and reports. Not versioned.', hu: 'Nyers kimenet, próbafutások és jelentések. Nem verziózott.' }],
+    ['evals/tests/', { en: 'The framework’s own self-tests.', hu: 'A keret saját önteszjei.' }]
+  ],
+  loopTitle: { en: 'From finding to fix', hu: 'A leletől a javításig' },
+  loop: {
+    en: 'The loop, as it actually ran: the secret fuzz found 21 leaks → the finding became item BC-021 → the fix passed its four gates → the same suite, with the same seed, reported 0 violations → a regression test now replays the 21 cases → the first baseline of the suite was recorded clean. A failing chaos scenario is kept the same way: its seed and index are saved under evals/cases/P1/found/, and it runs in every later run.',
+    hu: 'A kör, ahogyan valóban lefutott: a titok-fuzz 21 szivárgást talált → a lelet a BC-021 tétel lett → a javítás átment a négy kapun → ugyanez a készlet, ugyanazzal a seeddel 0 sértést jelzett → egy regressziós teszt most újrajátssza a 21 esetet → a készlet első alapvonala tisztán rögzült. A bukott káosz-forgatókönyvet ugyanígy őrizzük meg: a seedje és az indexe az evals/cases/P1/found/ alá kerül, és onnantól minden futásban lefut.'
+  },
+  rolesTitle: { en: 'Who does what', hu: 'Ki mit csinál' },
+  rolesHead: [{ en: 'Role', hu: 'Szerep' }, { en: 'With the evals', hu: 'Az evalokkal' }],
+  roles: [
+    [{ en: 'Developer', hu: 'Fejlesztő' }, { en: 'Runs evals only as a rehearsal (--dry), writes cases and graders with their self-tests, and never commits history or baselines.',
+                                            hu: 'Evalt csak próbafutásként futtat (--dry), eseteket és pontozókat ír az önteszjeikkel, és soha nem commitol történetet vagy alapvonalat.' }],
+    [{ en: 'QA', hu: 'QA' }, { en: 'Runs the product evals before the quality gate and writes the “Product evals” section of the QA report. Every regression is marked fixed or waiting for the user; every medium-or-worse ticket gets an eval case or a written reason.',
+                               hu: 'A minőségi kapu előtt futtatja a termék-evalokat, és megírja a QA-jelentés „Termék-evalok” szakaszát. Minden regresszió „javítva” vagy „a user döntésére vár” jelölést kap; minden legalább közepes jegy eval-esetet vagy írásos indoklást.' }],
+    [{ en: 'Conductor', hu: 'Karmester' }, { en: 'Runs the static evals after every wave and the product evals when triggered, commits history and baselines, and updates and publishes the process page.',
+                                            hu: 'Minden hullám után futtatja a statikus evalokat, a triggerekre a termék-evalokat, commitolja a történetet és az alapvonalakat, és frissíti és kiteszi a folyamatoldalt.' }],
+    [{ en: 'The user', hu: 'A user' }, { en: 'Decides at the four gates, approves any loosening of a baseline and any token budget above one million, and signs in the agent client for the agent-run suites.',
+                                         hu: 'Dönt a négy kapunál, jóváhagy minden alapvonal-lazítást és minden egymillió feletti token-keretet, és bejelentkezteti az ügynök-klienst az ügynökös készletekhez.' }]
+  ]
+};
+
+/* 6. Folyamat */
 var GATES = [
   { n: 'G1', cls: 'gate', ev: null,
     t: { en: 'Specification approved', hu: 'A specifikáció elfogadva' },
@@ -487,8 +574,8 @@ var PROCESS = {
     ]
   },
   pageNote: {
-    en: 'The process page gets its own "Evals" section: the last value, threshold, baseline and verdict per suite, a short trend, and an honest list of what has not been measured yet. That section has been written on the BC-018 branch and appears on the live page after the merge.',
-    hu: 'A folyamatoldal saját „Evalok” szakaszt kap: készletenként az utolsó érték, a küszöb, az alapvonal és az ítélet, rövid trend, és őszinte lista arról, amit még nem mértünk. A szakasz megíródott a BC-018 ágán, és a beolvasztás után jelenik meg az élő oldalon.'
+    en: 'The process page has its own "Evals" section, fed from the recorded history: the last value, threshold, baseline and verdict per suite, a short trend, and an honest list of what has not been measured yet. It went live with the merge on 7 December 2026.',
+    hu: 'A folyamatoldalnak saját „Evalok” szakasza van, a rögzített történetből táplálva: készletenként az utolsó érték, a küszöb, az alapvonal és az ítélet, rövid trend, és őszinte lista arról, amit még nem mértünk. A beolvasztással, 2026. december 7-én élesedett.'
   }
 };
 
@@ -523,8 +610,8 @@ var RESULTS = [
       { en: '17 cases: a password starting with "@", typed key by key into the address field. At the first "@" the address parser takes an empty password and drops the rest, so the password stays in the address, the user name and the log. 4 cases: a password made only of digits followed by "/", with no "@"; it is read as host and port, so the password lands in the path.',
         hu: '17 eset: „@”-cal kezdődő jelszó, billentyűnként a címmezőbe gépelve. Az első „@”-nál a címértelmező üres jelszót emel ki és elejti a folytatást, így a jelszó a címben, a felhasználónévben és a naplóban marad. 4 eset: csupa számjegyből álló jelszó, utána „/”, „@” nélkül; gépnév:port-nak olvassa, így a jelszó az útvonalba kerül.' }
     ],
-    learn: { en: 'A hand-written test had not covered these input shapes; generated, seeded scenarios did. The rule that follows: with a violation the QA role cannot recommend acceptance, so the first baseline for this suite can only be recorded in the state "violation", and the user decides. The fix has become its own item (BC-021): by the user\'s decision both leak classes are to be fixed in the product. Its specification is written and was approved at the first gate; the design is being written, and nothing is fixed yet.',
-             hu: 'Kézzel írt teszt ezeket a bemeneti alakokat nem fedte; a generált, seedelt forgatókönyvek igen. Ebből szabály következik: sértésnél a QA nem javasolhat elfogadást, ezért a készlet első alapvonala csak „sértés” állapotban rögzíthető, és a user dönt. A javítás külön tétel lett (BC-021): a user döntése szerint mindkét szivárgási osztályt a termékben javítjuk. A specifikáció megvan és az első kapun elfogadva; a terv készül, javítás még nincs.' } },
+    learn: { en: 'A hand-written test had not covered these input shapes; generated, seeded scenarios did. The rule that follows: with a violation the QA role cannot recommend acceptance, so the first baseline for this suite can only be recorded in the state "violation", and the user decides. The fix has become its own item (BC-021): by the user\'s decision both leak classes are to be fixed in the product. It passed all four gates on 6 and 7 December, and the same suite now reports 0 violations (result 9).',
+             hu: 'Kézzel írt teszt ezeket a bemeneti alakokat nem fedte; a generált, seedelt forgatókönyvek igen. Ebből szabály következik: sértésnél a QA nem javasolhat elfogadást, ezért a készlet első alapvonala csak „sértés” állapotban rögzíthető, és a user dönt. A javítás külön tétel lett (BC-021): a user döntése szerint mindkét szivárgási osztályt a termékben javítjuk. Mind a négy kaput átment 12-06-án és 12-07-én, és ugyanez a készlet most 0 sértést jelent (9. eredmény).' } },
   { t: { en: 'The test summary script had been miscounting', hu: 'A tesztösszegző szkript rosszul számolt' },
     nums: [
       { v: '967 → 1022', l: { en: 'tests actually run in the first version, BC-001 (+4 skipped)', hu: 'valójában lefutott teszt az első verziónál, BC-001 (+4 kihagyott)' } },
@@ -570,11 +657,11 @@ var RESULTS = [
     what: [
       { en: 'On a busy machine the first run measured 5.6 s for listing 100 000 items, above the 5 s target. On a quiet machine, run alone, it is 4.1 s, within the target: the earlier figure was caused by the load.',
         hu: 'Terhelt gépen az első futás 5,6 s-ot mért 100 000 elem listázására, az 5 s-os cél felett. Csendes gépen, egyedül futtatva 4,1 s, a célon belül: a korábbi szám a terhelés műve volt.' },
-      { en: 'Real finding: copying 10 000 small files is stably about 4.6 times slower than the system copy tool (ratio 0.22 against a target of 0.8; samples 0.17 to 0.22). Copying a single 1 GiB file is on par (ratio 1.05). The cancel-reaction measurement is below a millisecond, so the "slowest over 1.5 times the fastest" noise rule always calls it noisy; revising that rule is a decision for the user at the quality gate. None of this is a baseline yet.',
-        hu: 'Valódi lelet: 10 000 kis fájl másolása stabilan kb. 4,6-szer lassabb a rendszer másoló eszközénél (arány 0,22 a 0,8-as cél helyett; minták 0,17–0,22). Egyetlen 1 GiB-os fájl másolása egyenrangú (arány 1,05). A megszakítás-reakció ezredmásodperc alatti, ezért a „a leglassabb több mint 1,5-szerese a leggyorsabbnak” zaj-szabály mindig „zajos”-t ad; a szabály felülvizsgálata a user döntése a minőségi kapunál. Ez még egyik sem alapvonal.' }
+      { en: 'Real finding: copying 10 000 small files is stably about 4.6 times slower than the system copy tool (ratio 0.22 against a target of 0.8; samples 0.17 to 0.22). Copying a single 1 GiB file is on par (ratio 1.05). The cancel-reaction measurement is below a millisecond, so the "slowest over 1.5 times the fastest" noise rule always calls it noisy; at the quality gate the rule was revised: a measurement is noisy only if the ratio is above 1.5 and the slowest repeat is at least 10 % of the measure’s budget, so the 0.5 ms cancel reaction now counts. The baseline was recorded on 7 December with the small-file copy measure (about 0.17) as a known regression.',
+        hu: 'Valódi lelet: 10 000 kis fájl másolása stabilan kb. 4,6-szer lassabb a rendszer másoló eszközénél (arány 0,22 a 0,8-as cél helyett; minták 0,17–0,22). Egyetlen 1 GiB-os fájl másolása egyenrangú (arány 1,05). A megszakítás-reakció ezredmásodperc alatti, ezért a „a leglassabb több mint 1,5-szerese a leggyorsabbnak” zaj-szabály mindig „zajos”-t ad; a minőségi kapunál a szabályt felülvizsgáltuk: egy mérés csak akkor zajos, ha az arány 1,5 fölött van, és a leglassabb ismétlés legalább a mérőszám keretének 10 %-a, így a 0,5 ms-os megszakítás-reakció most már beszámít. Az alapvonal 12-07-én rögzült, a kis fájlok másolásával (kb. 0,17) ismert regresszióként.' }
     ],
-    learn: { en: 'Performance is only measured for a baseline on a quiet machine, run alone. The real small-file slowness may become its own backlog item once the quiet measurement is confirmed.',
-             hu: 'Teljesítményt alapvonalnak csak csendes gépen, egyedül futtatva mérünk. A kis fájlok valódi lassúsága külön backlog-tétel lehet, ha a csendes mérés megerősítést nyer.' } },
+    learn: { en: 'Performance is only measured for a baseline on a quiet machine, run alone. The small-file slowness was confirmed and became its own item (BC-022).',
+             hu: 'Teljesítményt alapvonalnak csak csendes gépen, egyedül futtatva mérünk. A kis fájlok lassúsága megerősítést nyert, és külön tétel lett (BC-022).' } },
   { t: { en: 'Parallel eval runs could make each other "dirty"', hu: 'A párhuzamos eval-futások „piszkossá” tehették egymást' },
     what: [
       { en: 'When two E1 runs went at the same time, one run counted the other\'s temporary folder as a leftover and was marked dirty. The fix: a run only counts its own folders as leftovers; foreign ones are reported as a warning. The code paths that delete anything were reviewed, and no code deletes a foreign folder. Why one output folder vanished during a run is not proven. We decided not to add a one-at-a-time lock: baselines are measured alone, on a quiet machine.',
@@ -631,7 +718,22 @@ var RESULTS = [
         hu: 'Az alapvonalak rögzítése magában a keretben is hibát tárt fel: a baseline-parancs az alapvonal-fájl kiírása után olvasta a munkafa állapotát, így minden alapvonal-változás rekordja piszkos fát jelzett, és a keret saját önteszje visszautasította. Két regressziós teszttel javítva, az alapvonalakat készletenként egy commitban újra rögzítettük.' }
     ],
     learn: { en: 'A measuring tool has to be measured on real use too; the first honest run is where its own mistakes show up.',
-             hu: 'A mérőeszközt is mérni kell valódi használatban; az első őszinte futás az, ahol a saját hibái előbukkannak.' } }
+             hu: 'A mérőeszközt is mérni kell valódi használatban; az első őszinte futás az, ahol a saját hibái előbukkannak.' } },
+  { t: { en: 'The conductor linter was too eager', hu: 'A Karmester-linter túl buzgó volt' },
+    nums: [
+      { v: '1', l: { en: 'false alarm, on a commit of our own', hu: 'téves riasztás, egy saját commitunkon' } },
+      { v: '10/10', l: { en: 'linter cases after the fix, 0 new violations', hu: 'linter-eset a javítás után, 0 új sértés' } },
+      { v: '443/443', l: { en: 'framework self-tests', hu: 'keret-önteszt' } }
+    ],
+    what: [
+      { en: 'On the day the framework was merged, the linter flagged one new violation of rule K-4, which wants every gate-4 merge on the main line to have two parents. The commit it named was not a merge: it was the closing commit written after the merge, and its subject said “merged”. The rule recognised a merge commit by words in its subject, and could not tell the act of merging from the state of being merged.',
+        hu: 'A keret beolvasztásának napján a linter új sértést jelzett a K-4 szabályon, amely szerint a főágon minden 4. kapus beolvasztásnak két szülője van. A megnevezett commit nem merge volt: a beolvasztás után írt lezáró commit, amelynek tárgya azt mondta, „beolvasztva”. A szabály a tárgy szavaiból ismerte fel a beolvasztó commitot, és nem tudta megkülönböztetni a beolvasztás tettét a beolvasztott állapottól.' },
+      { en: 'The rule now looks for the act. A new test checks it on eight real subjects from the main line: four real merge commits are recognised, four closing or logging commits are not. Detecting a fast-forward merge is unchanged, no baseline was touched, and the next clean run is 10 of 10 with 0 new violations.',
+        hu: 'A szabály most a tettet keresi. Egy új teszt nyolc valódi tárgyon ellenőrzi a főágból: négy valódi beolvasztó commitot felismer, négy lezáró vagy naplózó commitot nem. A fast-forward beolvasztás felismerése változatlan, alapvonalat nem módosítottunk, és a következő tiszta futás 10/10, 0 új sértéssel.' }
+    ],
+    learn: { en: 'A checker that works on wording needs the same care as the thing it checks. It was fixed with a test built from real cases, not by loosening the baseline.',
+             hu: 'A szavakra épülő ellenőrzőt ugyanolyan gonddal kell kezelni, mint amit ellenőriz. Valódi esetekből épített teszttel javítottuk, nem az alapvonal lazításával.' }
+  }
 ];
 var RES_LABELS = { learn: { en: 'What we learned', hu: 'Mit tanultunk' } };
 
@@ -642,6 +744,8 @@ var NOW = {
   items: [
     { en: 'The framework item (BC-018) is merged into the main line (7 December 2026) after all four gates; all its planned tasks and follow-ups, the documentation and the first baselines are in. The full unit-test run on the main line: 1249 of 1249 green (7 skipped), and the framework’s own self-test: 443 of 443.',
       hu: 'A mérési keret tétele (BC-018) beolvasztva a főágba (2026. december 7.), mind a négy kapu után; a tervezett feladatai és az utókövetők, a dokumentáció és az első alapvonalak benne vannak. A teljes egységteszt-futás a főágon: 1249 / 1249 zöld (7 kihagyott), és a keret saját önteszje: 443 / 443.' },
+    { en: 'The first slice is complete: one entry point (scripts/eval.sh), 15 suite definitions (8 measuring with a recorded baseline, 1 built but not yet measured, 6 planned), and the whole loop from trigger to published page, described in section 5.',
+      hu: 'Az első szelet teljes: egy belépési pont (scripts/eval.sh), 15 készlet-definíció (8 mér rögzített alapvonallal, 1 megépült de még nem mért, 6 tervezett), és a teljes kör az indítástól a kitett oldalig, az 5. szakaszban leírva.' },
     { en: 'Measuring suites with a recorded baseline: A, K, PRIV, P4h, QRS (static), and P1 (chaos: 551 cases, 0 violations), P1s (secret fuzz: 1200 cases, 0 violations), P2 (performance). The agent-run QR suite is defined, but its real agent measurement has not happened because the agent client is not signed in. The UI-level and the remaining role suites (QA, D, B, DC) are planned.',
       hu: 'Rögzített alapvonallal mérő készletek: A, K, PRIV, P4h, QRS (statikus), valamint P1 (káosz: 551 eset, 0 sértés), P1s (titok-fuzz: 1200 eset, 0 sértés), P2 (teljesítmény). Az ügynökös QR készlet definiált, de a valódi ügynökös mérés nem történt meg, mert az ügynök-kliens nincs bejelentkezve. A felületi és a többi szerep-készlet (QA, D, B, DC) tervezett.' },
     { en: 'Open result: the performance suite stays red on one measure, copying 10 000 small files, which runs at 0.17 of the system tool’s speed against a target of 0.8. It is recorded as a known regression and has its own item (BC-022). All other performance measures are within target, and the earlier noise rule now lets the cancel reaction (0.5 ms) count.',
@@ -758,6 +862,32 @@ function renderSuites(el) {
   });
 }
 
+function renderTable(el, title, head, rows) {
+  el.append(h('h3', {}, T(title)));
+  var tr = h('tr', {}, head.map(function (c) { return h('th', { scope: 'col' }, T(c)); }));
+  var tbody = h('tbody', {}, rows.map(function (r) { return h('tr', {}, h('td', { class: 'k' }, T(r[0])), h('td', {}, T(r[1]))); }));
+  el.append(h('div', { class: 'tscroll' }, h('table', {}, h('thead', {}, tr), tbody)));
+}
+
+function renderSolution(el) {
+  SOLUTION.paras.forEach(function (p) { el.append(h('p', { class: 'p' }, T(p))); });
+  el.append(h('h3', {}, T(SOLUTION.runTitle)));
+  var ol = h('ol', { class: 'steps' });
+  SOLUTION.run.forEach(function (s, i) {
+    var li = h('li', { class: s.cls });
+    li.append(h('span', { class: 'st' }, (i + 1) + ' · ' + T(s.t)));
+    if (s.ev) { li.append(h('span', { class: 'ev' }, '▶ ' + s.ev)); }
+    li.append(h('span', { class: 'ds' }, T(s.d)));
+    ol.append(li);
+  });
+  el.append(ol);
+  renderTable(el, SOLUTION.cmdTitle, SOLUTION.cmdHead, SOLUTION.cmds);
+  renderTable(el, SOLUTION.filesTitle, SOLUTION.filesHead, SOLUTION.files);
+  el.append(h('h3', {}, T(SOLUTION.loopTitle)));
+  el.append(h('p', { class: 'callout' }, T(SOLUTION.loop)));
+  renderTable(el, SOLUTION.rolesTitle, SOLUTION.rolesHead, SOLUTION.roles);
+}
+
 function renderProcess(el) {
   PROCESS.paras.forEach(function (p) { el.append(h('p', { class: 'p' }, T(p))); });
   var ol = h('ol', { class: 'steps' });
@@ -812,7 +942,7 @@ function renderToc() {
 
 function renderAll() {
   [['#c-what', renderWhat], ['#c-principles', renderPrinciples], ['#c-levels', renderLevels], ['#c-suites', renderSuites],
-   ['#c-process', renderProcess], ['#c-safety', renderSafety], ['#c-results', renderResults], ['#c-now', renderNow]].forEach(function (x) {
+   ['#c-solution', renderSolution], ['#c-process', renderProcess], ['#c-safety', renderSafety], ['#c-results', renderResults], ['#c-now', renderNow]].forEach(function (x) {
     var el = $(x[0]);
     el.textContent = '';
     x[1](el);
