@@ -49,6 +49,11 @@ button { font: inherit; color: inherit; }
 .lang button + button { border-left: 1px solid var(--frame); }
 .lang button:hover { background: var(--panel-hi); color: var(--ink); }
 .lang button[aria-pressed="true"] { background: var(--cyan); color: #04122F; }
+.mapitems { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.mapitems button { padding: 5px 12px; border: 1px solid var(--frame); border-radius: 3px; background: transparent; color: var(--soft); font: 600 12px var(--mono); letter-spacing: .06em; cursor: pointer; }
+.mapitems button:hover { background: var(--panel-hi); color: var(--ink); }
+.mapitems button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.wnone { color: var(--soft); margin: 8px 0; }
 h1 { margin-top: 10px; font: 600 clamp(30px, 5.2vw, 54px)/1.1 var(--mono); letter-spacing: -.01em; text-wrap: balance; }
 .lead { margin-top: 16px; max-width: 70ch; color: var(--soft); font-size: 18px; }
 .now { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 20px; padding: 8px 14px; border: 1px solid var(--gold); color: var(--gold); font: 500 14px var(--mono); }
@@ -332,6 +337,7 @@ footer code { color: var(--soft); }
     <li><span class="sw pending"></span><span data-t="lg-pend">ahead</span></li>
     <li><span class="sw gate"></span><span data-t="lg-gate">gate: the user decides</span></li>
   </ul>
+  <div class="mapitems" id="mapitems" role="group" data-ta="mi-aria"></div>
   <div class="panel flush">
     <div class="ptitle" data-t="pt-flow">Process</div>
     <div class="mapbox"><svg id="mapsvg" role="group" data-ta="map-aria"></svg></div>
@@ -419,10 +425,10 @@ footer code { color: var(--soft); }
    (állomások: state = done | current | pending; napló; hullámok; hibák; modulok)
    ====================================================================== */
 /* @metrics:begin — ezt a blokkot a scripts/update_flow.py írja át (commit, sorok, időbélyeg; a tesztszám: --tests N) */
-var METRICS = {"updated": "2026-12-09 21:18", "commits": 536, "swiftLines": 60854, "prodLines": 26428, "testLines": 34426, "tests": 1249, "modules": {"BCCore": 2972, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4712, "BCSimulation": 2978, "BCTestSupport": 2212, "App": 5163, "Tesztek": 34426}};
+var METRICS = {"updated": "2026-12-09 21:36", "commits": 537, "swiftLines": 60854, "prodLines": 26428, "testLines": 34426, "tests": 1249, "modules": {"BCCore": 2972, "BCStorage": 2169, "BCEngine": 3506, "BCPlatform": 2716, "BCFeatures": 4712, "BCSimulation": 2978, "BCTestSupport": 2212, "App": 5163, "Tesztek": 34426}, "acs": 208, "adrs": 11, "uiKeys": 226};
 /* @metrics:end */
 /* @evals:begin — ezt a blokkot a scripts/update_flow.py írja át az `scripts/eval.sh export-flow` kimenetéből (séma: BC-018 terv 3.6) */
-var EVALS = {"generated": "2026-12-09 21:18", "groups": {"product": [{"baseline": 0, "cases": {"passed": 547, "total": 551}, "id": "P1", "last": {"unit": "count", "value": 0}, "level": "E1", "measuredOn": {"date": "2026-12-07", "level": "E1", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.V1: ≤ 0", "hu": "violations.V1: ≤ 0"}, "title": {"en": "Data safety under chaos", "hu": "Adatbiztonság káoszban"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T075149Z-f7ef693", "value": 1, "verdict": "violation"}, {"date": "2026-12-06", "runId": "20261206T130908Z-65bc744", "value": 0, "verdict": "new"}, {"date": "2026-12-06", "runId": "20261206T140654Z-6968abe", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092432Z-e9239e0", "value": 0, "verdict": "new"}], "verdict": "new", "what": "product-eval"}, {"baseline": 0, "cases": {"passed": 963, "total": 1200}, "id": "P1s", "last": {"unit": "count", "value": 0}, "level": "E1", "measuredOn": {"date": "2026-12-07", "level": "E1", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.V9: ≤ 0", "hu": "violations.V9: ≤ 0"}, "title": {"en": "Secret fuzzing (V9)", "hu": "Titok-fuzz (V9)"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T075149Z-f7ef693", "value": 21, "verdict": "violation"}, {"date": "2026-12-07", "runId": "20261207T091411Z-2194168", "value": 0, "verdict": "new"}], "verdict": "new", "what": "product-eval"}, {"baseline": 0.174, "cases": {"passed": 5, "total": 6}, "id": "P2", "last": {"unit": "ratio", "value": 0.174}, "level": "E1", "measuredOn": {"date": "2026-12-07", "level": "E1", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "copy10k4KiB.ratioToDitto: ≥ 0.8", "hu": "copy10k4KiB.ratioToDitto: ≥ 0,8"}, "title": {"en": "Performance budget", "hu": "Teljesítmény-keret"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T075149Z-f7ef693", "value": 0.218, "verdict": "regression"}, {"date": "2026-12-07", "runId": "20261207T091642Z-4f57e6a", "value": 0.174, "verdict": "regression"}], "verdict": "regression", "what": "product-eval"}, {"baseline": 100.0, "cases": {"passed": 3, "total": 3}, "id": "P4h", "last": {"unit": "percent", "value": 100.0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "coverage.translatedPct: ≥ 100 %", "hu": "coverage.translatedPct: ≥ 100 %"}, "title": {"en": "Localization coverage", "hu": "Honosítási lefedettség"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 100.0, "verdict": "ok"}], "verdict": "ok", "what": "product-eval"}, {"baseline": null, "cases": null, "id": "P3", "last": null, "level": "E2", "measuredOn": null, "slice": 3, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Task-based UX (keyboard tasks)", "hu": "Feladat-alapú UX (billentyűs feladatok)"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "product-eval"}, {"baseline": null, "cases": null, "id": "P4a", "last": null, "level": "E2", "measuredOn": null, "slice": 3, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Accessibility coverage", "hu": "Akadálymentességi lefedettség"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "product-eval"}], "sdlc": [{"baseline": null, "cases": null, "id": "QR", "last": null, "level": "E3", "measuredOn": null, "slice": 1, "status": "active", "threshold": {"en": "accuracy.passRate: ≥ 87.5 %", "hu": "accuracy.passRate: ≥ 87,5 %"}, "title": {"en": "QA runner reports the test result faithfully", "hu": "A QA-futtató hűen adja vissza a teszteredményt"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": 0, "cases": {"passed": 10, "total": 10}, "id": "K", "last": {"unit": "count", "value": 0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.new: ≤ 0", "hu": "violations.new: ≤ 0"}, "title": {"en": "Conductor process linter", "hu": "Karmester-linter"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 3, "verdict": "regression"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 10, "verdict": "regression"}, {"date": "2026-12-07", "runId": "20261207T094017Z-0a05721", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 0, "verdict": "ok"}], "verdict": "ok", "what": "sdlc-eval"}, {"baseline": 0, "cases": {"passed": 3, "total": 6}, "id": "A", "last": {"unit": "count", "value": 0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.A-3: ≤ 0", "hu": "violations.A-3: ≤ 0"}, "title": {"en": "Architect linter", "hu": "Architect-linter"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 0, "verdict": "ok"}], "verdict": "ok", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "QA", "last": null, "level": "E3", "measuredOn": null, "slice": 2, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "QA role: planted real bugs", "hu": "QA szerep: elültetett valódi hibák"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "D", "last": null, "level": "E3", "measuredOn": null, "slice": 2, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Developer role: ticket replay", "hu": "Fejlesztő szerep: hibajegy-újrajátszás"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "B", "last": null, "level": "E3", "measuredOn": null, "slice": 4, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "BA role: request to spec", "hu": "BA szerep: kérésből spec"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "DC", "last": null, "level": "E3", "measuredOn": null, "slice": 4, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Docs role: claims match the code", "hu": "Docs szerep: az állítások egyeznek a kóddal"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": 100.0, "cases": {"passed": 8, "total": 8}, "id": "QRS", "last": {"unit": "percent", "value": 100.0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "≥ 100 %", "hu": "≥ 100 %"}, "title": {"en": "QR on the test-summary script", "hu": "QR a pontozó-szkripten"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 100.0, "verdict": "ok"}], "verdict": "ok", "what": "sdlc-eval"}]}, "schemaVersion": 1};
+var EVALS = {"generated": "2026-12-09 21:36", "groups": {"product": [{"baseline": 0, "cases": {"passed": 547, "total": 551}, "id": "P1", "last": {"unit": "count", "value": 0}, "level": "E1", "measuredOn": {"date": "2026-12-07", "level": "E1", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.V1: ≤ 0", "hu": "violations.V1: ≤ 0"}, "title": {"en": "Data safety under chaos", "hu": "Adatbiztonság káoszban"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T075149Z-f7ef693", "value": 1, "verdict": "violation"}, {"date": "2026-12-06", "runId": "20261206T130908Z-65bc744", "value": 0, "verdict": "new"}, {"date": "2026-12-06", "runId": "20261206T140654Z-6968abe", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092432Z-e9239e0", "value": 0, "verdict": "new"}], "verdict": "new", "what": "product-eval"}, {"baseline": 0, "cases": {"passed": 963, "total": 1200}, "id": "P1s", "last": {"unit": "count", "value": 0}, "level": "E1", "measuredOn": {"date": "2026-12-07", "level": "E1", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.V9: ≤ 0", "hu": "violations.V9: ≤ 0"}, "title": {"en": "Secret fuzzing (V9)", "hu": "Titok-fuzz (V9)"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T075149Z-f7ef693", "value": 21, "verdict": "violation"}, {"date": "2026-12-07", "runId": "20261207T091411Z-2194168", "value": 0, "verdict": "new"}], "verdict": "new", "what": "product-eval"}, {"baseline": 0.174, "cases": {"passed": 5, "total": 6}, "id": "P2", "last": {"unit": "ratio", "value": 0.174}, "level": "E1", "measuredOn": {"date": "2026-12-07", "level": "E1", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "copy10k4KiB.ratioToDitto: ≥ 0.8", "hu": "copy10k4KiB.ratioToDitto: ≥ 0,8"}, "title": {"en": "Performance budget", "hu": "Teljesítmény-keret"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T075149Z-f7ef693", "value": 0.218, "verdict": "regression"}, {"date": "2026-12-07", "runId": "20261207T091642Z-4f57e6a", "value": 0.174, "verdict": "regression"}], "verdict": "regression", "what": "product-eval"}, {"baseline": 100.0, "cases": {"passed": 3, "total": 3}, "id": "P4h", "last": {"unit": "percent", "value": 100.0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "coverage.translatedPct: ≥ 100 %", "hu": "coverage.translatedPct: ≥ 100 %"}, "title": {"en": "Localization coverage", "hu": "Honosítási lefedettség"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 100.0, "verdict": "ok"}], "verdict": "ok", "what": "product-eval"}, {"baseline": null, "cases": null, "id": "P3", "last": null, "level": "E2", "measuredOn": null, "slice": 3, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Task-based UX (keyboard tasks)", "hu": "Feladat-alapú UX (billentyűs feladatok)"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "product-eval"}, {"baseline": null, "cases": null, "id": "P4a", "last": null, "level": "E2", "measuredOn": null, "slice": 3, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Accessibility coverage", "hu": "Akadálymentességi lefedettség"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "product-eval"}], "sdlc": [{"baseline": null, "cases": null, "id": "QR", "last": null, "level": "E3", "measuredOn": null, "slice": 1, "status": "active", "threshold": {"en": "accuracy.passRate: ≥ 87.5 %", "hu": "accuracy.passRate: ≥ 87,5 %"}, "title": {"en": "QA runner reports the test result faithfully", "hu": "A QA-futtató hűen adja vissza a teszteredményt"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": 0, "cases": {"passed": 10, "total": 10}, "id": "K", "last": {"unit": "count", "value": 0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.new: ≤ 0", "hu": "violations.new: ≤ 0"}, "title": {"en": "Conductor process linter", "hu": "Karmester-linter"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 3, "verdict": "regression"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 10, "verdict": "regression"}, {"date": "2026-12-07", "runId": "20261207T094017Z-0a05721", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 0, "verdict": "ok"}], "verdict": "ok", "what": "sdlc-eval"}, {"baseline": 0, "cases": {"passed": 3, "total": 6}, "id": "A", "last": {"unit": "count", "value": 0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "violations.A-3: ≤ 0", "hu": "violations.A-3: ≤ 0"}, "title": {"en": "Architect linter", "hu": "Architect-linter"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 0, "verdict": "ok"}], "verdict": "ok", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "QA", "last": null, "level": "E3", "measuredOn": null, "slice": 2, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "QA role: planted real bugs", "hu": "QA szerep: elültetett valódi hibák"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "D", "last": null, "level": "E3", "measuredOn": null, "slice": 2, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Developer role: ticket replay", "hu": "Fejlesztő szerep: hibajegy-újrajátszás"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "B", "last": null, "level": "E3", "measuredOn": null, "slice": 4, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "BA role: request to spec", "hu": "BA szerep: kérésből spec"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": null, "cases": null, "id": "DC", "last": null, "level": "E3", "measuredOn": null, "slice": 4, "status": "planned", "threshold": {"en": "no threshold", "hu": "nincs küszöb"}, "title": {"en": "Docs role: claims match the code", "hu": "Docs szerep: az állítások egyeznek a kóddal"}, "tokens": null, "trend": [], "verdict": "not_measured", "what": "sdlc-eval"}, {"baseline": 100.0, "cases": {"passed": 8, "total": 8}, "id": "QRS", "last": {"unit": "percent", "value": 100.0}, "level": "E0", "measuredOn": {"date": "2026-12-07", "level": "E0", "machine": {"en": "Apple Silicon M-series, 8 cores, macOS 27.2", "hu": "Apple Silicon M-sorozat, 8 mag, macOS 27.2"}}, "slice": 1, "status": "active", "threshold": {"en": "≥ 100 %", "hu": "≥ 100 %"}, "title": {"en": "QR on the test-summary script", "hu": "QR a pontozó-szkripten"}, "tokens": null, "trend": [{"date": "2026-12-06", "runId": "20261206T141055Z-db96215", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T092210Z-5b626c7", "value": 100.0, "verdict": "new"}, {"date": "2026-12-07", "runId": "20261207T104059Z-8d73dd1", "value": 100.0, "verdict": "ok"}], "verdict": "ok", "what": "sdlc-eval"}]}, "schemaVersion": 1};
 /* @evals:end */
 
 /* Statikus felületi szövegek: data-t (szöveg) és data-ta (aria-label) kulcsok */
@@ -432,8 +438,8 @@ var UI = {
   'h1': { en: 'How B\'Commander was built', hu: 'Így épült a B\'Commander' },
   'lead': { en: 'From one sentence to a running app: an agent-based development process with four gates, where the decision always belongs to the user. The map follows the real story: who did what, what got done, what went wrong, and what comes next.',
             hu: 'Egy mondatból futó alkalmazás: ügynök-alapú fejlesztési folyamat, négy kapuval, ahol a döntés a felhasználóé. Az ábra a valódi történetet követi: ki mit csinált, mi készült el, mi ment félre, és mi következik.' },
-  'h-map': { en: 'The whole process, as it ran for BC-001 (0.1)', hu: 'A teljes folyamat, ahogy a BC-001-en (0.1) lefutott' },
-  'map-lead': { en: 'Click a station, or follow it step by step. Green is done, gold is happening now, dashed is still ahead.', hu: 'Kattints egy állomásra, vagy kövesd végig lépésenként. A zöld kész, az arany most zajlik, a szaggatott még hátravan.' },
+  'h-map': { en: 'The process, station by station', hu: 'A folyamat, állomásról állomásra' },
+  'map-lead': { en: 'The item in progress is shown first; a finished item stays available as history. Click a station, or follow it step by step. Green is done, gold is happening now, dashed is still ahead.', hu: 'Elöl a folyamatban lévő tétel áll, a kész tétel előzményként választható. Kattints egy állomásra, vagy kövesd végig lépésenként. A zöld kész, az arany most zajlik, a szaggatott még hátravan.' },
   'lg-done': { en: 'done', hu: 'kész' },
   'lg-cur': { en: 'in progress', hu: 'folyamatban' },
   'lg-pend': { en: 'ahead', hu: 'hátravan' },
@@ -450,7 +456,7 @@ var UI = {
   'pt-station': { en: 'Station', hu: 'Állomás' },
   'pt-log': { en: 'Log', hu: 'Napló' },
   'log-aria': { en: 'Chronological log, scrollable', hu: 'Időrendi napló, görgethető' },
-  'h-waves': { en: 'BC-001 wave by wave', hu: 'A BC-001 hullámról hullámra' },
+  'h-waves': { en: 'wave by wave', hu: 'hullámról hullámra' },
   'h-evals': { en: 'Evals', hu: 'Evalok' },
   'evals-lead': { en: 'Measured quality, straight from the versioned run history: what the product does, and how well the process itself works. Nothing here is estimated; a value that was never measured says so.', hu: 'Mért minőség, közvetlenül a verziózott futástörténetből: mit tud a termék, és mennyire jól működik maga a folyamat. Itt semmi sem becsült; amit még nem mértünk, azt kimondjuk.' },
   'ev-product': { en: 'Product evals', hu: 'Termék-evalok' },
@@ -495,15 +501,15 @@ var UI = {
   'ev-cap': { en: 'The trend shows the last 10 runs, oldest first; each step carries an arrow and a signed number as well as a colour.', hu: 'A trend az utolsó 10 futást mutatja, a legrégebbitől; minden lépést nyíl és előjeles szám is jelez, nem csak szín.' },
   'ev-nocase': { en: 'No eval case: ', hu: 'Nincs eval-eset: ' },
   'ev-case': { en: 'Eval case: ', hu: 'Eval-eset: ' },
-  'waves-lead': { en: 'Development moves in waves: at most three developers per wave, each in their own git worktree and branch. At the end of a wave the Conductor merges the branches, folds in the new UI strings, and runs the build and every unit test. No green, no next wave.',
-                  hu: 'A fejlesztés hullámokban halad: egy hullámban legfeljebb három fejlesztő dolgozik, mindegyik saját git-worktree-ben és saját ágon. A hullám végén a Karmester beolvasztja az ágakat, befésüli az új felületi szövegeket, lefuttatja a buildet és az összes egységtesztet. Zöld nélkül nem indul a következő hullám.' },
+  'waves-lead': { en: 'Development moves in waves: as many developers at once as the dependencies allow, each in their own git worktree and branch. At the end of a wave the Conductor merges the branches, folds in the new UI strings, and runs the build and every unit test. No green, no next wave.',
+                  hu: 'A fejlesztés hullámokban halad: egy hullámban annyi fejlesztő dolgozik egyszerre, amennyit a függőségek engednek, mindegyik saját git-worktree-ben és saját ágon. A hullám végén a Karmester beolvasztja az ágakat, befésüli az új felületi szövegeket, lefuttatja a buildet és az összes egységtesztet. Zöld nélkül nem indul a következő hullám.' },
   'r-dev': { en: 'developer (Sonnet)', hu: 'fejlesztő (Sonnet)' },
-  'r-senior': { en: 'senior developer (Opus), risky task', hu: 'vezető fejlesztő (Opus), kockázatos feladat' },
+  'r-senior': { en: 'senior developer (Opus), task with a data-safety invariant', hu: 'vezető fejlesztő (Opus), adatbiztonsági invariánst hordozó feladat' },
   'r-qa': { en: 'QA (Sonnet)', hu: 'QA (Sonnet)' },
   'r-fix': { en: 'fix between waves', hu: 'javítás a hullámok között' },
   'wscroll-aria': { en: 'Waves, scrolls horizontally', hu: 'Hullámok, vízszintesen görgethető' },
-  'waves-cap': { en: 'Column height and the number under it are unit tests only: the full unit-test run at the end of the wave. The red strip is the number of failing unit tests: it was the same single test each time, and it was gone by QA. The UI-test column shows UI tests only, each with its latest result (a targeted rerun updates only the tests it ran): the full height is every UI test, the red part is the failing ones.',
-                 hu: 'Az oszlop magassága és az alatta álló szám csak az egységteszteké: a hullám végi teljes egységteszt-futás. A piros csík a bukott egységtesztek száma: ugyanaz az egy teszt volt, és a QA-ig el is tűnt. A UI-tesztek oszlopa csak UI-tesztet mutat, mindegyiket a legutóbbi eredményével (a célzott újrafutás csak az általa futtatott teszteket frissíti): a teljes magasság az összes UI-teszt, a piros rész a bukók.' },
+  'waves-cap': { en: 'Column height and the number under it are unit tests only: the full unit-test run at the end of the wave. The red strip is the number of failing unit tests. The UI-test column shows UI tests only, each with its latest result (a targeted rerun updates only the tests it ran): the full height is every UI test, the red part is the failing ones.',
+                 hu: 'Az oszlop magassága és az alatta álló szám csak az egységteszteké: a hullám végi teljes egységteszt-futás. A piros csík a bukott egységtesztek száma. A UI-tesztek oszlopa csak UI-tesztet mutat, mindegyiket a legutóbbi eredményével (a célzott újrafutás csak az általa futtatott teszteket frissíti): a teljes magasság az összes UI-teszt, a piros rész a bukók.' },
   'h-inc': { en: 'What went wrong, and what we learned', hu: 'Mi ment félre, és mit tanultunk belőle' },
   'inc-lead': { en: 'The process is not flawless, and it does not pretend to be. The gates, the full test run after every wave and QA exist so that problems surface early, while they are still cheap.',
                 hu: 'A folyamat nem hibátlan, és nem is akar az lenni. Azért vannak a kapuk, a teljes tesztfutás minden hullám végén és a QA, hogy a hibák korán és olcsón előjöjjenek.' },
@@ -540,6 +546,13 @@ var UI = {
   'a-none': { en: 'Nothing is running right now: every item is either done or waiting in the backlog.', hu: 'Most semmi nem fut: minden tétel vagy kész, vagy a backlogban vár.' },
   'active-lead': { en: 'Where each item in progress stands right now, station by station. Several items run at the same time, each on its own branch; gold is the current station, green is done, dashed is still ahead. Lane M has no design step; lane L adds an Architect and the G2 gate.', hu: 'Hol tart most minden futó tétel, állomásonként. Több tétel fut egyszerre, mindegyik a saját ágán; az arany a mostani állomás, a zöld kész, a szaggatott még hátravan. Az M sávban nincs tervezés; az L sávban Architect és G2-kapu is van.' },
   'a-now': { en: 'Now', hu: 'Most' },
+  'mi-aria': { en: 'Which item the process map shows', hu: 'Melyik tétel folyamatát mutatja a térkép' },
+  'mi-now': { en: 'in progress', hu: 'folyamatban' },
+  'mi-hist': { en: 'history: 0.1', hu: 'előzmény: 0.1' },
+  'w-none': { en: 'No integration wave yet for this item: the developers are still at work. A wave appears here after every merge, with the full unit-test run.', hu: 'Ennél a tételnél még nincs integrációs hullám: a fejlesztők még dolgoznak. Minden beolvasztás után itt jelenik meg egy hullám, a teljes egységteszt-futással.' },
+  'log-none': { en: 'No log entries for this item yet.', hu: 'Ehhez a tételhez még nincs naplóbejegyzés.' },
+  'gpassed': { en: ' passed', hu: ' átment' },
+  'latest': { en: 'latest step', hu: 'legutóbbi lépés' },
   'backlog-lead': { en: 'Every item on the backlog and where it stands. The lane (S, M, L) sets how many steps and gates an item goes through: L adds an Architect and a design gate. Several items run at the same time, each on its own branch.', hu: 'A backlog minden tétele, és hogy hol tart. A sáv (S, M, L) dönti el, hány lépésen és kapun megy át egy tétel: az L-ben Architect és tervkapu is van. Több tétel fut egyszerre, mindegyik a saját ágán.' },
   'bl-active': { en: 'in progress', hu: 'folyamatban' },
   'bl-ideas': { en: 'waiting', hu: 'várakozik' },
@@ -548,22 +561,8 @@ var UI = {
 };
 var STATE = { done: { en: 'done', hu: 'kész' }, current: { en: 'in progress', hu: 'folyamatban' }, pending: { en: 'ahead', hu: 'hátravan' } };
 
-var META = {
-  now: { en: 'BC-022 (copy speed of many small files) has passed gate G1 and is in the design stage; BC-021, BC-018 and BC-019 are done and merged into main', hu: 'A BC-022 (sok kis fájl másolási sebessége) a G1 kapun átment, a terv szakaszában van; a BC-021, a BC-018 és a BC-019 kész és beolvasztva a main-be' },
-  nowNote: { en: 'BC-021 (the 21 password leaks) and BC-018 (measuring the SDLC and B’Commander) both passed all four gates on 12-06/12-07 and are merged into main. The main line is green: 1249 of 1249 unit tests, 443 of 443 eval-kit self-tests, the secret fuzz finds 0 leaks in 1200 cases (21 before). The first baselines are recorded for eight eval suites (chaos, secret fuzz, performance, and the five static ones). Open: the performance suite stays red on small-file copying (BC-022), and the first agent-run measurement needs the user’s sign-in of the command-line client. Item BC-022 started on 12-07; its specification passed gate G1 and the design stage has begun. The EDD subpage: bcom.alasztics.hu/edd/.',
-             hu: 'A BC-021 (a 21 jelszó-szivárgás) és a BC-018 (az SDLC és a B’Commander mérése) mind a négy kaput átment 12-06-án és 12-07-én, és beolvasztva a main-be. A főág zöld: 1249 / 1249 egységteszt, 443 / 443 eval-keret önteszt, a titok-fuzz 1200 esetben 0 szivárgást talál (korábban 21). Az első alapvonalak nyolc eval-készletre rögzültek (káosz, titok-fuzz, teljesítmény és az öt statikus). Nyitott: a teljesítmény-készlet piros marad a kis fájlok másolásán (BC-022), és az első ügynökös mérés a parancssori kliens bejelentkeztetését várja a usertől. A BC-022 tétel 12-07-én elindult; a specifikációja átment a G1 kapun, a terv szakasza megkezdődött. Az EDD-aloldal: bcom.alasztics.hu/edd/.' },
-  /* [érték (szám: a nyelv szerint formázva), címke] */
-  facts: [
-    [METRICS.commits, { en: 'commits', hu: 'commit' }],
-    [METRICS.swiftLines, { en: 'lines of Swift', hu: 'sor Swift' }],
-    [METRICS.tests, { en: 'unit tests green', hu: 'egységteszt zöld' }],
-    ['104/104', { en: 'UI tests green in the latest full run', hu: 'UI-teszt zöld a legutóbbi teljes futáson' }],
-    [{ en: '4 + 1', hu: '4 + 1' }, { en: 'items: done + in progress', hu: 'tétel: kész + folyamatban' }],
-    [174, { en: 'acceptance criteria in BC-001, BC-019 and BC-018', hu: 'elfogadási kritérium a BC-001-ben, a BC-019-ben és a BC-018-ban' }],
-    [11, { en: 'ADRs', hu: 'ADR' }],
-    [226, { en: 'UI string keys, in English and Hungarian (check_strings)', hu: 'felületi szöveg-kulcs, angolul és magyarul (check_strings)' }]
-  ]
-};
+/* A fejléc („Most” és a számok) az ACTIVE-ból, az EVENTS-ből, a BACKLOG-ból, a WAVES-ből és a METRICS-ből számolódik
+   (a user kérése, 2026-12-09: az oldalon ne legyen elavult, kézzel írt állapot). */
 
 var NODES = [
   { id: 'backlog', kind: 'step', label: { en: 'Backlog', hu: 'Backlog' }, sub: { en: 'Conductor', hu: 'Karmester' }, state: 'done', when: '12-02 17:51',
@@ -672,12 +671,12 @@ var NODES = [
     who: { en: ['The user'], hu: ['A user'] }, title: { en: 'G4: merge', hu: 'G4: beolvasztás' },
     text: { en: 'A local --no-ff merge of the feature branch into main, as long as there is no remote repo. Push only with the user’s approval.', hu: 'A feature-ág helyi, --no-ff beolvasztása a main-be, amíg nincs távoli repó. Push csak a user jóváhagyásával.' }, facts: [], files: [],
     say: { en: 'G4: the feature branch goes into main. Push only with the user’s approval.', hu: 'G4: a feature-ág bekerül a main-be. Push csak a user jóváhagyásával.' } },
-  { id: 'done', kind: 'step', label: { en: 'Done', hu: 'Kész' }, sub: '0.1', state: 'current', when: '12-05 14:20',
+  { id: 'done', kind: 'step', label: { en: 'Done', hu: 'Kész' }, sub: '0.1', state: 'done', when: '12-05 14:20',
     who: [], title: { en: 'A shippable 0.1', hu: 'Kiadható 0.1' },
     text: { en: 'A dual-pane file manager for local and online storage. The next slices (SFTP/FTP, S3, tabs, archives, sync…) wait on the backlog.',
             hu: 'Kétpaneles, helyi és online tárhelyeket kezelő fájlkezelő. A további szeletek (SFTP/FTP, S3, fülek, tömörített fájlok, szinkronizálás…) a backlogban várnak.' },
     facts: { en: ['Merged into main on 12-05 (268 commits)', '16 follow-up slices: BC-002…017', 'Also on the backlog: eval-driven development (BC-018) and the user’s wishes from trying the app (BC-019, BC-020, BC-008, BC-010)', 'Not released yet: signing and notarization are BC-013'], hu: ['Beolvasztva a main-be 12-05-én (268 commit)', '16 következő szelet: BC-002…017', 'A backlogban még: eval-alapú fejlesztés (BC-018) és a user kérései a kipróbálásból (BC-019, BC-020, BC-008, BC-010)', 'Még nincs kiadva: az aláírás és a notarizálás a BC-013'] }, files: ['specs/BACKLOG.md', 'docs/RELEASE_NOTES.md'],
-    say: { en: 'This is where we are: BC-001 is done, the 0.1 is in main. The next slices wait on the backlog.', hu: 'Most itt tartunk: a BC-001 kész, a 0.1 a main-ben van. A további szeletek a backlogban várnak.' } }
+    say: { en: 'BC-001 ended here: the 0.1 went into main on 12-05.', hu: 'A BC-001 itt ért véget: a 0.1 12-05-én bekerült a main-be.' } }
 ];
 
 var KIND = {
@@ -886,6 +885,8 @@ var EVENTS = [
   { d: '12-09', t: '21:02', k: 'step', n: 'docs', x: { en: 'BC-018 follow-up, token-saving SDLC (user decision after the weekly usage limit ran out on 12-07): measured over 92 agent runs, about 48 % of the weighted usage was the senior developer on Opus and 26 % the long conductor session; cost grows with calls × context. New rules: targeted reading and short outputs, only the affected unit-test suites during development, a 50-call ceiling with hand-back, Opus only for tasks that carry a data-safety invariant, a fresh conductor session at every gate, publishing the flow page only at stage changes and gates, and resuming instead of restarting after a limit stop.', hu: 'BC-018 utókövető, token-takarékos SDLC (a user döntése, miután 12-07-én elfogyott a heti keret): 92 ügynökfutás mérése szerint a súlyozott fogyasztás kb. 48 %-a az Opus-os vezető fejlesztő, 26 %-a a hosszú Karmester-munkamenet; a költség a hívásszám × kontextus. Új szabályok: célzott olvasás és rövid kimenet, fejlesztés közben csak az érintett egységteszt-csomagok, 50 hívásos plafon visszaadással, Opus csak az adatbiztonsági invariánst hordozó feladatra, kapunként friss Karmester-munkamenet, az ábra kitétele csak állomásváltáskor és kapunál, korlát-leállás után folytatás, nem újraindítás.' } },
   { d: '12-09', t: '21:15', k: 'gate', n: 'arch', x: { en: 'BC-022 design ready, gate G2 waits for the user: 0.8 is out of reach for a serial engine that keeps every safety step (estimated ceiling about 0.64–0.68). Proposed: short-lived caches around the safety steps (ADR-0011), six tasks, three of them at once. Decisions for the user: which yardstick the performance eval uses (recommended: the app path in a release build), a revised target of at least 0.6 with 0.8 moved to a separate parallel-engine item, and a 250 ms cache for the sync-folder check.', hu: 'A BC-022 terve kész, a G2 kapu a userre vár: a minden biztonsági lépést megtartó, soros motor a 0,8-at nem érheti el (becsült plafon kb. 0,64–0,68). Javaslat: rövid életű gyorsítótár a biztonsági lépések körül (ADR-0011), hat feladat, ebből három egyszerre. A user döntése: melyik mércét használja a teljesítmény-eval (ajánlás: az app útja release-buildben), a módosított cél legalább 0,6, a 0,8 egy külön, párhuzamos motoros tételbe, és a szinkron-mappa vizsgálat 250 ms-os gyorsítótára.' } },
   { d: '12-09', t: '21:18', k: 'gate', n: 'g2', x: { en: 'BC-022 gate G2 accepted with the recommended choices: the yardstick becomes the app path in a release build with a target of at least 0.6, the old measurement stays as a non-blocking guard, the 250 ms sync-folder cache is approved, and 0.8 moved to the new item BC-023. Five developers started in parallel: two senior engine tasks, safety-net tests, the new yardstick and the release-build measurement.', hu: 'A BC-022 G2 kapuja elfogadva, az ajánlott döntésekkel: a mérce az app útja release-buildben, a cél legalább 0,6, a régi mérés nem-blokkoló őrként marad, a szinkron-mappa 250 ms-os gyorsítótára jóváhagyva, a 0,8 az új BC-023 tételbe került. Öt fejlesztő indult párhuzamosan: két vezető fejlesztői motor-feladat, biztonsági-háló tesztek, az új mérce és a release-buildes mérés.' } },
+  { d: '12-09', t: '21:35', k: 'step', n: 'dev', x: { en: 'BC-022: three of five tasks done. The volume lookup now reuses a 500 ms snapshot of the mount table, the sync-folder check is cached for 250 ms per folder, and six new safety-net tests pin down today’s behaviour. Each branch ran the full unit-test suite green (1,259–1,260 passed, 0 failed); they wait for integration. Two tasks (the new performance yardstick and the release-build measurement) are still running.', hu: 'BC-022: az öt feladatból három kész. A kötet-keresés 500 ms-os pillanatképet használ a csatolási táblából, a szinkron-mappa ellenőrzése mappánként 250 ms-ig gyorsítótárazott, és hat új biztonsági teszt rögzíti a mai viselkedést. Minden ág teljes egységteszt-futása zöld (1259–1260 sikeres, 0 bukott); az integrációra várnak. Két feladat (az új teljesítmény-mérce és a release-buildes mérés) még fut.' } },
+  { d: '12-09', t: '21:36', k: 'step', n: 'dev', x: { en: 'BC-022: the fourth task is done. The P2 performance eval now measures the app’s own copy path in a release build and blocks below 0.6 of the system tool; the old measurement stays as a non-blocking guard. 28 of 28 P2 tests green.', hu: 'BC-022: kész a negyedik feladat. A P2 teljesítmény-eval mostantól az app saját másoló útját méri release-buildben, és a rendszer eszközének 0,6-a alatt blokkol; a régi mérés nem-blokkoló őrként marad. 28/28 P2-teszt zöld.' } },
 ];
 
 /* r: dev | senior | qa */
@@ -1011,7 +1012,11 @@ var INCIDENTS = [
   { tag: { en: 'Test environment · fixed', hu: 'Tesztkörnyezet · javítva' }, title: { en: 'A password prompt nobody answered stopped every test', hu: 'Egy megválaszolatlan jelszókérés minden tesztet megállított' },
     what: { en: 'The user allowed UI tests without asking until the morning. On this Mac, macOS asks for the user’s password or Touch ID before UI automation, and nobody was at the computer at 21:56. The UI-test run timed out, but the prompt stayed open, and the test daemon kept waiting for it. From then on no test could start, not even the unit tests of the three M2 developers.', hu: 'A user reggelig kérdezés nélkül engedte a UI-teszteket. Ezen a Macen a macOS a UI-automatizálás előtt a user jelszavát vagy Touch ID-ját kéri, és 21:56-kor senki nem volt a gépnél. A UI-tesztfutás időtúllépéssel leállt, de a kérés nyitva maradt, és a tesztdémon tovább várt rá. Onnantól semmilyen teszt nem tudott elindulni, a három M2-fejlesztő egységtesztje sem.' },
     fix: { en: 'The conductor’s normal restart of the daemon did not help, and forcing it was not permitted, so the conductor stopped instead of working around it. In the morning the user closed the prompt and set this Mac so that UI automation needs no password. The full unit-test run then passed (883 of 883), and the volume-list UI tests ran unattended.', hu: 'A démon szokásos újraindítása nem segített, az erőszakos leállítást a jogosultsági rendszer nem engedte, ezért a Karmester megállt, és nem kerülte meg. Reggel a user lezárta a kérést, és úgy állította be ezt a Macet, hogy a UI-automatizáláshoz ne kelljen jelszó. Utána a teljes egységteszt-futás zöld lett (883/883), és a kötetlista UI-tesztjei felügyelet nélkül lefutottak.' },
-    learn: { en: 'An approval for unattended tests does not make the machine unattended-ready. Now the conductor checks the automation setting before every UI run; if it asks for a password again, UI tests start only while the user is at the computer.', hu: 'A felügyelet nélküli tesztre adott engedélytől a gép még nem lesz felügyelet nélkül futtatható. Most a Karmester minden UI-futás előtt ellenőrzi az automatizálási beállítást; ha újra jelszót kér, UI-teszt csak akkor indul, ha a user a gépnél van.' } }
+    learn: { en: 'An approval for unattended tests does not make the machine unattended-ready. Now the conductor checks the automation setting before every UI run; if it asks for a password again, UI tests start only while the user is at the computer.', hu: 'A felügyelet nélküli tesztre adott engedélytől a gép még nem lesz felügyelet nélkül futtatható. Most a Karmester minden UI-futás előtt ellenőrzi az automatizálási beállítást; ha újra jelszót kér, UI-teszt csak akkor indul, ha a user a gépnél van.' } },
+  { tag: { en: '12-07 · weekly limit', hu: '12-07 · heti keret' }, title: { en: 'The weekly usage limit ran out', hu: 'Elfogyott a heti használati keret' },
+    what: { en: 'The BC-022 architect stopped halfway: after five busy days the weekly limit was used up. Measured afterwards over 92 agent runs: about half of the weighted usage was the senior developer on Opus and a quarter the long conductor session; the cost grows with the number of calls times the size of the context.', hu: 'A BC-022 Architectje félúton leállt: öt sűrű nap után elfogyott a heti keret. Utólag 92 ügynökfutáson mérve: a súlyozott fogyasztás kb. fele az Opus-os vezető fejlesztő, negyede a hosszú Karmester-munkamenet volt; a költség a hívások száma szorozva a kontextus méretével.' },
+    fix: { en: 'After the reset the architect was resumed by message, not restarted. The user accepted five token-saving rules: targeted reading, a 50-call ceiling per agent, Opus only for tasks with a data-safety invariant, a fresh conductor session at every gate, and publishing this page only at stage changes and gates.', hu: 'A keret újranyitása után az Architect üzenettel folytatta, nem indult újra. A user öt takarékossági szabályt fogadott el: célzott olvasás, ügynökönként kb. 50 hívásos plafon, Opus csak az adatbiztonsági invariánst hordozó feladatra, kapunként friss Karmester-munkamenet, és ennek az oldalnak a kitétele csak állomásváltáskor és kapunál.' },
+    learn: { en: 'Measure before cutting: scripts/token_usage.py shows usage by role and model, and BC-022 is the first item measured under the new rules.', hu: 'Előbb mérni, aztán vágni: a scripts/token_usage.py szerepenként és modellenként mutatja a fogyasztást, és a BC-022 az első tétel, amelyet az új szabályokkal mérünk.' } }
 ];
 
 /* Futó tételek: a tételek STATUS.md-je szerint. stage: spec | G1 | design | G2 | dev | integration | qa | G3 | docs | G4 | done
@@ -1021,10 +1026,41 @@ var STEPS = [
   { k: 'dev', l: { en: 'Build', hu: 'Fejlesztés' } }, { k: 'integration', l: { en: 'Integration', hu: 'Integráció' } }, { k: 'qa', l: { en: 'QA', hu: 'QA' } }, { k: 'G3', gate: true },
   { k: 'docs', l: { en: 'Docs', hu: 'Dokumentáció' } }, { k: 'G4', gate: true }, { k: 'done', l: { en: 'Done', hu: 'Kész' } }
 ];
+/* Az aktuális tétel térképének állomásai (a user kérése, 2026-12-09: a térkép mindig az aktuális folyamatot mutatja).
+   `k`: az ACTIVE stage- vagy kapu-kulcsa; `evn`: mely EVENTS-csomópontok (`n`) tartoznak ide. */
+var GSTEPS = [
+  { id: 'backlog', label: { en: 'Backlog', hu: 'Backlog' }, sub: { en: 'Conductor', hu: 'Karmester' }, evn: ['backlog', 'lane'],
+    title: { en: 'The item goes on the backlog', hu: 'A tétel a backlogra kerül' }, text: { en: 'The Conductor records the item, proposes a lane (S, M or L) and opens a branch for it.', hu: 'A Karmester felveszi a tételt, sávot javasol (S, M vagy L), és ágat nyit neki.' } },
+  { id: 'spec', k: 'spec', label: { en: 'Spec', hu: 'Spec' }, sub: { en: 'BA · Sonnet', hu: 'BA · Sonnet' }, evn: ['spec'],
+    title: { en: 'A testable specification', hu: 'Tesztelhető specifikáció' }, text: { en: 'The BA turns the request into acceptance criteria and open questions with defaults.', hu: 'A BA a kérésből elfogadási kritériumokat és alapértelmezett válaszú nyitott kérdéseket ír.' } },
+  { id: 'g1', k: 'G1', gate: true, sub: { en: 'Spec', hu: 'Spec' }, evn: ['g1'],
+    title: { en: 'Gate G1: the user accepts the spec', hu: 'G1 kapu: a user elfogadja a specifikációt' }, text: { en: 'Nothing is designed or built until the user says yes.', hu: 'Amíg a user nem mond igent, semmi nem készül.' } },
+  { id: 'design', k: 'design', L: true, label: { en: 'Design', hu: 'Terv' }, sub: { en: 'Architect · Opus', hu: 'Architect · Opus' }, evn: ['arch'],
+    title: { en: 'Design and task breakdown', hu: 'Terv és feladatbontás' }, text: { en: 'The Architect writes the design, the ADRs and tasks that can run in parallel, each with its own context pack.', hu: 'Az Architect megírja a tervet, az ADR-eket és a párhuzamosan futtatható feladatokat, mindegyiket saját kontextus-csomaggal.' } },
+  { id: 'g2', k: 'G2', gate: true, L: true, sub: { en: 'Design', hu: 'Terv' }, evn: ['g2'],
+    title: { en: 'Gate G2: the user accepts the design', hu: 'G2 kapu: a user elfogadja a tervet' }, text: { en: 'The open design decisions are the user’s.', hu: 'A terv nyitott döntései a useréi.' } },
+  { id: 'dev', k: 'dev', label: { en: 'Build', hu: 'Fejlesztés' }, sub: { en: 'Developers', hu: 'Fejlesztők' }, evn: ['devm1', 'devm2', 'dev'],
+    title: { en: 'Developers at work, in parallel', hu: 'A fejlesztők dolgoznak, párhuzamosan' }, text: { en: 'Each task runs in its own worktree and branch. A task that carries a data-safety invariant goes to the senior developer (Opus), the rest to developers (Sonnet).', hu: 'Minden feladat saját worktree-ben és ágon fut. Az adatbiztonsági invariánst hordozó feladat a vezető fejlesztőé (Opus), a többi a fejlesztőké (Sonnet).' } },
+  { id: 'integration', k: 'integration', label: { en: 'Integration', hu: 'Integráció' }, sub: { en: 'Conductor · T0 + T1', hu: 'Karmester · T0 + T1' }, evn: ['integ'],
+    title: { en: 'Merge, build, every unit test', hu: 'Beolvasztás, build, minden egységteszt' }, text: { en: 'The Conductor merges the task branches and runs the build and the full unit-test run. No green, no QA.', hu: 'A Karmester beolvasztja a feladat-ágakat, és lefuttatja a buildet és a teljes egységteszt-futást. Zöld nélkül nincs QA.' } },
+  { id: 'qa', k: 'qa', label: { en: 'QA', hu: 'QA' }, sub: { en: 'QA · Sonnet', hu: 'QA · Sonnet' }, evn: ['qa1', 'qa2', 'qa'],
+    title: { en: 'Proof for every acceptance criterion', hu: 'Bizonyíték minden elfogadási kritériumra' }, text: { en: 'QA maps every criterion to a test, runs the evals the change touches, and files tickets.', hu: 'A QA minden kritériumhoz tesztet rendel, lefuttatja az érintett evalokat, és hibajegyet ír.' } },
+  { id: 'g3', k: 'G3', gate: true, sub: { en: 'Acceptance', hu: 'Átvétel' }, evn: ['g3'],
+    title: { en: 'Gate G3: the user accepts the result', hu: 'G3 kapu: a user átveszi az eredményt' }, text: { en: 'The QA report and the eval results go to the user.', hu: 'A QA-jelentés és az eval-eredmények a userhez kerülnek.' } },
+  { id: 'docs', k: 'docs', label: { en: 'Docs', hu: 'Dokumentáció' }, sub: { en: 'Docs · Sonnet', hu: 'Docs · Sonnet' }, evn: ['docs'],
+    title: { en: 'Documentation', hu: 'Dokumentáció' }, text: { en: 'The guide, ARCHITECTURE, README and release notes describe the finished change.', hu: 'Az útmutató, az ARCHITECTURE, a README és a kiadási jegyzet leírja a kész változást.' } },
+  { id: 'g4', k: 'G4', gate: true, sub: { en: 'Merge', hu: 'Beolvasztás' }, evn: ['g4'],
+    title: { en: 'Gate G4: merge into main', hu: 'G4 kapu: beolvasztás a main-be' }, text: { en: 'With the user’s yes the branch is merged into main locally; pushing is a separate approval.', hu: 'A user igenjével az ág helyben beolvad a main-be; a push külön jóváhagyás.' } },
+  { id: 'done', k: 'done', label: { en: 'Done', hu: 'Kész' }, sub: '', evn: ['done'],
+    title: { en: 'Done', hu: 'Kész' }, text: { en: 'The item is in main.', hu: 'A tétel a main-ben van.' } }
+];
+/* A legutóbbi TELJES UI-futás (T3) eredménye; a Karmester minden teljes UI-futás után frissíti. */
+var UIRUN = { d: '12-06', item: 'BC-019', passed: 104, total: 104 };
+
 var ACTIVE = [
   { id: 'BC-022', lane: 'L', stage: 'dev', gates: { G1: '12-07', G2: '12-09' }, t: { en: 'Copying many small files is slower than the system tool (performance)', hu: 'Sok kis fájl másolása lassabb a rendszer eszközénél (teljesítmény)' },
-    now: { en: 'Gate G2 accepted on 12-09 with the recommended choices: the performance eval will measure the app path in a release build, the target is at least 0.6, and the 0.8 goal moved to a new item (BC-023, parallel copying). Five developers now work at once in separate copies: two engine tasks for the senior developer (the volume lookup and the sync-folder check get short-lived caches), safety-net tests, the new yardstick and the release-build measurement.', hu: 'A G2 kapu 12-09-én elfogadva, az ajánlott döntésekkel: a teljesítmény-eval az app útját méri release-buildben, a cél legalább 0,6, a 0,8 egy új tételbe került (BC-023, párhuzamos másolás). Öt fejlesztő dolgozik egyszerre, külön munkapéldányban: két motor-feladat a vezető fejlesztőnél (a kötet-keresés és a szinkron-mappa vizsgálat rövid életű gyorsítótárat kap), biztonsági-háló tesztek, az új mérce és a release-buildes mérés.' },
-    nums: [{ v: '0.50', l: { en: 'app-path ratio in a release build now (target 0.6)', hu: 'az app útjának aránya release-buildben most (cél 0,6)' } }, { v: '1930 → ?', l: { en: 'µs per file now (system tool: 358)', hu: 'µs fájlonként most (a rendszer eszköze: 358)' } }, { v: '5', l: { en: 'agents working now (of 6 tasks)', hu: 'ügynök dolgozik most (6 feladatból)' } }, { v: 'L', l: { en: 'lane', hu: 'sáv' } }] }
+    now: { en: 'Five tasks run in parallel since gate G2 (12-09). Four are done and wait for integration: the 500 ms mount-table snapshot for the volume lookup, the 250 ms sync-folder cache (both senior, engine), six safety-net tests, and the new performance yardstick (the app path in a release build, blocking at 0.6 or more). Still running: the release-build measurement. Then: merge, full unit-test run, QA with the P2 eval.', hu: 'A G2 kapu (12-09) óta öt feladat fut párhuzamosan. Négy kész, és az integrációra vár: a kötet-keresés 500 ms-os csatolási-tábla pillanatképe, a szinkron-mappa 250 ms-os gyorsítótára (mindkettő vezető fejlesztő, motor), hat biztonsági teszt és az új teljesítmény-mérce (az app útja release-buildben, 0,6-tól blokkoló). Még fut: a release-buildes mérés. Utána: beolvasztás, teljes egységteszt-futás, QA a P2 evallal.' },
+    nums: [{ v: '0.50', l: { en: 'app-path ratio in a release build now (target 0.6)', hu: 'az app útjának aránya release-buildben most (cél 0,6)' } }, { v: '1930 → ?', l: { en: 'µs per file now (system tool: 358)', hu: 'µs fájlonként most (a rendszer eszköze: 358)' } }, { v: '4/5', l: { en: 'tasks done (T6 not run)', hu: 'feladat kész (a T6 nem fut)' } }, { v: 'L', l: { en: 'lane', hu: 'sáv' } }] }
 ];
 
 /* Backlog: specs/BACKLOG.md + a tételek STATUS.md-je. st: idea | spec | design | dev | qa | docs | done; v: cél-verzió */
@@ -1056,11 +1092,11 @@ var BACKLOG = [
 ];
 
 var ROLES = [
-  { n: { en: 'Conductor', hu: 'Karmester' }, m: { en: 'main session · Sonnet', hu: 'fő munkamenet · Sonnet' }, j: { en: 'Keeps the state, starts agents, integrates each wave, stops at the gates and waits for the user. Does not implement.', hu: 'Állapotot vezet, ügynököket indít, hullámot integrál, a kapuknál megáll és a userre vár. Nem implementál.' }, l: { en: 'STATUS.md, integration commits', hu: 'STATUS.md, integrációs commitok' }, used: true },
+  { n: { en: 'Conductor', hu: 'Karmester' }, m: { en: 'main session', hu: 'fő munkamenet' }, j: { en: 'Keeps the state, starts agents, integrates each wave, stops at the gates and waits for the user. Does not implement.', hu: 'Állapotot vezet, ügynököket indít, hullámot integrál, a kapuknál megáll és a userre vár. Nem implementál.' }, l: { en: 'STATUS.md, integration commits', hu: 'STATUS.md, integrációs commitok' }, used: true },
   { n: 'BA', m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Turns the request into a testable spec: acceptance criteria, open questions with defaults.', hu: 'A kérésből tesztelhető specifikációt ír: elfogadási kritériumok, nyitott kérdések alapértelmezéssel.' }, l: '01-spec.md', used: true },
   { n: 'Architect', m: { en: 'Opus · high', hu: 'Opus · magas' }, j: { en: 'Writes the design, the ADRs and a task breakdown that can run in parallel. Does not implement.', hu: 'Tervet, ADR-eket és párhuzamosítható feladatbontást készít. Nem implementál.' }, l: { en: '02-design.md, ADRs', hu: '02-design.md, ADR-ek' }, used: true },
-  { n: { en: 'Developer', hu: 'Fejlesztő' }, m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Implements one planned task with unit tests, in its own worktree.', hu: 'Egy tervezett feladatot valósít meg unit tesztekkel, saját worktree-ben.' }, l: '03-dev-notes-Tn.md', used: true },
-  { n: { en: 'Senior developer', hu: 'Vezető fejlesztő' }, m: { en: 'Opus · high', hu: 'Opus · magas' }, j: { en: 'The risky tasks: file-operation engine, simulation, contracts, network, Keychain.', hu: 'A kockázatos feladatok: fájlművelet-motor, szimuláció, szerződések, hálózat, Kulcskarika.' }, l: '03-dev-notes-Tn.md', used: true },
+  { n: { en: 'Developer', hu: 'Fejlesztő' }, m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Implements one planned task with unit tests, in its own worktree; since 12-09 also the lane-L tasks without a data-safety invariant (measurement, UI, test and eval scripts).', hu: 'Egy tervezett feladatot valósít meg unit tesztekkel, saját worktree-ben; 12-09 óta az L sáv invariáns nélküli feladatait is (mérés, felület, teszt- és eval-szkript).' }, l: '03-dev-notes-Tn.md', used: true },
+  { n: { en: 'Senior developer', hu: 'Vezető fejlesztő' }, m: { en: 'Opus · high', hu: 'Opus · magas' }, j: { en: 'Only tasks that carry a data-safety invariant (since 12-09): the file-operation engine’s write path, Keychain and secrets, archive extraction, permissions, state format.', hu: 'Csak az adatbiztonsági invariánst hordozó feladatok (12-09 óta): a fájlművelet-motor írási útja, Keychain és titkok, archívum-kibontás, jogosultság, állapot-formátum.' }, l: '03-dev-notes-Tn.md', used: true },
   { n: 'QA', m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Proves coverage, writes missing tests, files tickets and a manual checklist. Does not fix product code.', hu: 'Lefedettséget igazol, hiányzó teszteket ír, hibajegyet és kézi listát ad. Termékkódot nem javít.' }, l: '04-qa-report.md', used: true },
   { n: { en: 'QA runner', hu: 'QA-futtató' }, m: { en: 'Haiku · low', hu: 'Haiku · alacsony' }, j: { en: 'Runs a given test level and returns a short summary of the log.', hu: 'Egy megadott tesztszintet futtat, és a log rövid összegzését adja vissza.' }, l: { en: 'run summary', hu: 'a futás összegzése' }, used: true },
   { n: 'Docs', m: { en: 'Sonnet · medium', hu: 'Sonnet · közepes' }, j: { en: 'Describes the finished feature: guide, ARCHITECTURE, README, release notes.', hu: 'A kész funkciót írja le: útmutató, ARCHITECTURE, README, kiadási jegyzet.' }, l: { en: 'documentation', hu: 'dokumentáció' }, used: false },
@@ -1126,8 +1162,27 @@ function applyStatic() {
 
 /* --- fejléc --- */
 function renderHeader() {
-  $('#now').replaceChildren(h('i'), h('b', {}, U('now') + T(META.now)), h('span', {}, '— ' + T(META.nowNote)));
-  $('#facts').replaceChildren.apply($('#facts'), META.facts.map(function (x) { return h('li', {}, h('b', {}, fmt(x[0])), T(x[1])); }));
+  /* „Most”: a futó tételek állomása az ACTIVE-ból, mellette a legutóbbi napló-lépés (mindig friss, kézi szöveg nincs). */
+  var nowTxt = ACTIVE.length ? ACTIVE.map(function (it) {
+    var st = STEPS.filter(function (x) { return x.k === it.stage; })[0], g = Object.keys(it.gates || {});
+    return it.id + ' · ' + (st ? T(st.l) : it.stage) + (g.length ? ' (' + g.join(', ') + U('gpassed') + ')' : '');
+  }).join('; ') : U('a-none');
+  var last = EVENTS[EVENTS.length - 1];
+  $('#now').replaceChildren(h('i'), h('b', {}, U('now') + nowTxt), last ? h('span', {}, '— ' + U('latest') + ' (' + last.d + ' ' + last.t + '): ' + T(last.x)) : null);
+  /* A számok: a METRICS-ből (update_flow.py), a BACKLOG-ból és a WAVES legutóbbi UI-futásából. */
+  var nb = { done: 0, act: 0 };
+  BACKLOG.forEach(function (b) { if (b.st === 'done') { nb.done++; } else if (b.st !== 'idea') { nb.act++; } });
+  var facts = [
+    [METRICS.commits, { en: 'commits', hu: 'commit' }],
+    [METRICS.swiftLines, { en: 'lines of Swift', hu: 'sor Swift' }],
+    [METRICS.tests, { en: 'unit tests green in the latest full run', hu: 'egységteszt zöld a legutóbbi teljes futáson' }],
+    [UIRUN.passed + '/' + UIRUN.total, { en: 'UI tests green in the latest full run (' + UIRUN.d + ', ' + UIRUN.item + ')', hu: 'UI-teszt zöld a legutóbbi teljes futáson (' + UIRUN.d + ', ' + UIRUN.item + ')' }],
+    [nb.done + ' + ' + nb.act, { en: 'items: done + in progress', hu: 'tétel: kész + folyamatban' }],
+    [METRICS.acs, { en: 'acceptance criteria in the specs', hu: 'elfogadási kritérium a specifikációkban' }],
+    [METRICS.adrs, { en: 'ADRs', hu: 'ADR' }],
+    [METRICS.uiKeys, { en: 'UI string keys, in English and Hungarian', hu: 'felületi szöveg-kulcs, angolul és magyarul' }]
+  ].filter(function (x) { return x[0] !== undefined && x[0] !== null; });
+  $('#facts').replaceChildren.apply($('#facts'), facts.map(function (x) { return h('li', {}, h('b', {}, fmt(x[0])), T(x[1])); }));
   $('#upd').textContent = U('upd') + METRICS.updated + '.';
   var tests = MODULES[MODULES.length - 1].c;
   var prod = MODULES.reduce(function (a, m) { return a + m.c; }, 0) - tests;
@@ -1140,8 +1195,9 @@ function renderHeader() {
 function renderLog() {
   var box = $('#log');
   box.replaceChildren();
-  var day = null;
-  EVENTS.forEach(function (e) {
+  var day = null, list = evFor(mapItem);
+  if (!list.length) { box.append(h('p', { class: 'wnone' }, U('log-none'))); }
+  list.forEach(function (e) {
     if (e.d !== day) { day = e.d; box.append(h('div', { class: 'logday' }, '2026-' + e.d)); }
     box.append(h('div', { class: 'ev k-' + e.k, 'data-node': e.n }, h('span', { class: 'tm' }, e.t), h('span', { class: 'tag' }, T(KIND[e.k])), h('p', {}, T(e.x))));
   });
@@ -1150,8 +1206,47 @@ function renderLog() {
 /* --- térkép --- */
 var svg = $('#mapsvg');
 var mode = null;
-var selected = 0;
-for (var q = 0; q < NODES.length; q++) { if (NODES[q].state === 'current') { selected = q; } }
+/* A térkép tétele: alapból az első futó tétel; a BC-001 (0.1) előzményként választható (a user kérése, 2026-12-09). */
+var HIST_ID = 'BC-001', HIST_UNTIL = '12-05 14:20', HIST_NODES = NODES;
+var mapItem = ACTIVE.length ? ACTIVE[0].id : HIST_ID;
+function itemNodes(it) {
+  var steps = GSTEPS.filter(function (x) { return !x.L || it.lane === 'L'; }), cur = -1;
+  steps.forEach(function (x, i) { if (x.k && x.k === it.stage) { cur = i; } });
+  return steps.map(function (x, i) {
+    var dated = x.gate && it.gates ? it.gates[x.k] : null;
+    var st = (x.id === 'backlog' || i < cur || dated) ? 'done' : (i === cur ? 'current' : 'pending');
+    var n = { id: x.id, evn: x.evn, kind: x.gate ? 'gate' : 'step', label: x.gate ? x.k : x.label, sub: x.sub, state: st,
+      date: dated || '', when: dated || '', who: [], facts: [], files: [], title: x.title, text: x.text, say: x.title };
+    if (st === 'current' && it.now) { n.text = { en: it.now.en + ' ' + x.text.en, hu: it.now.hu + ' ' + x.text.hu }; n.say = it.now; }
+    return n;
+  });
+}
+function nodesFor(id) {
+  var it = ACTIVE.filter(function (a) { return a.id === id; })[0];
+  return it ? itemNodes(it) : HIST_NODES;
+}
+function evFor(id) {
+  return EVENTS.filter(function (e) {
+    var x = e.x || {}, txt = typeof x === 'string' ? x : (x.en || '') + ' ' + (x.hu || '');
+    if (id === HIST_ID) { return (e.d + ' ' + e.t) <= HIST_UNTIL && !/BC-0(1[89]|[2-9]\d)/.test(txt); }
+    return txt.indexOf(id) >= 0;
+  });
+}
+function renderMapItems() {
+  var box = $('#mapitems'), ids = ACTIVE.map(function (a) { return a.id; }).concat([HIST_ID]);
+  box.replaceChildren.apply(box, ids.map(function (id) {
+    return h('button', { type: 'button', 'data-item': id, 'aria-pressed': id === mapItem ? 'true' : 'false' }, id + ' · ' + U(id === HIST_ID ? 'mi-hist' : 'mi-now'));
+  }));
+}
+function setMapItem(id) {
+  stop();
+  mapItem = id; NODES = nodesFor(id); selected = currentIndex();
+  renderMapItems(); renderLog(); renderWaves();
+  if (mode) { buildMap(mode); select(selected); }
+}
+$('#mapitems').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) { setMapItem(b.getAttribute('data-item')); } });
+NODES = nodesFor(mapItem);
+var selected = currentIndex();
 var pos = [];
 var travelToken = 0;
 var playing = false, timer = null;
@@ -1201,8 +1296,8 @@ function buildMap(m) {
     var cs = connState(i);
     sv('path', { id: 'c' + i, d: d, class: 'conn ' + cs, 'marker-end': 'url(#' + (cs === 'done' ? 'arrG' : 'arrD') + ')' }, svg);
   }
-  /* hurkok (csak a vízszintes nézetben) */
-  if (m === 'h') {
+  /* hurkok (csak a vízszintes nézetben, a BC-001 előzmény-térképén) */
+  if (m === 'h' && mapItem === HIST_ID) {
     var lp = function (d, cls, lines, lx, ly, anchor) {
       sv('path', { d: d, class: 'loop ' + cls, 'marker-end': 'url(#' + (cls === 'l-green' ? 'arrG' : cls === 'l-gold' ? 'arrY' : 'arrD') + ')' }, svg);
       lines.forEach(function (ln, k) { var t = sv('text', { x: lx, y: ly + k * 14, class: 't-loop', 'text-anchor': anchor }, svg); t.textContent = T(ln); });
@@ -1282,9 +1377,9 @@ function renderDetail(i) {
   );
 }
 function highlightLog(i) {
-  var id = NODES[i].id, box = $('#log'), first = null;
+  var ids = NODES[i].evn || [NODES[i].id], box = $('#log'), first = null;
   box.querySelectorAll('.ev').forEach(function (r) {
-    var on = r.getAttribute('data-node') === id;
+    var on = ids.indexOf(r.getAttribute('data-node')) >= 0;
     r.classList.toggle('hl', on);
     if (on && !first) { first = r; }
   });
@@ -1338,9 +1433,13 @@ document.addEventListener('keydown', function (ev) {
 
 /* --- hullámok --- */
 function renderWaves() {
-  var grid = $('#wgrid'), CH = 150, MAX = Math.max.apply(null, WAVES.map(function (w) { return w.tests || 0; })) * 1.04;
+  /* Csak a térképen választott tétel hullámai (a `item` nélküli régi hullámok a BC-001-éi). */
+  var list = WAVES.filter(function (w) { return (w.item || HIST_ID) === mapItem; });
+  $('#h-waves').textContent = mapItem + ' · ' + U('h-waves');
+  var grid = $('#wgrid'), CH = 150, MAX = Math.max.apply(null, list.map(function (w) { return w.tests || 0; }).concat([1])) * 1.04;
   grid.replaceChildren();
-  WAVES.forEach(function (w) {
+  if (!list.length) { grid.append(h('p', { class: 'wnone' }, U('w-none'))); }
+  list.forEach(function (w) {
     var head = h('div', { class: 'wh' }, h('b', {}, T(w.id)), h('span', { class: 'wt' }, w.time ? T(w.time) : U('planned')), w.ms ? h('span', { class: 'wms' }, T(w.ms)) : null);
     var tasks = w.tasks.map(function (t) {
       return h('div', { class: 'task r-' + t.r, title: T(t.d) }, h('span', { class: 'gl' }, GLYPH[t.r]), h('b', {}, t.id), h('span', { class: 'n' }, T(t.n)));
@@ -1493,7 +1592,7 @@ function renderBacklog() {
 /* --- indítás és nyelvváltás --- */
 function renderAll() {
   applyStatic();
-  renderHeader(); renderLog(); renderWaves(); renderEvals(); renderIncidents(); renderRoles(); renderModules(); renderBacklog(); renderActive();
+  renderMapItems(); renderHeader(); renderLog(); renderWaves(); renderEvals(); renderIncidents(); renderRoles(); renderModules(); renderBacklog(); renderActive();
   if (mode) { buildMap(mode); select(selected); }
 }
 document.querySelector('.lang').addEventListener('click', function (ev) {
